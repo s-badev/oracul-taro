@@ -10,33 +10,177 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChakriRouteImport } from './routes/chakri'
+import { Route as DnevnikRouteImport } from './routes/dnevnik'
+import { Route as KristaliRouteImport } from './routes/kristali'
+import { Route as MisteriiRouteImport } from './routes/misterii'
+import { Route as RazkladiRouteImport } from './routes/razkladi'
+import { Route as TaroRouteImport } from './routes/taro'
+import { Route as TestRouteImport } from './routes/test'
+import { Route as ZarezhdaneRouteImport } from './routes/zarezhdane'
+import { Route as KristaliSlugRouteImport } from './routes/kristali.$slug'
+import { Route as MisteriiSlugRouteImport } from './routes/misterii.$slug'
+import { Route as TaroSlugRouteImport } from './routes/taro.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChakriRoute = ChakriRouteImport.update({
+  id: '/chakri',
+  path: '/chakri',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DnevnikRoute = DnevnikRouteImport.update({
+  id: '/dnevnik',
+  path: '/dnevnik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KristaliRoute = KristaliRouteImport.update({
+  id: '/kristali',
+  path: '/kristali',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MisteriiRoute = MisteriiRouteImport.update({
+  id: '/misterii',
+  path: '/misterii',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RazkladiRoute = RazkladiRouteImport.update({
+  id: '/razkladi',
+  path: '/razkladi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TaroRoute = TaroRouteImport.update({
+  id: '/taro',
+  path: '/taro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TestRoute = TestRouteImport.update({
+  id: '/test',
+  path: '/test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZarezhdaneRoute = ZarezhdaneRouteImport.update({
+  id: '/zarezhdane',
+  path: '/zarezhdane',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KristaliSlugRoute = KristaliSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => KristaliRoute,
+} as any)
+const MisteriiSlugRoute = MisteriiSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => MisteriiRoute,
+} as any)
+const TaroSlugRoute = TaroSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => TaroRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/chakri': typeof ChakriRoute
+  '/dnevnik': typeof DnevnikRoute
+  '/kristali': typeof KristaliRouteWithChildren
+  '/misterii': typeof MisteriiRouteWithChildren
+  '/razkladi': typeof RazkladiRoute
+  '/taro': typeof TaroRouteWithChildren
+  '/test': typeof TestRoute
+  '/zarezhdane': typeof ZarezhdaneRoute
+  '/kristali/$slug': typeof KristaliSlugRoute
+  '/misterii/$slug': typeof MisteriiSlugRoute
+  '/taro/$slug': typeof TaroSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/chakri': typeof ChakriRoute
+  '/dnevnik': typeof DnevnikRoute
+  '/kristali': typeof KristaliRouteWithChildren
+  '/misterii': typeof MisteriiRouteWithChildren
+  '/razkladi': typeof RazkladiRoute
+  '/taro': typeof TaroRouteWithChildren
+  '/test': typeof TestRoute
+  '/zarezhdane': typeof ZarezhdaneRoute
+  '/kristali/$slug': typeof KristaliSlugRoute
+  '/misterii/$slug': typeof MisteriiSlugRoute
+  '/taro/$slug': typeof TaroSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/chakri': typeof ChakriRoute
+  '/dnevnik': typeof DnevnikRoute
+  '/kristali': typeof KristaliRouteWithChildren
+  '/misterii': typeof MisteriiRouteWithChildren
+  '/razkladi': typeof RazkladiRoute
+  '/taro': typeof TaroRouteWithChildren
+  '/test': typeof TestRoute
+  '/zarezhdane': typeof ZarezhdaneRoute
+  '/kristali/$slug': typeof KristaliSlugRoute
+  '/misterii/$slug': typeof MisteriiSlugRoute
+  '/taro/$slug': typeof TaroSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/chakri'
+    | '/dnevnik'
+    | '/kristali'
+    | '/misterii'
+    | '/razkladi'
+    | '/taro'
+    | '/test'
+    | '/zarezhdane'
+    | '/kristali/$slug'
+    | '/misterii/$slug'
+    | '/taro/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/chakri'
+    | '/dnevnik'
+    | '/kristali'
+    | '/misterii'
+    | '/razkladi'
+    | '/taro'
+    | '/test'
+    | '/zarezhdane'
+    | '/kristali/$slug'
+    | '/misterii/$slug'
+    | '/taro/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/chakri'
+    | '/dnevnik'
+    | '/kristali'
+    | '/misterii'
+    | '/razkladi'
+    | '/taro'
+    | '/test'
+    | '/zarezhdane'
+    | '/kristali/$slug'
+    | '/misterii/$slug'
+    | '/taro/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChakriRoute: typeof ChakriRoute
+  DnevnikRoute: typeof DnevnikRoute
+  KristaliRoute: typeof KristaliRouteWithChildren
+  MisteriiRoute: typeof MisteriiRouteWithChildren
+  RazkladiRoute: typeof RazkladiRoute
+  TaroRoute: typeof TaroRouteWithChildren
+  TestRoute: typeof TestRoute
+  ZarezhdaneRoute: typeof ZarezhdaneRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +192,130 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chakri': {
+      id: '/chakri'
+      path: '/chakri'
+      fullPath: '/chakri'
+      preLoaderRoute: typeof ChakriRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dnevnik': {
+      id: '/dnevnik'
+      path: '/dnevnik'
+      fullPath: '/dnevnik'
+      preLoaderRoute: typeof DnevnikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kristali': {
+      id: '/kristali'
+      path: '/kristali'
+      fullPath: '/kristali'
+      preLoaderRoute: typeof KristaliRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/misterii': {
+      id: '/misterii'
+      path: '/misterii'
+      fullPath: '/misterii'
+      preLoaderRoute: typeof MisteriiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/razkladi': {
+      id: '/razkladi'
+      path: '/razkladi'
+      fullPath: '/razkladi'
+      preLoaderRoute: typeof RazkladiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/taro': {
+      id: '/taro'
+      path: '/taro'
+      fullPath: '/taro'
+      preLoaderRoute: typeof TaroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/test': {
+      id: '/test'
+      path: '/test'
+      fullPath: '/test'
+      preLoaderRoute: typeof TestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zarezhdane': {
+      id: '/zarezhdane'
+      path: '/zarezhdane'
+      fullPath: '/zarezhdane'
+      preLoaderRoute: typeof ZarezhdaneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kristali/$slug': {
+      id: '/kristali/$slug'
+      path: '/$slug'
+      fullPath: '/kristali/$slug'
+      preLoaderRoute: typeof KristaliSlugRouteImport
+      parentRoute: typeof KristaliRoute
+    }
+    '/misterii/$slug': {
+      id: '/misterii/$slug'
+      path: '/$slug'
+      fullPath: '/misterii/$slug'
+      preLoaderRoute: typeof MisteriiSlugRouteImport
+      parentRoute: typeof MisteriiRoute
+    }
+    '/taro/$slug': {
+      id: '/taro/$slug'
+      path: '/$slug'
+      fullPath: '/taro/$slug'
+      preLoaderRoute: typeof TaroSlugRouteImport
+      parentRoute: typeof TaroRoute
+    }
   }
 }
 
+interface KristaliRouteChildren {
+  KristaliSlugRoute: typeof KristaliSlugRoute
+}
+
+const KristaliRouteChildren: KristaliRouteChildren = {
+  KristaliSlugRoute: KristaliSlugRoute,
+}
+
+const KristaliRouteWithChildren = KristaliRoute._addFileChildren(
+  KristaliRouteChildren,
+)
+
+interface MisteriiRouteChildren {
+  MisteriiSlugRoute: typeof MisteriiSlugRoute
+}
+
+const MisteriiRouteChildren: MisteriiRouteChildren = {
+  MisteriiSlugRoute: MisteriiSlugRoute,
+}
+
+const MisteriiRouteWithChildren = MisteriiRoute._addFileChildren(
+  MisteriiRouteChildren,
+)
+
+interface TaroRouteChildren {
+  TaroSlugRoute: typeof TaroSlugRoute
+}
+
+const TaroRouteChildren: TaroRouteChildren = {
+  TaroSlugRoute: TaroSlugRoute,
+}
+
+const TaroRouteWithChildren = TaroRoute._addFileChildren(TaroRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChakriRoute: ChakriRoute,
+  DnevnikRoute: DnevnikRoute,
+  KristaliRoute: KristaliRouteWithChildren,
+  MisteriiRoute: MisteriiRouteWithChildren,
+  RazkladiRoute: RazkladiRoute,
+  TaroRoute: TaroRouteWithChildren,
+  TestRoute: TestRoute,
+  ZarezhdaneRoute: ZarezhdaneRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
