@@ -13,7 +13,7 @@ export const Route = createFileRoute("/chakri")({
 
 function Chakras() {
   const [active, setActive] = useState(3);
-  const c = CHAKRAS[active];
+  const c = CHAKRAS[active]!;
   return (
     <div>
       <PageHead kicker="Седем центъра" title="Чакри" sub="Стара индийска представа за тялото като стълба от светлина. Избери точка." />

@@ -20,9 +20,9 @@ export function hash(str: string) {
 export function dailyPicks(d: Date) {
   const k = dateKey(d);
   return {
-    card: TAROT[hash(k + ":card") % TAROT.length],
-    crystal: CRYSTALS[hash(k + ":stone") % CRYSTALS.length],
-    affirmation: AFFIRMATIONS[hash(k + ":aff") % AFFIRMATIONS.length],
+    card: TAROT[hash(k + ":card") % TAROT.length]!,
+    crystal: CRYSTALS[hash(k + ":stone") % CRYSTALS.length]!,
+    affirmation: AFFIRMATIONS[hash(k + ":aff") % AFFIRMATIONS.length]!,
   };
 }
 

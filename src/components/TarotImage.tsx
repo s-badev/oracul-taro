@@ -2,7 +2,7 @@ import { useState } from "react";
 import { cardImage, type TarotCard } from "@/data/tarot";
 import { Fleuron } from "./ornaments";
 
-export function TarotImage({ card, reversed = false, width = 500, className = "" }: { card: TarotCard; reversed?: boolean; width?: number; className?: string }) {
+export function TarotImage({ card, reversed = false, width = 500, className = "" }: { card: TarotCard; reversed?: boolean | undefined; width?: number; className?: string }) {
   const [failed, setFailed] = useState(false);
   return (
     <div className={`relative aspect-[7/12] w-full overflow-hidden border border-border bg-page ${className}`}>
