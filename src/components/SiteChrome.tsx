@@ -39,9 +39,9 @@ export function SiteHeader() {
   return (
     <header className="border-b border-border">
       <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-10">
-        <Link to="/" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-          <Fleuron className="h-5 w-5 text-gold" />
-          <span className="font-display text-3xl leading-none text-foreground">{SITE_NAME}</span>
+        <Link to="/" className="flex items-center" onClick={() => setOpen(false)}>
+          <img src="/brand/logo-1-ink.svg" alt="Оракул" className="h-7 w-auto md:h-8 dark:hidden" />
+          <img src="/brand/logo-1.svg" alt="Оракул" className="hidden h-7 w-auto dark:block md:h-8" />
         </Link>
         <nav className="hidden items-center gap-5 lg:flex" aria-label="Основна навигация">
           {NAV.map((n) => (

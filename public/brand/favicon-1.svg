@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none" role="img" aria-label="Оракул">
+  <title>Оракул mark 1</title>
+
+  <path d="M 50 16 L 74 50 L 50 84 L 26 50 Z" fill="none" stroke="#D4B36A" stroke-width="2.36" stroke-linejoin="miter"/>
+  <path d="M 50 22 L 69.5 50 L 50 78 L 30.5 50 Z" fill="none" stroke="#D4B36A" stroke-width="1.30" opacity="0.75"/>
+  <path d="M 33.5 50 C 44.225 40.5 55.775 40.5 66.5 50 C 55.775 59.5 44.225 59.5 33.5 50 Z" fill="none" stroke="#D4B36A" stroke-width="2.24"/>
+  <circle cx="50" cy="50" r="5.2" fill="none" stroke="#D4B36A" stroke-width="2.01"/>
+  <circle cx="50" cy="50" r="2.2" fill="#D4B36A"/>
+  <path d="M 50 39.0 L 51.1 42.7 L 50 46.0 L 48.9 42.7 Z" fill="#D4B36A" opacity="0.9"/>
+  <line x1="76.50" y1="50.00" x2="82.50" y2="50.00" stroke="#D4B36A" stroke-width="1.77" stroke-linecap="round"/><line x1="65.84" y1="65.84" x2="70.08" y2="70.08" stroke="#D4B36A" stroke-width="1.77" stroke-linecap="round"/><line x1="50.00" y1="86.50" x2="50.00" y2="92.50" stroke="#D4B36A" stroke-width="1.77" stroke-linecap="round"/><line x1="34.16" y1="65.84" x2="29.92" y2="70.08" stroke="#D4B36A" stroke-width="1.77" stroke-linecap="round"/><line x1="23.50" y1="50.00" x2="17.50" y2="50.00" stroke="#D4B36A" stroke-width="1.77" stroke-linecap="round"/><line x1="34.16" y1="34.16" x2="29.92" y2="29.92" stroke="#D4B36A" stroke-width="1.77" stroke-linecap="round"/><line x1="50.00" y1="13.50" x2="50.00" y2="7.50" stroke="#D4B36A" stroke-width="1.77" stroke-linecap="round"/><line x1="65.84" y1="34.16" x2="70.08" y2="29.92" stroke="#D4B36A" stroke-width="1.77" stroke-linecap="round"/>
+
+</svg>
