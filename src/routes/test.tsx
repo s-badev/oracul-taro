@@ -38,9 +38,9 @@ function Quiz() {
         <section key={step} className="fade-up mx-auto max-w-xl text-center">
           <p className="label-caps">Въпрос {step + 1} от {QUIZ.length}</p>
           <div className="mx-auto mt-3 h-px w-full max-w-xs bg-border"><div className="h-px bg-primary transition-all" style={{ width: `${((step + 1) / QUIZ.length) * 100}%` }} /></div>
-          <h2 className="mt-8 text-4xl text-foreground">{QUIZ[step].q}</h2>
+          <h2 className="mt-8 text-4xl text-foreground">{QUIZ[step]!.q}</h2>
           <div className="mt-8 grid gap-3">
-            {QUIZ[step].options.map((o) => (
+            {QUIZ[step]!.options.map((o) => (
               <button key={o.label} onClick={() => choose(o.score)} className="frame px-5 py-4 text-left text-lg transition-colors hover:bg-secondary hover:text-primary">{o.label}</button>
             ))}
           </div>

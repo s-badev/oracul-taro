@@ -9,7 +9,7 @@ import { meta } from "@/lib/site";
 
 export const Route = createFileRoute("/razkladi")({
   validateSearch: (s: Record<string, unknown>): { s?: SpreadId } => {
-    const v = s.s;
+    const v = s['s'];
     return v === "one" || v === "three" || v === "celtic" ? { s: v } : {};
   },
   head: () => ({ meta: meta("Разклади — Една карта, три карти, Келтски кръст · Оракул", "Разбъркай и изтегли карти Таро за размисъл. Запази разклада в личния си дневник.") }),
@@ -37,7 +37,7 @@ function Spreads() {
   const reset = () => { setDrawn(null); setFlipped(0); setSaved(false); };
   const save = () => {
     if (!drawn) return;
-    addEntry({ id: uid(), type: "reading", date: new Date().toISOString(), spread: spread.name, question: question || undefined, cards: drawn.map((d, i) => ({ ...d, position: spread.positions[i] })) });
+    addEntry({ id: uid(), type: "reading", date: new Date().toISOString(), spread: spread.name, question: question || undefined, cards: drawn.map((d, i) => ({ ...d, position: spread.positions[i] ?? "" })) });
     setSaved(true);
   };
 

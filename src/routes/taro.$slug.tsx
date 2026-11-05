@@ -26,8 +26,8 @@ function CardPage() {
   const stone = crystalBySlug(card.crystal);
   const { state, toggle } = useJournal();
   const saved = state.cards.includes(card.slug);
-  const prev = TAROT[(card.n + 21) % 22];
-  const next = TAROT[(card.n + 1) % 22];
+  const prev = TAROT[(card.n + 21) % 22]!;
+  const next = TAROT[(card.n + 1) % 22]!;
   return (
     <article className="fade-up">
       <Link to="/taro" className="link-ink">← Всички карти</Link>

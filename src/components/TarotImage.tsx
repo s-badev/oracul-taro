@@ -35,7 +35,7 @@ export function CardBack({ className = "" }: { className?: string }) {
   );
 }
 
-export function FlipCard({ card, flipped, reversed, onFlip, label }: { card: TarotCard; flipped: boolean; reversed?: boolean; onFlip?: () => void; label?: string }) {
+export function FlipCard({ card, flipped, reversed, onFlip, label }: { card: TarotCard; flipped: boolean; reversed?: boolean | undefined; onFlip?: (() => void) | undefined; label?: string }) {
   return (
     <button
       type="button"
