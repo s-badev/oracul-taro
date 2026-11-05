@@ -5,7 +5,7 @@ export interface ReadingEntry {
   type: "reading";
   date: string;
   spread: string;
-  question?: string;
+  question?: string | undefined;
   cards: { slug: string; position: string; reversed: boolean }[];
 }
 export interface NoteEntry { id: string; type: "note"; date: string; text: string }
