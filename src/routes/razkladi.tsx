@@ -92,10 +92,10 @@ function Spreads() {
             })}
           </div>
           {flipped < drawn.length && (
-            <p className="mt-6 text-center">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
               <Button variant="plain" size="plain" className="btn-line" onClick={() => setFlipped((f) => f + 1)}>Обърни следващата</Button>
-              <Button variant="plain" size="plain" className="link-ink ml-4 min-h-11" onClick={() => setFlipped(drawn.length)}>Обърни всички</Button>
-            </p>
+              <Button variant="plain" size="plain" className="link-ink min-h-11" onClick={() => setFlipped(drawn.length)}>Обърни всички</Button>
+            </div>
           )}
 
           {flipped === drawn.length && (
@@ -106,7 +106,7 @@ function Spreads() {
                   const card = TAROT.find((c) => c.slug === d.slug);
                if (!card) return null;
                   return (
-                    <li key={i} className="grid gap-2 py-5 md:grid-cols-[180px_1fr]">
+                    <li key={i} className="grid gap-2 py-5 md:grid-cols-[180px_minmax(0,1fr)]">
                       <div>
                         <p className="label-caps">{positions[i]}</p>
                         <Link to="/taro/$slug" params={{ slug: card.slug }} className="font-display text-2xl text-foreground hover:text-primary">{card.roman} {card.name}</Link>

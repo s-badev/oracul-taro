@@ -403,3 +403,25 @@ progress::-moz-progress-bar { background: var(--gold); }
 .article-cover-large .cover-mark { font-size: 90px; }
 .article-cover-large .cover-title { font-size: 36px; max-width: 500px; }
 @media(max-width:767px) { .article-cover-large .cover-mark { font-size: 52px; } .article-cover-large .cover-title { font-size: 25px; } .article-cover-large .typographic-cover { padding: 18px 22px; } }
+
+/* Responsive safeguards: shrink grid/flex children instead of allowing min-content overflow. */
+html { scroll-padding-top: 100px; }
+.site-main > *, .site-main :where(.grid, .flex) > * { min-width: 0; }
+.site-main :where(h1, h2, h3, h4) { overflow-wrap: anywhere; }
+.site-main :where(a, p, dd, dt, li, blockquote, figcaption) { overflow-wrap: break-word; }
+.site-main :where(h1, h2, figure, section, img) { scroll-margin-top: 100px; }
+.mobile-nav { max-height: calc(100dvh - 74px); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 767px) {
+  html { scroll-padding-top: 84px; }
+  .site-main :where(h1, h2, figure, section, img) { scroll-margin-top: 84px; }
+  .site-main h1 { font-size: clamp(2.375rem, 11vw, 3rem); }
+  .hero-copy h1 { font-size: 62px; }
+  .chip { min-height: 44px; }
+  .chakra-point { width: 44px; height: 44px; }
+  .mobile-nav { max-height: calc(100dvh - 64px); }
+}
+@media (max-width: 380px) {
+  .daily-panel { grid-template-columns: 1fr; }
+  .daily-panel .art-stage > * { width: 120px; }
+  .daily-panel .art-stage .daily-gem { width: 100%; max-width: 180px; }
+}

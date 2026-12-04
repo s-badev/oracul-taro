@@ -36,7 +36,7 @@ function Gallery() {
         {INTENTIONS.map((c) => <Button variant="plain" size="plain" key={c} className="chip" data-active={it === c} aria-pressed={it === c} onClick={() => setIt(c)}>{c}</Button>)}
       </div>
       <p role="status" className="mb-4 text-sm text-muted-foreground">{list.length} от 20 кристала</p>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
         {list.map((c) => (
           <Link key={c.slug} to="/kristali/$slug" params={{ slug: c.slug }} className="catalog-item group p-4 text-center hover:bg-secondary">
             <CrystalPhoto crystal={c} className="mx-auto h-32 w-32" />

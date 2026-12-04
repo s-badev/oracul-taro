@@ -33,7 +33,7 @@ function Charge() {
       <PageHead kicker="Ритуал" title="Как да заредиш камък" sub="Не е магия, а внимание. Шест бавни стъпки, които превръщат камъка в напомняне." />
       <ol className="mx-auto max-w-3xl">
         {CHARGE_STEPS.map((s) => (
-          <li key={s.r} className="grid grid-cols-[80px_1fr] gap-4 border-b border-border py-6 md:grid-cols-[120px_1fr]">
+          <li key={s.r} className="grid grid-cols-[56px_minmax(0,1fr)] gap-4 border-b border-border py-6 sm:grid-cols-[80px_minmax(0,1fr)] md:grid-cols-[120px_minmax(0,1fr)]">
             <span className="font-display text-5xl leading-none text-primary md:text-7xl">{s.r}</span>
             <div>
               <h2 className="text-3xl text-foreground">{s.t}</h2>
@@ -62,7 +62,7 @@ function Charge() {
               <ul className="mt-4 space-y-1 text-sm">
                 {CHARGE_STEPS.map((s) => <li key={s.r}>☐ <span className="font-display text-primary">{s.r}</span> {s.t}</li>)}
               </ul>
-              <div className="mt-5 flex gap-3">
+              <div className="mt-5 flex flex-wrap gap-3">
                 <Button variant="plain" size="plain" onClick={copy} className="btn-ink">{copied ? "✓ Копирано" : "Копирай"}</Button>
                 <Button variant="plain" size="plain" onClick={share} className="btn-line">Сподели</Button>
               </div>

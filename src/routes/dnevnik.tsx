@@ -53,7 +53,7 @@ function Journal() {
       </form>
 
       {undo && (
-        <div role="status" className="font-ui fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 border border-border bg-popover px-5 py-3 text-sm shadow-md">
+        <div role="status" className="font-ui fixed bottom-6 left-1/2 z-50 flex max-w-[calc(100vw_-_2rem)] -translate-x-1/2 items-center gap-4 border border-border bg-popover px-5 py-3 text-sm shadow-md">
           Изтрито.
           <Button variant="plain" size="plain" onClick={() => { restore(undo); setUndo(null); }} className="link-ink"><RotateCcw />Върни</Button>
         </div>

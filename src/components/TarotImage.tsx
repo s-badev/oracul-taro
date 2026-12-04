@@ -20,7 +20,7 @@ export function TarotImage({ card, reversed = false, width = 500, className = ""
           alt={`${card.roman} ${card.name} — Райдър–Уейт–Смит`}
           loading={loading}
           onError={() => setFailed(true)}
-          className={`h-full w-full object-cover ${reversed ? "rotate-180" : ""}`}
+          className={`h-full w-full object-contain ${reversed ? "rotate-180" : ""}`}
         />
       )}
     </div>

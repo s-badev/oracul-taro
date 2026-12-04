@@ -34,7 +34,7 @@ function TarotGallery() {
         <input className="field max-w-xs" placeholder="Търси карта или ключова дума…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Търсене" />
       </div>
       <p role="status" className="mb-4 text-sm text-muted-foreground">{list.length} от 22 карти</p>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
         {list.map((c) => (
           <Link key={c.slug} to="/taro/$slug" params={{ slug: c.slug }} className="catalog-item group text-center">
             <div className="tarot-art"><TarotImage card={c} width={300} className="transition-transform group-hover:-translate-y-1" /></div>

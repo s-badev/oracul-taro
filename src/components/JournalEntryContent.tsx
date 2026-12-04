@@ -34,7 +34,7 @@ export function JournalEntryContent({ entry }: { entry: Entry }) {
       <label className="label-caps" htmlFor={`edit-${entry.id}`}>{entry.type === "daily" ? "Моят размисъл" : entry.type === "note" ? "Бележка" : "Твоят въпрос"}</label>
       <textarea id={`edit-${entry.id}`} className="field mt-2" rows={3} value={text} onChange={e => setText(e.target.value)} />
       {entry.type === "daily" && <><label className="label-caps mt-4 block" htmlFor={`evening-${entry.id}`}>Вечерна бележка</label><textarea id={`evening-${entry.id}`} className="field mt-2" rows={2} value={evening} onChange={e => setEvening(e.target.value)} /></>}
-      <div className="mt-3 flex gap-3"><Button variant="plain" size="plain" type="submit" className="btn-ink"><Save />Запази промените</Button><Button variant="plain" size="plain" type="button" className="btn-line" onClick={() => setEditing(false)}>Отказ</Button></div>
+      <div className="mt-3 flex flex-wrap gap-3"><Button variant="plain" size="plain" type="submit" className="btn-ink"><Save />Запази промените</Button><Button variant="plain" size="plain" type="button" className="btn-line" onClick={() => setEditing(false)}>Отказ</Button></div>
     </form> : <Button variant="plain" size="plain" className="link-ink mt-4" onClick={() => { setText(entry.type === "note" ? entry.text : entry.type === "daily" ? entry.answer : entry.question ?? ""); setEvening(entry.type === "daily" ? entry.eveningNote : ""); setEditing(true); setSaved(false); }}><PenLine />Редактирай</Button>}
     <p role="status" className="mt-2 text-sm text-gold">{saved ? "Промените са запазени." : ""}</p>
   </div>;

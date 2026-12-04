@@ -29,7 +29,7 @@ function StonePage() {
   return (
     <article className="fade-up">
       <Link to="/kristali" className="link-ink">← Всички камъни</Link>
-      <div className="mt-6 grid gap-10 md:grid-cols-[360px_1fr]">
+      <div className="mt-6 grid gap-10 md:grid-cols-[360px_minmax(0,1fr)]">
         <div className="frame p-4"><CrystalPhoto crystal={stone} eager className="w-full" /><CrystalCredit crystal={stone} /></div>
         <div>
           <p className="label-caps">{stone.intentions.join(" · ")}</p>

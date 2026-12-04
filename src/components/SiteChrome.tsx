@@ -29,7 +29,7 @@ function ThemeToggle() {
     document.documentElement.classList.toggle("dark", d);
   };
   return (
-    <Button variant="plain" size="plain" onClick={() => set(!dark)} className="flex min-h-9 items-center gap-2 border border-border px-3 text-xs text-gold" aria-label={dark ? "Смени на Пергамент" : "Смени на Мастило"} title={dark ? "Смени на Пергамент" : "Смени на Мастило"}>
+    <Button variant="plain" size="plain" onClick={() => set(!dark)} className="flex min-h-11 items-center gap-2 border border-border px-3 text-xs text-gold lg:min-h-9" aria-label={dark ? "Смени на Пергамент" : "Смени на Мастило"} title={dark ? "Смени на Пергамент" : "Смени на Мастило"}>
       {dark ? <Moon /> : <Sun />}<span>{dark ? "Мастило" : "Пергамент"}</span>
     </Button>
   );
@@ -44,7 +44,7 @@ export function SiteHeader() {
   }, []);
   return (
     <header className="site-header border-b border-border">
-      <div className="site-width site-header-inner flex items-center justify-between gap-4">
+      <div className="site-width site-header-inner flex items-center justify-between gap-2 sm:gap-4">
         <Link to="/" className="flex items-center" onClick={() => setOpen(false)}>
           <img src="/brand/logo-1-ink.svg" alt="Оракул" className="h-7 w-auto md:h-8 dark:hidden" />
           <img src="/brand/logo-1.svg" alt="Оракул" className="hidden h-7 w-auto dark:block md:h-8" />
@@ -58,13 +58,13 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-3">
           <ThemeToggle />
-          <Button variant="plain" size="icon" className="lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Меню" aria-expanded={open} aria-controls="mobile-nav">
+          <Button variant="plain" size="icon" className="h-11 w-11 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Меню" aria-expanded={open} aria-controls="mobile-nav">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
       </div>
       {open && (
-        <nav className="border-t border-border px-5 py-4 lg:hidden" id="mobile-nav" aria-label="Мобилна навигация">
+        <nav className="mobile-nav border-t border-border px-5 py-4 lg:hidden" id="mobile-nav" aria-label="Мобилна навигация">
           <ul className="grid grid-cols-2 gap-3">
             {NAV.map((n) => (
               <li key={n.to}>

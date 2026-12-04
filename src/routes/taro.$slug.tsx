@@ -36,13 +36,13 @@ function CardPage() {
   return (
     <article className="fade-up">
       <Link to="/taro" className="link-ink">← Всички карти</Link>
-      <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,280px)_1fr]">
-        <div className="mx-auto w-56 md:w-full"><TarotImage card={card} reversed={reversed} width={500} /></div>
+      <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)]">
+        <div className="tarot-detail-art mx-auto w-56 scroll-mt-24 md:w-full"><TarotImage card={card} reversed={reversed} width={500} loading="eager" /></div>
         <div>
           <p className="font-display text-3xl text-primary">{card.roman}</p>
           <h1 className="text-5xl text-foreground md:text-6xl">{card.name}</h1>
           <p className="font-ui mt-3 text-xs tracking-[0.12em] text-gold">{card.keywords.join(" · ").toUpperCase()}</p>
-          <dl className="font-ui mt-5 flex gap-8 text-sm">
+          <dl className="font-ui mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm">
             <div><dt className="text-xs text-muted-foreground">Стихия</dt><dd>{card.element}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Астрология</dt><dd>{card.astro}</dd></div>
           </dl>
@@ -62,7 +62,7 @@ function CardPage() {
           {stone && (
             <Link to="/kristali/$slug" params={{ slug: stone.slug }} className="mt-8 flex border-y border-border items-center gap-4 p-4 hover:bg-secondary">
               <CrystalPhoto crystal={stone} className="h-16 w-16 shrink-0" />
-              <div>
+              <div className="min-w-0">
                 <p className="label-caps">Препоръчан камък</p>
                 <p className="font-display text-2xl text-foreground">{stone.name}</p>
               </div>
@@ -72,9 +72,9 @@ function CardPage() {
         </div>
       </div>
       <TarotSymbols key={card.slug} card={card} />
-      <nav className="font-ui mt-12 flex justify-between border-t border-border pt-5 text-sm">
+      <nav className="font-ui mt-12 grid grid-cols-2 gap-4 border-t border-border pt-5 text-sm md:flex md:justify-between">
         <Link to="/taro/$slug" params={{ slug: prev.slug }} className="link-ink">← {prev.roman} {prev.name}</Link>
-        <Link to="/taro/$slug" params={{ slug: next.slug }} className="link-ink">{next.roman} {next.name} →</Link>
+        <Link to="/taro/$slug" params={{ slug: next.slug }} className="link-ink text-right">{next.roman} {next.name} →</Link>
       </nav>
     </article>
   );
