@@ -13,7 +13,8 @@ export const Route = createFileRoute("/chakri")({
 
 function Chakras() {
   const [active, setActive] = useState(3);
-  const c = CHAKRAS[active]!;
+  const c = CHAKRAS[active];
+  if (!c) return null;
   return (
     <div>
       <PageHead kicker="Седем центъра" title="Чакри" sub="Стара индийска представа за тялото като стълба от светлина. Избери точка." />
@@ -49,7 +50,7 @@ function Chakras() {
           ))}
         </svg>
 
-        <section key={c.id} className="fade-up frame p-6 md:p-8" aria-live="polite">
+        <section key={c.id} className="fade-up border-y border-border py-6" aria-live="polite">
           <p className="label-caps">{c.sk}</p>
           <h2 className="mt-1 text-5xl text-foreground">{c.name}</h2>
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -57,14 +58,14 @@ function Chakras() {
             <div><dt className="label-caps">Тема</dt><dd className="mt-1">{c.theme}</dd></div>
             <div>
               <dt className="label-caps">Камъни</dt>
-              <dd className="mt-1">{c.stones.map((s, i) => { const st = crystalBySlug(s)!; return <span key={s}>{i > 0 && ", "}<Link to="/kristali/$slug" params={{ slug: s }} className="link-ink">{st.name}</Link></span>; })}</dd>
+              <dd className="mt-1">{c.stones.map((s, i) => { const st = crystalBySlug(s); if (!st) return null; return <span key={s}>{i > 0 && ", "}<Link to="/kristali/$slug" params={{ slug: s }} className="link-ink">{st.name}</Link></span>; })}</dd>
             </div>
             <div>
               <dt className="label-caps">Карти</dt>
-              <dd className="mt-1">{c.cards.map((s, i) => { const cd = tarotBySlug(s)!; return <span key={s}>{i > 0 && ", "}<Link to="/taro/$slug" params={{ slug: s }} className="link-ink">{cd.roman} {cd.name}</Link></span>; })}</dd>
+              <dd className="mt-1">{c.cards.map((s, i) => { const cd = tarotBySlug(s); if (!cd) return null; return <span key={s}>{i > 0 && ", "}<Link to="/taro/$slug" params={{ slug: s }} className="link-ink">{cd.roman} {cd.name}</Link></span>; })}</dd>
             </div>
           </dl>
-          <p className="font-ui mt-6 text-xs text-muted-foreground">Използвай стрелките ↑ ↓ за движение между чакрите.</p>
+
         </section>
       </div>
     </div>

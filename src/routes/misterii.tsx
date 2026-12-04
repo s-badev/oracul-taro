@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, Outlet, useMatches } from "@tanstack/react-router";
 import { useState } from "react";
 import { ARTICLES, CATEGORIES, type Category } from "@/data/articles";
@@ -21,13 +22,13 @@ function List() {
     <div>
       <PageHead kicker="Четива" title="Мистерии и религии" sub="За вярата на другите — с уважение. За легендите — с любопитство и трезв поглед." />
       <div className="mb-10 flex flex-wrap justify-center gap-2">
-        <button className="chip" data-active={!cat} onClick={() => setCat(null)}>Всички</button>
-        {CATEGORIES.map((c) => <button key={c} className="chip" data-active={cat === c} onClick={() => setCat(c)}>{c}</button>)}
+        <Button variant="plain" size="plain" className="chip" data-active={!cat} onClick={() => setCat(null)}>Всички</Button>
+        {CATEGORIES.map((c) => <Button variant="plain" size="plain" key={c} className="chip" data-active={cat === c} onClick={() => setCat(c)}>{c}</Button>)}
       </div>
-      <ul className="mx-auto max-w-3xl divide-y divide-border border-y border-border">
+      <ul className="grid gap-4 md:grid-cols-3">
         {list.map((a, i) => (
           <li key={a.slug}>
-            <Link to="/misterii/$slug" params={{ slug: a.slug }} className="group grid gap-4 py-8 md:grid-cols-[80px_1fr]">
+            <Link to="/misterii/$slug" params={{ slug: a.slug }} className="frame group block h-full p-6">
               <span className="font-display text-5xl text-gold-soft">{["I", "II", "III", "IV", "V"][i]}</span>
               <div>
                 <p className="label-caps">{a.category} · {a.minutes} мин</p>

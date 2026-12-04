@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { PenLine, Bookmark, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { tarotBySlug, TAROT } from "@/data/tarot";
 import { crystalBySlug } from "@/data/crystals";
@@ -25,14 +28,15 @@ function CardPage() {
   const { card } = Route.useLoaderData();
   const stone = crystalBySlug(card.crystal);
   const { state, toggle } = useJournal();
+  const [reversed, setReversed] = useState(false);
   const saved = state.cards.includes(card.slug);
-  const prev = TAROT[(card.n + 21) % 22]!;
-  const next = TAROT[(card.n + 1) % 22]!;
+  const prev = TAROT[(card.n + 21) % 22] ?? card;
+  const next = TAROT[(card.n + 1) % 22] ?? card;
   return (
     <article className="fade-up">
       <Link to="/taro" className="link-ink">← Всички карти</Link>
       <div className="mt-6 grid gap-10 md:grid-cols-[minmax(0,280px)_1fr]">
-        <div className="mx-auto w-56 md:w-full"><TarotImage card={card} width={500} /></div>
+        <div className="mx-auto w-56 md:w-full"><TarotImage card={card} reversed={reversed} width={500} /></div>
         <div>
           <p className="font-display text-3xl text-primary">{card.roman}</p>
           <h1 className="text-5xl text-foreground md:text-6xl">{card.name}</h1>
@@ -41,22 +45,21 @@ function CardPage() {
             <div><dt className="text-xs text-muted-foreground">Стихия</dt><dd>{card.element}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Астрология</dt><dd>{card.astro}</dd></div>
           </dl>
-          <div className="mt-8 grid gap-6 border-t border-border pt-6 md:grid-cols-2">
-            <section>
-              <h2 className="text-2xl text-foreground">Изправена</h2>
-              <p className="drop-cap mt-2 leading-relaxed">{card.upright}</p>
-            </section>
-            <section>
-              <h2 className="text-2xl text-foreground">Обърната</h2>
-              <p className="mt-2 leading-relaxed text-muted-foreground">{card.reversed}</p>
-            </section>
-          </div>
+          <section className="mt-7 border-t border-border pt-5">
+            <div className="mb-5 flex gap-2" role="group" aria-label="Положение на картата">
+              <Button variant="plain" size="plain" className="chip" data-active={!reversed} aria-pressed={!reversed} onClick={() => setReversed(false)}>Изправена</Button>
+              <Button variant="plain" size="plain" className="chip" data-active={reversed} aria-pressed={reversed} onClick={() => setReversed(true)}>Обърната</Button>
+            </div>
+            <h2 className="text-3xl">{reversed ? "Обърната" : "Изправена"}</h2>
+            <p className="mt-3 leading-relaxed text-muted-foreground" aria-live="polite">{reversed ? card.reversed : card.upright}</p>
+          </section>
           <blockquote className="mt-8 border-l-2 border-primary pl-5">
             <p className="label-caps">Въпрос за размисъл</p>
             <p className="font-display mt-2 text-2xl italic text-foreground">{card.question}</p>
           </blockquote>
+          <Button asChild variant="plain" size="plain" className="btn-ink mt-5"><Link to="/dnevnik" search={{ prompt: card.question }}><PenLine />Запиши размисъл</Link></Button>
           {stone && (
-            <Link to="/kristali/$slug" params={{ slug: stone.slug }} className="frame mt-8 flex items-center gap-4 p-4 hover:bg-secondary">
+            <Link to="/kristali/$slug" params={{ slug: stone.slug }} className="mt-8 flex border-y border-border items-center gap-4 p-4 hover:bg-secondary">
               <GemSvg crystal={stone} className="h-16 w-16 shrink-0" />
               <div>
                 <p className="label-caps">Препоръчан камък</p>
@@ -64,7 +67,7 @@ function CardPage() {
               </div>
             </Link>
           )}
-          <button onClick={() => toggle("cards", card.slug)} className="btn-line mt-6">{saved ? "✓ В дневника" : "Отбележи в дневника"}</button>
+          <Button variant="plain" size="plain" onClick={() => toggle("cards", card.slug)} className="btn-line mt-6">{saved ? <Check /> : <Bookmark />}{saved ? "В дневника" : "Отбележи в дневника"}</Button>
         </div>
       </div>
       <nav className="font-ui mt-12 flex justify-between border-t border-border pt-5 text-sm">

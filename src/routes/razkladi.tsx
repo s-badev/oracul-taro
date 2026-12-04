@@ -1,10 +1,13 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SPREADS, type SpreadId } from "@/data/misc";
 import { TAROT } from "@/data/tarot";
 import { FlipCard } from "@/components/TarotImage";
 import { PageHead } from "@/components/ornaments";
 import { useJournal, uid } from "@/lib/journal";
+import { Shuffle, Save, RotateCcw, Check, ArrowRight } from "lucide-react";
+import { SpreadSymbol } from "@/components/SpreadSymbol";
 import { meta } from "@/lib/site";
 
 export const Route = createFileRoute("/razkladi")({
@@ -31,56 +34,60 @@ function Spreads() {
   const [flipped, setFlipped] = useState<number>(0);
   const [saved, setSaved] = useState(false);
   const { addEntry } = useJournal();
-  const spread = SPREADS.find((s) => s.id === sid)!;
+  const spread = SPREADS.find((s) => s.id === sid) ?? SPREADS[1];
+  useEffect(() => { if (search.s) { setSid(search.s); setDrawn(null); setFlipped(0); setSaved(false); } }, [search.s]);
 
   const shuffle = () => { setDrawn(draw(spread.positions.length)); setFlipped(0); setSaved(false); };
   const reset = () => { setDrawn(null); setFlipped(0); setSaved(false); };
   const save = () => {
-    if (!drawn) return;
+    if (!drawn || flipped !== drawn.length || saved) return;
     addEntry({ id: uid(), type: "reading", date: new Date().toISOString(), spread: spread.name, question: question || undefined, cards: drawn.map((d, i) => ({ ...d, position: spread.positions[i] ?? "" })) });
     setSaved(true);
   };
 
-  const cols = sid === "one" ? "grid-cols-1 max-w-[200px]" : sid === "three" ? "grid-cols-3 max-w-2xl" : "grid-cols-2 sm:grid-cols-5 max-w-4xl";
+  const cols = sid === "one" ? "grid-cols-1 max-w-[200px]" : sid === "three" ? "grid-cols-3 max-w-2xl" : "grid-cols-2 sm:grid-cols-5 max-w-5xl";
 
   return (
     <div>
       <PageHead kicker="Разклади" title="Разбъркай колодата" sub="Задай въпроса си спокойно. Картите не решават — те отварят врата към размисъл." />
-      <div className="grid border-y border-border md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-3">
         {SPREADS.map((s) => (
-          <button key={s.id} onClick={() => { setSid(s.id); reset(); }} aria-pressed={sid === s.id} className={`border-b border-border p-5 text-left md:border-b-0 md:border-r md:last:border-r-0 ${sid === s.id ? "bg-secondary" : "hover:bg-secondary/60"}`}>
-            <span className="font-display text-4xl text-gold-soft">{s.num}</span>
+          <Button variant="plain" size="plain" key={s.id} onClick={() => { setSid(s.id); reset(); }} aria-pressed={sid === s.id} className={`frame block p-5 text-left ${sid === s.id ? "border-gold bg-secondary" : "hover:bg-secondary/60"}`}>
+            <span className="mb-3 block text-gold"><SpreadSymbol id={s.id} /></span>
             <h3 className={`text-2xl ${sid === s.id ? "text-primary" : "text-foreground"}`}>{s.name}</h3>
-            <p className="text-sm text-muted-foreground">{s.positions.length} {s.positions.length === 1 ? "карта" : "карти"}</p>
-          </button>
+            <p className="mt-2 text-sm text-muted-foreground">{s.positions.length} {s.positions.length === 1 ? "карта" : "карти"}</p><p className="mt-2 text-xs text-muted-foreground">{s.desc}</p>
+          </Button>
         ))}
       </div>
 
       <div className="mx-auto mt-8 max-w-xl text-center">
         <label className="label-caps" htmlFor="q">Твоят въпрос (по желание)</label>
         <input id="q" className="field mt-2 text-center italic" placeholder="Какво имам нужда да видя сега?" value={question} onChange={(e) => setQuestion(e.target.value)} />
-        <button onClick={shuffle} className="btn-ink mt-5">{drawn ? "Разбъркай отново" : "Разбъркай и изтегли"}</button>
+        <Button variant="plain" size="plain" onClick={shuffle} className="btn-ink mt-5"><Shuffle />{drawn ? "Разбъркай отново" : "Разбъркай и изтегли"}</Button>
       </div>
 
       {drawn && (
         <section className="mt-12">
-          <div className={`mx-auto grid gap-5 ${cols}`}>
+          <div className="mx-auto mb-6 max-w-5xl"><p role="status" className="mb-2 text-sm text-gold">Обърнати {flipped} от {drawn.length}</p><progress value={flipped} max={drawn.length} aria-label="Напредък на разклада" /></div>
+          <div className={`reading-grid mx-auto grid gap-5 ${cols}`}>
             {drawn.map((d, i) => {
-              const card = TAROT.find((c) => c.slug === d.slug)!;
+              const card = TAROT.find((c) => c.slug === d.slug);
+               if (!card) return null;
               const isOpen = i < flipped;
               return (
                 <div key={d.slug + i} className="text-center">
-                  <p className="font-ui mb-2 text-[0.68rem] uppercase tracking-[0.14em] text-gold">{i + 1}. {spread.positions[i]}</p>
+                  <p className="reading-position font-ui mb-2 text-xs text-gold">{i + 1}. {spread.positions[i]}</p>
                   <FlipCard card={card} flipped={isOpen} reversed={d.reversed} onFlip={i === flipped ? () => setFlipped(i + 1) : undefined} label={`Обърни карта ${i + 1}: ${spread.positions[i]}`} />
-                  {isOpen && <p className="font-display mt-2 text-lg leading-tight">{card.name}{d.reversed && <span className="block text-sm italic text-muted-foreground">обърната</span>}</p>}
+                  {isOpen && <p className="card-name font-display mt-2 text-lg leading-tight">{card.name}{d.reversed && <span className="block text-sm italic text-muted-foreground">обърната</span>}</p>}
+                  {isOpen && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{d.reversed ? card.reversed : card.upright}</p>}
                 </div>
               );
             })}
           </div>
           {flipped < drawn.length && (
             <p className="mt-6 text-center">
-              <button className="btn-line" onClick={() => setFlipped((f) => f + 1)}>Обърни следващата</button>
-              <button className="link-ink ml-4" onClick={() => setFlipped(drawn.length)}>Обърни всички</button>
+              <Button variant="plain" size="plain" className="btn-line" onClick={() => setFlipped((f) => f + 1)}>Обърни следващата</Button>
+              <Button variant="plain" size="plain" className="link-ink ml-4 min-h-11" onClick={() => setFlipped(drawn.length)}>Обърни всички</Button>
             </p>
           )}
 
@@ -89,7 +96,8 @@ function Spreads() {
               {question && <p className="mb-6 text-center italic text-muted-foreground">„{question}“</p>}
               <ol className="divide-y divide-border border-y border-border">
                 {drawn.map((d, i) => {
-                  const card = TAROT.find((c) => c.slug === d.slug)!;
+                  const card = TAROT.find((c) => c.slug === d.slug);
+               if (!card) return null;
                   return (
                     <li key={i} className="grid gap-2 py-5 md:grid-cols-[180px_1fr]">
                       <div>
@@ -103,8 +111,8 @@ function Spreads() {
                 })}
               </ol>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <button onClick={save} disabled={saved} className="btn-ink">{saved ? "✓ Запазено" : "Запази в дневника"}</button>
-                <button onClick={shuffle} className="btn-line">Ново теглене</button>
+                <Button variant="plain" size="plain" onClick={save} disabled={saved} className="btn-ink">{saved ? <Check /> : <Save />}{saved ? "Запазено" : "Запази в дневника"}</Button>
+                <Button variant="plain" size="plain" onClick={shuffle} className="btn-line"><RotateCcw />Ново теглене</Button>
                 {saved && <Link to="/dnevnik" className="link-ink self-center">Отвори дневника →</Link>}
               </div>
             </div>

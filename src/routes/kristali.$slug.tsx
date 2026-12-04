@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { crystalBySlug } from "@/data/crystals";
 import { TAROT } from "@/data/tarot";
@@ -34,11 +35,14 @@ function StonePage() {
           <p className="label-caps">{stone.intentions.join(" · ")}</p>
           <h1 className="mt-2 text-5xl text-foreground md:text-6xl">{stone.name}</h1>
           <p className="drop-cap mt-5 text-lg leading-relaxed">{stone.description}</p>
-          <dl className="font-ui mt-6 grid grid-cols-3 gap-4 border-y border-border py-4 text-sm">
+          <h2 className="mt-6 text-2xl">Традиционни асоциации</h2>
+          <dl className="font-ui mt-3 grid grid-cols-2 gap-4 border-b border-border pb-4 text-sm">
             <div><dt className="text-xs text-muted-foreground">Чакри</dt><dd>{stone.chakras.join(", ")}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Зодия</dt><dd>{stone.zodiac}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Твърдост (Моос)</dt><dd>{stone.hardness}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Намерения</dt><dd>{stone.intentions.join(", ")}</dd></div>
           </dl>
+          <h2 className="mt-5 text-2xl">Физически свойства и грижа</h2>
+          <dl className="mt-3 flex flex-wrap gap-5 text-sm"><div><dt className="text-muted-foreground">Твърдост (Моос)</dt><dd>{stone.hardness}</dd></div><div><dt className="text-muted-foreground">Контакт с вода</dt><dd>{stone.waterSafe ? "Кратко изплакване" : "Без вода и влага"}</dd></div></dl>
           {!stone.waterSafe && (
             <div role="alert" className="mt-6 border-2 border-primary p-4">
               <p className="font-ui text-sm font-medium uppercase tracking-[0.14em] text-primary">⚠ Не потапяй във вода</p>
@@ -70,7 +74,7 @@ function StonePage() {
           ))}
         </p>
       )}
-      <p className="mt-6 text-center"><button onClick={() => toggle("stones", stone.slug)} className="btn-line">{saved ? "✓ В дневника" : "Отбележи в дневника"}</button></p>
+      <p className="mt-6 text-center"><Button variant="plain" size="plain" onClick={() => toggle("stones", stone.slug)} className="btn-line">{saved ? "✓ В дневника" : "Отбележи в дневника"}</Button></p>
     </article>
   );
 }

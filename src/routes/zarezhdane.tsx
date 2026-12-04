@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CHARGE_STEPS, INTENTION_RESULT } from "@/data/misc";
@@ -44,11 +45,11 @@ function Charge() {
 
       <Rule />
 
-      <section className="frame mx-auto max-w-3xl p-6 md:p-10">
+      <section className="mx-auto max-w-3xl border-y border-border py-8">
         <h2 className="text-center text-4xl text-foreground">Програмирай камъка си</h2>
         <p className="mt-2 text-center italic text-muted-foreground">Избери намерение.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          {INTENTIONS.map((i) => <button key={i} className="chip" data-active={it === i} onClick={() => setIt(i)}>{i}</button>)}
+          {INTENTIONS.map((i) => <Button variant="plain" size="plain" key={i} className="chip" data-active={it === i} onClick={() => setIt(i)}>{i}</Button>)}
         </div>
         {stone && it && (
           <div className="fade-up mt-8 grid items-center gap-6 md:grid-cols-[160px_1fr]">
@@ -62,8 +63,8 @@ function Charge() {
                 {CHARGE_STEPS.map((s) => <li key={s.r}>☐ <span className="font-display text-primary">{s.r}</span> {s.t}</li>)}
               </ul>
               <div className="mt-5 flex gap-3">
-                <button onClick={copy} className="btn-ink">{copied ? "✓ Копирано" : "Копирай"}</button>
-                <button onClick={share} className="btn-line">Сподели</button>
+                <Button variant="plain" size="plain" onClick={copy} className="btn-ink">{copied ? "✓ Копирано" : "Копирай"}</Button>
+                <Button variant="plain" size="plain" onClick={share} className="btn-line">Сподели</Button>
               </div>
             </div>
           </div>

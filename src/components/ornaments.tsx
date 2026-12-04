@@ -17,20 +17,20 @@ export function Rule({ children }: { children?: React.ReactNode }) {
 
 export function SectionHead({ kicker, title, sub }: { kicker?: string; title: string; sub?: string }) {
   return (
-    <header className="mb-8 text-center">
+    <header className="section-head mb-5 text-left">
       {kicker && <p className="label-caps mb-3">{kicker}</p>}
       <h2 className="text-4xl text-foreground md:text-5xl">{title}</h2>
-      {sub && <p className="mx-auto mt-3 max-w-xl italic text-muted-foreground">{sub}</p>}
+      {sub && <p className="mt-2 max-w-xl text-sm text-muted-foreground">{sub}</p>}
     </header>
   );
 }
 
 export function PageHead({ kicker, title, sub }: { kicker?: string; title: string; sub?: string }) {
   return (
-    <header className="fade-up mb-10 border-b border-border pb-8 text-center">
+    <header className="page-head fade-up mb-8 border-b border-border pb-6 text-left">
       {kicker && <p className="label-caps mb-4">{kicker}</p>}
       <h1 className="text-5xl text-foreground md:text-6xl">{title}</h1>
-      {sub && <p className="mx-auto mt-4 max-w-2xl text-lg italic text-muted-foreground">{sub}</p>}
+      {sub && <p className="mt-4 max-w-2xl text-base text-muted-foreground">{sub}</p>}
     </header>
   );
 }

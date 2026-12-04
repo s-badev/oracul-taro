@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { QUIZ, INTENTION_RESULT } from "@/data/misc";
@@ -28,8 +29,10 @@ function Quiz() {
     result = INTENTIONS.reduce((a, b) => (tally[b] > tally[a] ? b : a));
   }
   const r = INTENTION_RESULT[result];
-  const stone = crystalBySlug(r.stone)!;
-  const card = tarotBySlug(r.card)!;
+  const stone = crystalBySlug(r.stone);
+  const card = tarotBySlug(r.card);
+  const question = QUIZ[step];
+  if (!stone || !card || (!done && !question)) return null;
 
   return (
     <div>
@@ -37,14 +40,14 @@ function Quiz() {
       {!done ? (
         <section key={step} className="fade-up mx-auto max-w-xl text-center">
           <p className="label-caps">Въпрос {step + 1} от {QUIZ.length}</p>
-          <div className="mx-auto mt-3 h-px w-full max-w-xs bg-border"><div className="h-px bg-primary transition-all" style={{ width: `${((step + 1) / QUIZ.length) * 100}%` }} /></div>
-          <h2 className="mt-8 text-4xl text-foreground">{QUIZ[step]!.q}</h2>
+          <progress className="mt-3" value={step + 1} max={QUIZ.length} aria-label="Напредък на теста" />
+          <h2 className="mt-8 text-4xl text-foreground">{question?.q}</h2>
           <div className="mt-8 grid gap-3">
-            {QUIZ[step]!.options.map((o) => (
-              <button key={o.label} onClick={() => choose(o.score)} className="frame px-5 py-4 text-left text-lg transition-colors hover:bg-secondary hover:text-primary">{o.label}</button>
+            {question?.options.map((o) => (
+              <Button variant="plain" size="plain" key={o.label} onClick={() => choose(o.score)} className="frame px-5 py-4 text-left text-lg transition-colors hover:bg-secondary hover:text-primary">{o.label}</Button>
             ))}
           </div>
-          {step > 0 && <button onClick={() => { setStep((s) => s - 1); setAnswers((a) => a.slice(0, -1)); }} className="link-ink mt-6">← Назад</button>}
+          {step > 0 && <Button variant="plain" size="plain" onClick={() => { setStep((s) => s - 1); setAnswers((a) => a.slice(0, -1)); }} className="link-ink mt-6">← Назад</Button>}
         </section>
       ) : (
         <section className="fade-up mx-auto max-w-3xl">
@@ -64,7 +67,7 @@ function Quiz() {
           </div>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Link to="/kristali/$slug" params={{ slug: stone.slug }} className="btn-ink">Към камъка</Link>
-            <button onClick={restart} className="btn-line">Отначало</button>
+            <Button variant="plain" size="plain" onClick={restart} className="btn-line">Отначало</Button>
           </div>
         </section>
       )}

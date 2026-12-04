@@ -1,23 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, RectangleVertical, Gem, GalleryHorizontalEnd, Compass, Flower2, NotebookPen, Sparkles, Sun, Moon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { isInkTheme } from "@/lib/theme";
 import { SITE_NAME } from "@/lib/site";
 import { Fleuron } from "./ornaments";
 
 const NAV = [
-  { to: "/taro", label: "Таро" },
-  { to: "/kristali", label: "Кристали" },
-  { to: "/razkladi", label: "Разклади" },
-  { to: "/test", label: "Тест" },
-  { to: "/chakri", label: "Чакри" },
-  { to: "/dnevnik", label: "Дневник" },
-  { to: "/misterii", label: "Мистерии" },
+  { to: "/taro", label: "Таро", icon: RectangleVertical },
+  { to: "/kristali", label: "Кристали", icon: Gem },
+  { to: "/razkladi", label: "Разклади", icon: GalleryHorizontalEnd },
+  { to: "/test", label: "Тест", icon: Compass },
+  { to: "/chakri", label: "Чакри", icon: Flower2 },
+  { to: "/dnevnik", label: "Дневник", icon: NotebookPen },
+  { to: "/misterii", label: "Мистерии", icon: Sparkles },
 ] as const;
 
 function ThemeToggle() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   useEffect(() => {
-    const d = localStorage.getItem("oracle-theme") === "dark";
+    const d = isInkTheme(localStorage.getItem("oracle-theme"));
     setDark(d);
     document.documentElement.classList.toggle("dark", d);
   }, []);
@@ -27,46 +29,50 @@ function ThemeToggle() {
     document.documentElement.classList.toggle("dark", d);
   };
   return (
-    <div className="font-ui flex items-center border border-border text-[0.66rem] uppercase tracking-[0.14em]" role="group" aria-label="Тема">
-      <button onClick={() => set(false)} aria-pressed={!dark} className={`px-2.5 py-1.5 ${!dark ? "bg-secondary text-primary" : "text-muted-foreground"}`}>Пергамент</button>
-      <button onClick={() => set(true)} aria-pressed={dark} className={`px-2.5 py-1.5 ${dark ? "bg-secondary text-primary" : "text-muted-foreground"}`}>Мастило</button>
-    </div>
+    <Button variant="plain" size="plain" onClick={() => set(!dark)} className="flex min-h-9 items-center gap-2 border border-border px-3 text-xs text-gold" aria-label={dark ? "Смени на Пергамент" : "Смени на Мастило"} title={dark ? "Смени на Пергамент" : "Смени на Мастило"}>
+      {dark ? <Moon /> : <Sun />}<span>{dark ? "Мастило" : "Пергамент"}</span>
+    </Button>
   );
 }
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
   return (
-    <header className="border-b border-border">
-      <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-10">
+    <header className="site-header border-b border-border">
+      <div className="site-width site-header-inner flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center" onClick={() => setOpen(false)}>
           <img src="/brand/logo-1-ink.svg" alt="Оракул" className="h-7 w-auto md:h-8 dark:hidden" />
           <img src="/brand/logo-1.svg" alt="Оракул" className="hidden h-7 w-auto dark:block md:h-8" />
         </Link>
-        <nav className="hidden items-center gap-5 lg:flex" aria-label="Основна навигация">
+        <nav className="site-nav hidden items-center lg:flex" aria-label="Основна навигация">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} className="font-ui text-[0.78rem] tracking-[0.08em] text-muted-foreground transition-colors hover:text-primary" activeProps={{ className: "text-primary" }}>
-              {n.label}
+              <n.icon aria-hidden="true" />{n.label}
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <div className="hidden sm:block"><ThemeToggle /></div>
-          <button className="lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Меню" aria-expanded={open}>
+          <ThemeToggle />
+          <Button variant="plain" size="icon" className="lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Меню" aria-expanded={open} aria-controls="mobile-nav">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </Button>
         </div>
       </div>
       {open && (
-        <nav className="border-t border-border px-5 py-4 lg:hidden" aria-label="Мобилна навигация">
-          <ul className="grid gap-3">
+        <nav className="border-t border-border px-5 py-4 lg:hidden" id="mobile-nav" aria-label="Мобилна навигация">
+          <ul className="grid grid-cols-2 gap-3">
             {NAV.map((n) => (
               <li key={n.to}>
-                <Link to={n.to} onClick={() => setOpen(false)} className="font-display text-2xl text-foreground">{n.label}</Link>
+                <Link to={n.to} onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 text-sm text-foreground"><n.icon className="h-4 w-4 text-gold" strokeWidth={1.4} />{n.label}</Link>
               </li>
             ))}
           </ul>
-          <div className="mt-4 sm:hidden"><ThemeToggle /></div>
+
         </nav>
       )}
     </header>

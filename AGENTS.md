@@ -32,3 +32,6 @@ use the editor.
 - All site content (tarot, crystals, quiz, chakras, articles) lives in `src/data/*.ts`; site name in `src/lib/site.ts` — so content can be extended without touching pages.
 - Local-only: journal and theme persist in localStorage; no backend by user request.
 - Daily picks are seeded from the local calendar date (`src/lib/daily.ts`) and computed client-side to avoid hydration mismatch.
+- Keep theme storage interpretation in `src/lib/theme.ts` and retain the existing storage values so saved preferences remain compatible.
+- Reuse the uploaded reference artwork through asset pointers and shared spread symbols; global CSS owns visual tokens so every page follows both themes.
+- Journal reflection prompts travel through optional validated search parameters and save as existing note entries to preserve the journal format.

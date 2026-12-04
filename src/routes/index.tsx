@@ -1,12 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarDays, RectangleVertical, GalleryHorizontalEnd, ArrowRight, Gem, Copy, Check, Sparkles, Compass } from "lucide-react";
 import { dailyPicks, formatDateBg, useToday } from "@/lib/daily";
 import { FlipCard, CardBack } from "@/components/TarotImage";
 import { GemSvg } from "@/components/GemSvg";
-import { Rule, SectionHead } from "@/components/ornaments";
-import { CRYSTALS } from "@/data/crystals";
+import { SectionHead } from "@/components/ornaments";
+import { SpreadSymbol } from "@/components/SpreadSymbol";
+import { Button } from "@/components/ui/button";
 import { SPREADS } from "@/data/misc";
 import { meta } from "@/lib/site";
+import deckAsset from "@/assets/deck.svg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: meta("Оракул — Днес в алманаха", "Карта на деня и кристал на деня: тих ежедневен ритуал за самонаблюдение с Таро и камъни.") }),
@@ -17,109 +20,78 @@ function Index() {
   const today = useToday();
   const picks = today ? dailyPicks(today) : null;
   const [flipped, setFlipped] = useState(false);
-  useEffect(() => setFlipped(false), [picks?.card.slug]);
-
+  const [feedback, setFeedback] = useState("");
+  const ritual = useRef<HTMLElement>(null);
+  useEffect(() => { setFlipped(false); setFeedback(""); }, [picks?.card.slug]);
+  const reveal = () => {
+    setFlipped(true);
+    ritual.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+  };
+  const copy = async () => {
+    if (!picks) return;
+    try { await navigator.clipboard.writeText(picks.affirmation); setFeedback("Копирано"); }
+    catch { setFeedback("Копирането не е достъпно. Опитай отново."); }
+  };
   return (
-    <div>
-      <header className="fade-up text-center">
-        <p className="label-caps min-h-4">{today ? formatDateBg(today) : "\u00a0"}</p>
-        <h1 className="mt-4 text-5xl text-foreground md:text-7xl">Днес в алманаха</h1>
-        <p className="mx-auto mt-4 max-w-xl text-lg italic text-muted-foreground">
-          „Една карта и един камък за деня — за самонаблюдение, не за предсказание.“
-        </p>
+    <div className="fade-up">
+      <header className="almanac-hero">
+        <div className="hero-copy">
+          <p className="label-caps flex min-h-5 items-center gap-2"><CalendarDays className="h-4 w-4" strokeWidth={1.4} />{today ? formatDateBg(today) : "Оракул · Знаци за всеки ден"}</p>
+          <h1>Днес в <em>алманаха</em></h1>
+          <p>Една карта, един кристал и въпрос, с който да започнеш деня. За самонаблюдение, не за предсказание.</p>
+          <div className="hero-actions">
+            <Button variant="plain" size="plain" className="btn-ink" onClick={reveal} disabled={!picks}><RectangleVertical />{flipped ? "Виж картата на деня" : "Обърни картата на деня"}</Button>
+            <Button asChild variant="plain" size="plain" className="btn-line"><Link to="/razkladi"><GalleryHorizontalEnd />Избери разклад</Link></Button>
+          </div>
+        </div>
+        <img src={deckAsset.url} alt="Илюстрирана колода Таро с позлатени символи" className="hero-art" />
       </header>
 
-      <Rule />
-
-      <section className="grid gap-8 md:grid-cols-2">
-        <article className="frame p-6 md:p-8">
-          <p className="label-caps text-center">Карта на деня</p>
-          <div className="mx-auto mt-6 w-44 md:w-52">
-            {picks ? (
-              <FlipCard card={picks.card} flipped={flipped} onFlip={() => setFlipped(true)} label="Обърни картата на деня" />
-            ) : (
-              <CardBack />
-            )}
-          </div>
-          {!flipped && <p className="font-ui mt-4 text-center text-xs text-muted-foreground">Докосни картата, за да я обърнеш</p>}
-          {picks && flipped && (
-            <div className="fade-up mt-6 text-center">
-              <p className="font-display text-xl text-primary">{picks.card.roman}</p>
-              <h2 className="text-3xl text-foreground">{picks.card.name}</h2>
-              <p className="font-ui mt-2 text-xs tracking-wide text-gold">{picks.card.keywords.join(" · ")}</p>
-              <p className="mt-4 text-[0.95rem] leading-relaxed">{picks.card.upright}</p>
-              <Link to="/taro/$slug" params={{ slug: picks.card.slug }} className="link-ink mt-5 inline-block">Към картата →</Link>
+      <section ref={ritual} className="home-section scroll-mt-24" aria-labelledby="ritual-title">
+        <header className="section-head mb-5"><h2 id="ritual-title" className="text-4xl md:text-5xl">Дневен ритуал</h2><p className="mt-2 text-sm text-muted-foreground">Карта и кристал, които се сменят всеки ден.</p></header>
+        <div className="grid gap-4 md:grid-cols-2">
+          <article className="frame daily-panel">
+            <div className="art-stage">
+              {picks ? <FlipCard card={picks.card} flipped={flipped} onFlip={() => setFlipped(true)} label="Обърни дневната карта" /> : <CardBack />}
             </div>
-          )}
-        </article>
-
-        <article className="frame p-6 md:p-8">
-          <p className="label-caps text-center">Кристал на деня</p>
-          {picks ? (
-            <div className="text-center">
-              <GemSvg crystal={picks.crystal} className="mx-auto mt-6 h-40 w-40 md:h-48 md:w-48" />
-              <h2 className="mt-4 text-3xl text-foreground">{picks.crystal.name}</h2>
-              <dl className="font-ui mx-auto mt-4 grid max-w-xs grid-cols-3 gap-2 text-xs">
-                <div><dt className="text-muted-foreground">Чакра</dt><dd className="mt-1">{picks.crystal.chakras[0]}</dd></div>
-                <div><dt className="text-muted-foreground">Намерение</dt><dd className="mt-1">{picks.crystal.intentions[0]}</dd></div>
-                <div><dt className="text-muted-foreground">Твърдост</dt><dd className="mt-1">{picks.crystal.hardness}</dd></div>
-              </dl>
-              <p className="mt-4 text-[0.95rem] leading-relaxed">{picks.crystal.description}</p>
-              <p className={`font-ui mt-3 text-xs ${picks.crystal.waterSafe ? "text-muted-foreground" : "text-primary"}`}>
-                {picks.crystal.waterSafe ? "Може да се изплаква с вода." : "⚠ Не потапяй във вода"}
-              </p>
-              <Link to="/kristali/$slug" params={{ slug: picks.crystal.slug }} className="link-ink mt-5 inline-block">Към камъка →</Link>
+            <div className="daily-info" aria-live="polite">
+              <p className="label-caps flex items-center gap-2"><RectangleVertical className="h-4 w-4" />Карта на деня</p>
+              <h3>{picks && flipped ? picks.card.name : "Картата те чака"}</h3>
+              {picks && flipped ? <>
+                <p className="label-caps mb-1">Въпрос за размисъл</p><p>{picks.card.question}</p>
+                <div className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-gold">{picks.card.keywords.map(k => <span key={k}>{k}</span>)}</div>
+                <Link to="/taro/$slug" params={{ slug: picks.card.slug }} className="link-ink">Виж тълкуването <ArrowRight className="h-4 w-4" /></Link>
+              </> : <><p>Един знак за деня и място за собствените ти мисли.</p><Button variant="plain" size="plain" className="link-ink p-0" onClick={() => setFlipped(true)} disabled={!picks}>Обърни картата <ArrowRight /></Button></>}
             </div>
-          ) : (
-            <div className="h-80" />
-          )}
-        </article>
-      </section>
-
-      <section className="mx-auto my-16 max-w-3xl text-center">
-        <p className="label-caps">Утвърждение на деня</p>
-        <blockquote className="font-display mt-5 text-3xl italic leading-snug text-foreground md:text-5xl">
-          {picks ? `„${picks.affirmation}“` : "\u00a0"}
-        </blockquote>
-      </section>
-
-      <Rule />
-
-      <section>
-        <SectionHead kicker="Разклади" title="Задай своя въпрос" sub="Три начина да разгърнеш картите — от един знак до цяла история." />
-        <div className="grid border-t border-border md:grid-cols-3">
-          {SPREADS.map((s) => (
-            <Link key={s.id} to="/razkladi" search={{ s: s.id }} className="group border-b border-border p-6 transition-colors hover:bg-secondary md:border-r md:last:border-r-0">
-              <span className="font-display text-5xl text-gold-soft">{s.num}</span>
-              <h3 className="mt-2 text-2xl text-foreground group-hover:text-primary">{s.name}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
-            </Link>
-          ))}
+          </article>
+          <article className="frame daily-panel">
+            <div className="art-stage">{picks && <GemSvg crystal={picks.crystal} className="daily-gem" />}</div>
+            <div className="daily-info">
+              <p className="label-caps flex items-center gap-2"><Gem className="h-4 w-4" />Кристал на деня</p>
+              <h3>{picks?.crystal.name ?? "Кристал за деня"}</h3>
+              {picks && <><p>Традиционно се свързва с {picks.crystal.intentions.join(" и ")}.</p>
+                <dl><div><dt>Чакра:</dt><dd>{picks.crystal.chakras.join(", ")}</dd></div><div><dt>Твърдост (Моос):</dt><dd>{picks.crystal.hardness}</dd></div></dl>
+                {!picks.crystal.waterSafe && <p className="mt-2">⚠ Не потапяй във вода</p>}
+                <Link to="/kristali/$slug" params={{ slug: picks.crystal.slug }} className="link-ink">Профил на кристала <ArrowRight className="h-4 w-4" /></Link>
+              </>}
+            </div>
+          </article>
+        </div>
+        <div className="affirmation">
+          <Sparkles className="h-6 w-6 shrink-0 text-gold" strokeWidth={1.4} />
+          <div className="min-w-0 flex-1"><p className="label-caps">Утвърждение на деня</p><blockquote>{picks ? `„${picks.affirmation}“` : "\u00a0"}</blockquote><p role="status" className="mt-1 text-xs text-gold">{feedback}</p></div>
+          <Button variant="outline" size="icon" onClick={copy} disabled={!picks} aria-label="Копирай утвърждението" title="Копирай утвърждението">{feedback === "Копирано" ? <Check /> : <Copy />}</Button>
         </div>
       </section>
 
-      <Rule />
-
-      <section>
-        <SectionHead kicker="Кристали" title="Камъни за практика" />
-        <div className="grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-3">
-          {CRYSTALS.slice(0, 6).map((c) => (
-            <Link key={c.slug} to="/kristali/$slug" params={{ slug: c.slug }} className="group bg-page p-5 text-center hover:bg-secondary">
-              <GemSvg crystal={c} className="mx-auto h-24 w-24" />
-              <p className="mt-2 font-display text-xl text-foreground group-hover:text-primary">{c.name}</p>
-              <p className="font-ui text-[0.7rem] text-muted-foreground">{c.intentions.join(" · ")}</p>
-            </Link>
-          ))}
-        </div>
-        <p className="mt-5 text-center"><Link to="/kristali" className="link-ink">Всички 20 камъка →</Link></p>
+      <section className="home-section">
+        <SectionHead title="Избери разклад" sub="Започни с въпрос или изтегли карта без конкретна тема." />
+        <div className="grid gap-4 md:grid-cols-3">{SPREADS.map(s => <Link key={s.id} to="/razkladi" search={{ s: s.id }} className="frame spread-tile">
+          <div className="flex items-center justify-between text-gold"><SpreadSymbol id={s.id} /><span className="text-xs">{s.positions.length} {s.positions.length === 1 ? "карта" : "карти"}</span></div>
+          <h3>{s.name}</h3><p>{s.desc}</p>
+        </Link>)}</div>
       </section>
-
-      <section className="frame mt-16 p-10 text-center">
-        <p className="label-caps">Тест · 6 въпроса</p>
-        <h2 className="mt-3 text-4xl text-foreground md:text-5xl">Кой камък ти пасва днес?</h2>
-        <p className="mx-auto mt-3 max-w-md italic text-muted-foreground">Шест кратки въпроса — и един камък, една карта и едно утвърждение за теб.</p>
-        <Link to="/test" className="btn-ink mt-6">Започни теста</Link>
-      </section>
+      <section className="quiz-band"><Compass className="h-9 w-9 shrink-0 text-gold" strokeWidth={1.3} /><div className="min-w-0 flex-1"><h2 className="text-4xl">Кой камък ти пасва днес?</h2><p className="mt-2 text-sm text-muted-foreground">Шест въпроса за това как се чувстваш и какво търсиш в момента.</p></div><Button asChild variant="plain" size="plain" className="btn-line"><Link to="/test">Започни теста <ArrowRight /></Link></Button></section>
     </div>
   );
 }
