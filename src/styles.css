@@ -222,6 +222,29 @@
 .hero-copy h1 em { display: block; color: var(--hero-gold); }
 .hero-copy > p:not(.label-caps) { margin-top: 19px; color: var(--hero-muted); font-size: 14px; max-width: 350px; }
 .hero-art { width: 100%; height: 440px; object-fit: contain; }
+.hero-deck { display: grid; place-items: center; container-type: size; }
+.hero-deck-stage { position: relative; width: min(100cqw, 134.6939cqh); aspect-ratio: 660 / 490; }
+.hero-deck-ornaments, .hero-deck-rear { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero-deck-rear { transform-origin: 40% 50%; transition: transform 420ms ease; }
+.hero-deck-card { position: absolute; left: 47.5758%; top: 15.9184%; width: 29.697%; height: 65.7143%; border: 0; padding: 0; border-radius: 6px; background: transparent; cursor: pointer; perspective: 900px; transform: rotate(13deg); transition: transform 420ms ease; touch-action: manipulation; }
+.hero-deck-card:focus-visible { outline: 3px solid var(--hero-gold); outline-offset: 6px; }
+.hero-deck-card:disabled { cursor: default; }
+.hero-deck-card[data-face="front"] { transform: translate(3%, -1%) rotate(5deg); }
+.hero-deck-tilt, .hero-deck-flip, .hero-deck-face { position: absolute; inset: 0; display: block; }
+.hero-deck-tilt, .hero-deck-flip { transform-style: preserve-3d; }
+.hero-deck-tilt { transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 200ms ease-out; }
+.hero-deck-flip { transition: transform 600ms cubic-bezier(.25,.68,.26,1); }
+.hero-deck-card[data-face="front"] .hero-deck-flip { transform: rotateY(180deg); }
+.hero-deck-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-art); }
+.hero-deck-face > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hero-deck-back { background: var(--hero-wine); }
+.hero-deck-front { transform: rotateY(180deg); background: var(--hero-foreground); }
+.hero-deck-caption { position: absolute; top: 89%; left: 62.4%; transform: translateX(-50%); width: 66%; text-align: center; color: var(--hero-gold); font-size: 12px; line-height: 1.25; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-deck-stage:has(.hero-deck-card:hover) .hero-deck-rear { transform: translate(-3%, 1.4%) rotate(-8deg); }
+  .hero-deck-card:hover { transform: translate(5%, -3%) rotate(11deg); }
+  .hero-deck-card[data-face="front"]:hover { transform: translate(5%, -3%) rotate(5deg); }
+}
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .hero-actions .btn-ink { background: var(--hero-gold); color: var(--hero-background); border-color: var(--hero-gold); }
 .hero-actions .btn-line { color: var(--hero-foreground); border-color: var(--hero-line); }

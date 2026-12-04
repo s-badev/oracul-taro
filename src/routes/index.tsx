@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, RectangleVertical, GalleryHorizontalEnd, ArrowRight, Gem, Copy, Check, Sparkles, Compass } from "lucide-react";
-import { dailyPicks, formatDateBg, useToday } from "@/lib/daily";
+import { dailyPicks, dateKey, formatDateBg, useToday } from "@/lib/daily";
+import { HeroDeck } from "@/components/HeroDeck";
 import { DailyReflection } from "@/components/DailyReflection";
 import { FlipCard, CardBack } from "@/components/TarotImage";
 import { CrystalPhoto } from "@/components/CrystalPhoto";
@@ -10,7 +11,6 @@ import { SpreadSymbol } from "@/components/SpreadSymbol";
 import { Button } from "@/components/ui/button";
 import { SPREADS } from "@/data/misc";
 import { meta } from "@/lib/site";
-import deckAsset from "@/assets/deck.svg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: meta("Оракул — Днес в алманаха", "Карта на деня и кристал на деня: тих ежедневен ритуал за самонаблюдение с Таро и камъни.") }),
@@ -21,10 +21,21 @@ function Index() {
   const today = useToday();
   const picks = today ? dailyPicks(today) : null;
   const [flipped, setFlipped] = useState(false);
+  const [heroOpen, setHeroOpen] = useState(false);
+  const [heroRevealed, setHeroRevealed] = useState(false);
   const [feedback, setFeedback] = useState("");
   const ritual = useRef<HTMLElement>(null);
-  useEffect(() => { setFlipped(false); setFeedback(""); }, [picks?.card.slug]);
+  const day = today ? dateKey(today) : null;
+  useEffect(() => { setFlipped(false); setHeroOpen(false); setHeroRevealed(false); setFeedback(""); }, [day]);
+  const showHero = () => {
+    if (!picks) return;
+    setHeroOpen(true);
+    setHeroRevealed(true);
+    setFlipped(true);
+  };
   const reveal = () => {
+    if (!picks) return;
+    if (!heroRevealed) { showHero(); return; }
     setFlipped(true);
     ritual.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
   };
@@ -41,11 +52,11 @@ function Index() {
           <h1>Днес в <em>алманаха</em></h1>
           <p>Една карта, един кристал и въпрос, с който да започнеш деня. За самонаблюдение, не за предсказание.</p>
           <div className="hero-actions">
-            <Button variant="plain" size="plain" className="btn-ink" onClick={reveal} disabled={!picks}><RectangleVertical />{flipped ? "Виж картата на деня" : "Обърни картата на деня"}</Button>
+            <Button variant="plain" size="plain" className="btn-ink" onClick={reveal} disabled={!picks}><RectangleVertical />{heroRevealed ? "Виж тълкуването" : "Виж картата на деня"}</Button>
             <Button asChild variant="plain" size="plain" className="btn-line"><Link to="/razkladi"><GalleryHorizontalEnd />Избери разклад</Link></Button>
           </div>
         </div>
-        <img src={deckAsset.url} alt="Илюстрирана колода Таро с позлатени символи" className="hero-art" />
+        <HeroDeck card={picks?.card ?? null} open={heroOpen} onToggle={() => { if (heroOpen) setHeroOpen(false); else showHero(); }} />
       </header>
 
       <section ref={ritual} className="home-section scroll-mt-24" aria-labelledby="ritual-title">

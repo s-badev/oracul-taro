@@ -1,7 +1,4 @@
-# Five-feature client-side update
-- [x] Implement and verify nine tarot symbol hotspots against existing artwork.
-- [x] Add one editable daily reflection per local date, with an evening note.
-- [x] Add and save three situation templates without changing other spreads.
-- [x] Add Monday-first journal calendar and edit existing/new entries.
-- [x] Add nine distinct credited article covers and preserve category counts.
-- [x] Verify desktop/mobile, both themes, persistence and legacy compatibility; leave in Preview.
+# Interactive daily hero deck
+- [x] Layer the supplied artwork and add reversible native-button flip, pointer tilt, and reduced-motion behavior.
+- [x] Share the existing daily pick with the interpretation and connect the two-stage hero action.
+- [x] Verify repeated flips, refresh stability, local day rollover, keyboard, desktop/mobile and both themes; leave in Preview.
