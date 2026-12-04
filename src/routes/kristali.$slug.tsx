@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { crystalBySlug } from "@/data/crystals";
 import { TAROT } from "@/data/tarot";
-import { GemSvg } from "@/components/GemSvg";
+import { CrystalPhoto, CrystalCredit } from "@/components/CrystalPhoto";
 import { useJournal } from "@/lib/journal";
 import { meta } from "@/lib/site";
 
@@ -29,8 +29,8 @@ function StonePage() {
   return (
     <article className="fade-up">
       <Link to="/kristali" className="link-ink">← Всички камъни</Link>
-      <div className="mt-6 grid gap-10 md:grid-cols-[280px_1fr]">
-        <div className="frame flex items-center justify-center p-6"><GemSvg crystal={stone} className="h-56 w-56" /></div>
+      <div className="mt-6 grid gap-10 md:grid-cols-[360px_1fr]">
+        <div className="frame p-4"><CrystalPhoto crystal={stone} eager className="w-full" /><CrystalCredit crystal={stone} /></div>
         <div>
           <p className="label-caps">{stone.intentions.join(" · ")}</p>
           <h1 className="mt-2 text-5xl text-foreground md:text-6xl">{stone.name}</h1>

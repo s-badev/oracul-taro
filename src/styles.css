@@ -229,7 +229,7 @@
 .daily-panel { display: grid; grid-template-columns: minmax(135px, 36%) minmax(0, 1fr); overflow: hidden; min-height: 245px; }
 .art-stage { background: linear-gradient(135deg, var(--stage), var(--stage-end)); display: flex; align-items: center; justify-content: center; padding: 22px; }
 .daily-panel .art-stage > * { width: 105px; }
-.daily-panel .art-stage .daily-gem { width: 100%; max-width: 190px; height: auto; }
+.daily-panel .art-stage .daily-gem { width: 100%; max-width: 190px; }
 .daily-info { align-self: center; padding: 22px; min-width: 0; }
 .daily-info h3 { font-size: 32px; margin: 7px 0 10px; }
 .daily-info p:not(.label-caps) { font-size: 12px; color: var(--muted-foreground); }
@@ -292,4 +292,15 @@ progress::-moz-progress-bar { background: var(--gold); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Neutral stage for crystal specimen photos — works in both themes */
+.crystal-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  padding: 8%;
+  border-radius: 2px;
+  background: radial-gradient(circle at 50% 45%, color-mix(in oklch, var(--color-foreground) 4%, var(--color-background)) 0%, color-mix(in oklch, var(--color-foreground) 9%, var(--color-background)) 100%);
 }

@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, Outlet, useMatches } from "@tanstack/react-router";
 import { useState } from "react";
 import { CHAKRA_NAMES, CRYSTALS, INTENTIONS, type Intention } from "@/data/crystals";
-import { GemSvg } from "@/components/GemSvg";
+import { CrystalPhoto } from "@/components/CrystalPhoto";
 import { PageHead } from "@/components/ornaments";
 import { meta } from "@/lib/site";
 
@@ -39,7 +39,7 @@ function Gallery() {
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {list.map((c) => (
           <Link key={c.slug} to="/kristali/$slug" params={{ slug: c.slug }} className="catalog-item group p-4 text-center hover:bg-secondary">
-            <GemSvg crystal={c} className="mx-auto h-32 w-32" />
+            <CrystalPhoto crystal={c} className="mx-auto h-32 w-32" />
             <p className="font-display mt-2 text-xl text-foreground group-hover:text-primary">{c.name}</p>
             <p className="font-ui text-[0.68rem] text-muted-foreground">{c.chakras.join(" · ")}</p>
             {!c.waterSafe && <p className="font-ui mt-1 text-[0.65rem] text-primary">Без вода</p>}

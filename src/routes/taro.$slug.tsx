@@ -5,7 +5,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { tarotBySlug, TAROT } from "@/data/tarot";
 import { crystalBySlug } from "@/data/crystals";
 import { TarotImage } from "@/components/TarotImage";
-import { GemSvg } from "@/components/GemSvg";
+import { CrystalPhoto } from "@/components/CrystalPhoto";
 import { useJournal } from "@/lib/journal";
 import { meta } from "@/lib/site";
 
@@ -60,7 +60,7 @@ function CardPage() {
           <Button asChild variant="plain" size="plain" className="btn-ink mt-5"><Link to="/dnevnik" search={{ prompt: card.question }}><PenLine />Запиши размисъл</Link></Button>
           {stone && (
             <Link to="/kristali/$slug" params={{ slug: stone.slug }} className="mt-8 flex border-y border-border items-center gap-4 p-4 hover:bg-secondary">
-              <GemSvg crystal={stone} className="h-16 w-16 shrink-0" />
+              <CrystalPhoto crystal={stone} className="h-16 w-16 shrink-0" />
               <div>
                 <p className="label-caps">Препоръчан камък</p>
                 <p className="font-display text-2xl text-foreground">{stone.name}</p>

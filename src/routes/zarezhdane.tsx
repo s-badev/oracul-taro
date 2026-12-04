@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CHARGE_STEPS, INTENTION_RESULT } from "@/data/misc";
 import { INTENTIONS, crystalBySlug, type Intention } from "@/data/crystals";
-import { GemSvg } from "@/components/GemSvg";
+import { CrystalPhoto } from "@/components/CrystalPhoto";
 import { PageHead, Rule } from "@/components/ornaments";
 import { meta, SITE_NAME } from "@/lib/site";
 
@@ -53,7 +53,7 @@ function Charge() {
         </div>
         {stone && it && (
           <div className="fade-up mt-8 grid items-center gap-6 md:grid-cols-[160px_1fr]">
-            <GemSvg crystal={stone} className="mx-auto h-36 w-36" />
+            <CrystalPhoto crystal={stone} className="mx-auto h-36 w-36" />
             <div>
               <p className="label-caps">Препоръчан камък</p>
               <Link to="/kristali/$slug" params={{ slug: stone.slug }} className="font-display text-3xl text-foreground hover:text-primary">{stone.name}</Link>

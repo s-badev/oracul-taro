@@ -4,7 +4,7 @@ import { useState } from "react";
 import { QUIZ, INTENTION_RESULT } from "@/data/misc";
 import { crystalBySlug, INTENTIONS, type Intention } from "@/data/crystals";
 import { tarotBySlug } from "@/data/tarot";
-import { GemSvg } from "@/components/GemSvg";
+import { CrystalPhoto } from "@/components/CrystalPhoto";
 import { TarotImage } from "@/components/TarotImage";
 import { PageHead } from "@/components/ornaments";
 import { meta } from "@/lib/site";
@@ -54,7 +54,7 @@ function Quiz() {
           <p className="label-caps text-center">Твоят камък днес</p>
           <div className="mt-6 grid items-center gap-8 md:grid-cols-[1fr_160px]">
             <div className="text-center md:text-left">
-              <GemSvg crystal={stone} className="mx-auto h-40 w-40 md:mx-0" />
+              <CrystalPhoto crystal={stone} className="mx-auto h-40 w-40 md:mx-0" />
               <h2 className="mt-3 text-5xl text-foreground">{stone.name}</h2>
               <p className="mt-3 leading-relaxed">{r.why}</p>
               <p className="font-display mt-4 text-2xl italic">„{stone.affirmation}“</p>

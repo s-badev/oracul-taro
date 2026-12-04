@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { CalendarDays, RectangleVertical, GalleryHorizontalEnd, ArrowRight, Gem, Copy, Check, Sparkles, Compass } from "lucide-react";
 import { dailyPicks, formatDateBg, useToday } from "@/lib/daily";
 import { FlipCard, CardBack } from "@/components/TarotImage";
-import { GemSvg } from "@/components/GemSvg";
+import { CrystalPhoto } from "@/components/CrystalPhoto";
 import { SectionHead } from "@/components/ornaments";
 import { SpreadSymbol } from "@/components/SpreadSymbol";
 import { Button } from "@/components/ui/button";
@@ -65,7 +65,7 @@ function Index() {
             </div>
           </article>
           <article className="frame daily-panel">
-            <div className="art-stage">{picks && <GemSvg crystal={picks.crystal} className="daily-gem" />}</div>
+            <div className="art-stage">{picks && <CrystalPhoto crystal={picks.crystal} className="daily-gem" />}</div>
             <div className="daily-info">
               <p className="label-caps flex items-center gap-2"><Gem className="h-4 w-4" />Кристал на деня</p>
               <h3>{picks?.crystal.name ?? "Кристал за деня"}</h3>
