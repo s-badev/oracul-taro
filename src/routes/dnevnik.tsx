@@ -1,101 +1,91 @@
-import { Download, PenLine, Trash2, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useJournal, uid, type JournalState } from "@/lib/journal";
+import { ArrowRight, Bookmark, CalendarDays, Download, GalleryHorizontalEnd, LockKeyhole } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlmanacCardThumb, AlmanacEmpty, AlmanacSpotlights, SavedReadingDialog, SpreadThumbs, almanacDate } from "@/components/Almanac";
 import { JournalCalendar } from "@/components/JournalCalendar";
-import { JournalEntryContent } from "@/components/JournalEntryContent";
+import { CrystalPhoto } from "@/components/CrystalPhoto";
+import { useJournal, type DailyEntry, type ReadingEntry } from "@/lib/journal";
 import { useToday } from "@/lib/daily";
 import { tarotBySlug } from "@/data/tarot";
 import { crystalBySlug } from "@/data/crystals";
-import { PageHead } from "@/components/ornaments";
 import { meta } from "@/lib/site";
 
 export const Route = createFileRoute("/dnevnik")({
-  validateSearch: (s: Record<string, unknown>): { prompt?: string } => typeof s["prompt"] === "string" ? { prompt: s["prompt"].slice(0, 1000) } : {},
-  head: () => ({ meta: meta("Дневник · Оракул", "Личен дневник в браузъра: запазени разклади, бележки, отбелязани карти и камъни. Без регистрация.") }),
-  component: Journal,
+  head: () => ({ meta: meta("Моят алманах · Оракул", "Личен алманах в браузъра: завършени разклади, дневни карти и любими карти и кристали. Без регистрация.") }),
+  component: Almanac,
 });
 
-const fmt = (iso: string) => new Intl.DateTimeFormat("bg-BG", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+type Section = "readings" | "daily" | "favorites";
+type FavoriteFilter = "all" | "cards" | "stones";
 
-function Journal() {
+function Almanac() {
   const today = useToday();
-  const [view, setView] = useState("list");
-  const { state, addEntry, removeEntry, restore, toggle } = useJournal();
-  const { prompt } = Route.useSearch();
-  const [text, setText] = useState(prompt ? prompt + "\n\n" : "");
-  useEffect(() => { if (prompt) setText(prompt + "\n\n"); }, [prompt]);
-  const [undo, setUndo] = useState<JournalState | null>(null);
+  const { state } = useJournal();
+  const [section, setSection] = useState<Section>("readings");
+  const [dailyView, setDailyView] = useState<"list" | "calendar">("list");
+  const [favoriteFilter, setFavoriteFilter] = useState<FavoriteFilter>("all");
+  const [selectedReading, setSelectedReading] = useState<ReadingEntry | null>(null);
 
-  const withUndo = (fn: () => void) => { setUndo(state); fn(); setTimeout(() => setUndo(null), 6000); };
+  const readings = state.entries.filter((entry): entry is ReadingEntry => entry.type === "reading").sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+  const days = state.entries.filter((entry): entry is DailyEntry => entry.type === "daily").sort((a, b) => b.localDate.localeCompare(a.localDate));
+  const favoriteCards = state.cards.map(tarotBySlug).filter(card => card !== undefined);
+  const favoriteStones = state.stones.map(crystalBySlug).filter(stone => stone !== undefined);
+  const shownCards = favoriteFilter === "stones" ? [] : favoriteCards;
+  const shownStones = favoriteFilter === "cards" ? [] : favoriteStones;
 
-  const exportJson = () => {
+  const exportArchive = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `oracle-dnevnik-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `oracul-almanah-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
   };
 
-  return (
-    <div>
-      <PageHead kicker="Само в този браузър" title="Дневник" sub="Твоите разклади и мисли остават тук, на това устройство. Никой друг не ги вижда." />
+  return <div className="personal-almanac fade-up">
+    <header className="almanac-heading"><div><p className="label-caps mb-3">Само в този браузър</p><h1>Моят алманах</h1><p>Разкладите, които си направил, картите, които си обърнал, и любимите ти кристали.</p></div></header>
 
-      <form onSubmit={(e) => { e.preventDefault(); if (!text.trim()) return; addEntry({ id: uid(), type: "note", date: new Date().toISOString(), text: text.trim() }); setText(""); }} className="mx-auto max-w-2xl border-y border-border py-6">
-        <label htmlFor="note" className="label-caps">Нова бележка</label>
-        <textarea id="note" rows={4} className="field mt-2" placeholder="Какво забелязах днес…" value={text} onChange={(e) => setText(e.target.value)} />
-        <div className="mt-3 flex flex-wrap justify-between gap-3">
-          <Button variant="plain" size="plain" type="button" onClick={exportJson} className="link-ink"><Download />Експорт в JSON</Button>
-          <Button variant="plain" size="plain" className="btn-ink"><PenLine />Запиши</Button>
-        </div>
-      </form>
+    <AlmanacSpotlights daily={days[0]} reading={readings[0]} onOpenReading={setSelectedReading} />
 
-      {undo && (
-        <div role="status" className="font-ui fixed bottom-6 left-1/2 z-50 flex max-w-[calc(100vw_-_2rem)] -translate-x-1/2 items-center gap-4 border border-border bg-popover px-5 py-3 text-sm shadow-md">
-          Изтрито.
-          <Button variant="plain" size="plain" onClick={() => { restore(undo); setUndo(null); }} className="link-ink"><RotateCcw />Върни</Button>
-        </div>
-      )}
+    <Tabs value={section} onValueChange={value => setSection(value as Section)}>
+      <TabsList className="almanac-tabs" aria-label="Секции на алманаха">
+        <TabsTrigger value="readings" className="almanac-tab"><GalleryHorizontalEnd />Разклади</TabsTrigger>
+        <TabsTrigger value="daily" className="almanac-tab"><CalendarDays />Карти на деня</TabsTrigger>
+        <TabsTrigger value="favorites" className="almanac-tab"><Bookmark />Любими</TabsTrigger>
+      </TabsList>
 
-      <div className="mt-12 grid gap-10 md:grid-cols-[1fr_260px]">
-        <section>
-          <h2 className="border-b border-border pb-2 text-3xl text-foreground">Записи</h2>
-          <div className="mt-4 flex gap-2" role="group" aria-label="Изглед на дневника"><Button variant="plain" size="plain" className="chip" data-active={view === "list"} aria-pressed={view === "list"} onClick={() => setView("list")}>Списък</Button><Button variant="plain" size="plain" className="chip" data-active={view === "calendar"} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}>Календар</Button></div>
-          {view === "calendar" && today && <JournalCalendar entries={state.entries} today={today} />}
-          {view === "list" && <>
-          {state.entries.length === 0 && <p className="mt-6 italic text-muted-foreground">Дневникът е празен. <Link to="/razkladi" className="link-ink">Направи първия разклад →</Link></p>}
-          <ul className="divide-y divide-border">
-            {state.entries.map((e) => (
-              <li key={e.id} className="py-5 break-words">
-                <div className="flex items-baseline justify-between gap-4">
-                  <p className="label-caps">{e.type === "reading" ? e.spread : e.type === "daily" ? "Карта на деня" : "Бележка"} · {fmt(e.date)}</p>
-                  <Button variant="plain" size="plain" onClick={() => withUndo(() => removeEntry(e.id))} className="font-ui text-xs text-muted-foreground hover:text-primary" aria-label="Изтрий записа"><Trash2 /></Button>
-                </div>
-                <JournalEntryContent entry={e} />
-              </li>
-            ))}
-          </ul>
-          </>}
-        </section>
-        <aside>
-          <h2 className="border-b border-border pb-2 text-2xl text-foreground">Отбелязани карти</h2>
-          <ul className="mt-3 space-y-1">
-            {state.cards.length === 0 && <li className="text-sm italic text-muted-foreground">Няма.</li>}
-            {state.cards.map((s) => { const c = tarotBySlug(s); return c && (
-              <li key={s} className="flex justify-between text-sm"><Link to="/taro/$slug" params={{ slug: s }} className="link-ink">{c.roman} {c.name}</Link><Button variant="plain" size="plain" onClick={() => withUndo(() => toggle("cards", s))} aria-label={`Премахни ${c.name}`} className="text-muted-foreground hover:text-primary">×</Button></li>
-            ); })}
-          </ul>
-          <h2 className="mt-8 border-b border-border pb-2 text-2xl text-foreground">Отбелязани камъни</h2>
-          <ul className="mt-3 space-y-1">
-            {state.stones.length === 0 && <li className="text-sm italic text-muted-foreground">Няма.</li>}
-            {state.stones.map((s) => { const c = crystalBySlug(s); return c && (
-              <li key={s} className="flex justify-between text-sm"><Link to="/kristali/$slug" params={{ slug: s }} className="link-ink">{c.name}</Link><Button variant="plain" size="plain" onClick={() => withUndo(() => toggle("stones", s))} aria-label={`Премахни ${c.name}`} className="text-muted-foreground hover:text-primary">×</Button></li>
-            ); })}
-          </ul>
-        </aside>
-      </div>
-    </div>
-  );
+      <TabsContent value="readings" className="almanac-content">
+        <h2>Разклади</h2>
+        {!readings.length ? <AlmanacEmpty title="Още нямаш разклади" description="Завършените разклади ще се появяват тук автоматично." action="Направи разклад" to="/razkladi" /> : <div className="almanac-list">{readings.map(entry => <button type="button" className="almanac-list-row" key={entry.id} onClick={() => setSelectedReading(entry)}>
+          <SpreadThumbs entry={entry} />
+          <span className="almanac-row-copy"><strong>{entry.spread}</strong><time dateTime={entry.date}>{almanacDate(entry.date)}</time><span className="almanac-row-positions">{entry.cards.length === 10 ? "10 позиции" : entry.cards.map(card => card.position).join(" · ")}</span></span>
+          <span className="almanac-row-icon" aria-hidden="true"><ArrowRight /></span>
+        </button>)}</div>}
+      </TabsContent>
+
+      <TabsContent value="daily" className="almanac-content">
+        <h2>Карти на деня</h2>
+        <div className="almanac-options" role="group" aria-label="Изглед на картите"><Button variant="plain" size="plain" className="chip" data-active={dailyView === "list"} aria-pressed={dailyView === "list"} onClick={() => setDailyView("list")}>Списък</Button><Button variant="plain" size="plain" className="chip" data-active={dailyView === "calendar"} aria-pressed={dailyView === "calendar"} onClick={() => setDailyView("calendar")}>Календар</Button></div>
+        {dailyView === "calendar" && today ? <JournalCalendar entries={days} today={today} /> : !days.length ? <AlmanacEmpty title="Картите ти ще се събират тук" description="Историята се попълва при първото обръщане на дневната карта." action="Обърни картата" to="/" /> : <div className="almanac-list">{days.map(entry => {
+          const card = tarotBySlug(entry.cardSlug);
+          return card ? <Link to="/taro/$slug" params={{ slug: card.slug }} className="almanac-list-row almanac-day-row" key={entry.id}><AlmanacCardThumb slug={card.slug} /><span className="almanac-row-copy"><strong>{card.name}</strong><time dateTime={entry.localDate}>{almanacDate(entry.localDate, true)}</time></span><span className="almanac-row-icon" aria-hidden="true"><ArrowRight /></span></Link> : null;
+        })}</div>}
+      </TabsContent>
+
+      <TabsContent value="favorites" className="almanac-content">
+        <h2>Любими</h2>
+        <div className="almanac-options" role="group" aria-label="Вид любими"><Button variant="plain" size="plain" className="chip" data-active={favoriteFilter === "all"} aria-pressed={favoriteFilter === "all"} onClick={() => setFavoriteFilter("all")}>Всички</Button><Button variant="plain" size="plain" className="chip" data-active={favoriteFilter === "cards"} aria-pressed={favoriteFilter === "cards"} onClick={() => setFavoriteFilter("cards")}>Карти</Button><Button variant="plain" size="plain" className="chip" data-active={favoriteFilter === "stones"} aria-pressed={favoriteFilter === "stones"} onClick={() => setFavoriteFilter("stones")}>Кристали</Button></div>
+        {shownCards.length + shownStones.length === 0 ? <AlmanacEmpty title="Още нямаш любими тук" description="Отвори профил и натисни „Добави в любими“." action={favoriteFilter === "stones" ? "Разгледай кристалите" : "Разгледай Таро"} to={favoriteFilter === "stones" ? "/kristali" : "/taro"} /> : <div className="almanac-favorites">
+          {shownCards.map(card => <Link to="/taro/$slug" params={{ slug: card.slug }} className="almanac-favorite" key={card.slug}><span className="almanac-favorite-art"><AlmanacCardThumb slug={card.slug} /></span><span className="almanac-favorite-name">{card.name}</span><small>Таро карта</small></Link>)}
+          {shownStones.map(stone => <Link to="/kristali/$slug" params={{ slug: stone.slug }} className="almanac-favorite" key={stone.slug}><CrystalPhoto crystal={stone} className="almanac-favorite-art" /><span className="almanac-favorite-name">{stone.name}</span><small>Кристал</small></Link>)}
+        </div>}
+      </TabsContent>
+    </Tabs>
+
+    <div className="almanac-bottom"><p><LockKeyhole />Запазва се в този браузър</p><Button variant="plain" size="plain" className="btn-line" onClick={exportArchive}><Download />Изтегли архив</Button></div>
+    {selectedReading && <SavedReadingDialog entry={selectedReading} onClose={() => setSelectedReading(null)} />}
+  </div>;
 }

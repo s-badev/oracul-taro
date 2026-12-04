@@ -7,7 +7,7 @@ import { TAROT } from "@/data/tarot";
 import { FlipCard } from "@/components/TarotImage";
 import { PageHead } from "@/components/ornaments";
 import { useJournal, uid } from "@/lib/journal";
-import { Shuffle, Save, RotateCcw, Check, ArrowRight } from "lucide-react";
+import { Shuffle, RotateCcw, ArrowRight } from "lucide-react";
 import { SpreadSymbol } from "@/components/SpreadSymbol";
 import { meta } from "@/lib/site";
 
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/razkladi")({
     const v = s['s'];
     return v === "one" || v === "three" || v === "celtic" ? { s: v } : {};
   },
-  head: () => ({ meta: meta("Разклади — Една карта, три карти, Келтски кръст · Оракул", "Разбъркай и изтегли карти Таро за размисъл. Запази разклада в личния си дневник.") }),
+  head: () => ({ meta: meta("Разклади — Една карта, три карти, Келтски кръст · Оракул", "Разбъркай и изтегли карти Таро за размисъл. Завършеният разклад се запазва автоматично в твоя алманах.") }),
   component: Spreads,
 });
 
@@ -34,20 +34,21 @@ function Spreads() {
   const [question, setQuestion] = useState("");
   const [drawn, setDrawn] = useState<Drawn[] | null>(null);
   const [flipped, setFlipped] = useState<number>(0);
-  const [saved, setSaved] = useState(false);
-  const { addEntry } = useJournal();
+  const [readingId, setReadingId] = useState("");
+  const { saveReading } = useJournal();
   const spread = SPREADS.find((s) => s.id === sid) ?? SPREADS[1];
-  useEffect(() => { if (search.s) { setSid(search.s); setDrawn(null); setFlipped(0); setSaved(false); } }, [search.s]);
+  useEffect(() => { if (search.s) { setSid(search.s); setDrawn(null); setFlipped(0); setReadingId(""); } }, [search.s]);
 
   const template = sid === "three" ? SPREAD_TEMPLATES.find(t => t.id === templateId) : undefined;
   const positions = template?.positions ?? spread.positions;
 
-  const shuffle = () => { setDrawn(draw(spread.positions.length)); setFlipped(0); setSaved(false); };
-  const reset = () => { setDrawn(null); setFlipped(0); setSaved(false); };
-  const save = () => {
-    if (!drawn || flipped !== drawn.length || saved) return;
-    addEntry({ id: uid(), type: "reading", date: new Date().toISOString(), spread: template ? `${spread.name} · ${template.name}` : spread.name, ...(template ? { templateId: template.id } : {}), question: question || undefined, cards: drawn.map((d, i) => ({ ...d, position: positions[i] ?? "" })) });
-    setSaved(true);
+  const shuffle = () => { setDrawn(draw(spread.positions.length)); setFlipped(0); setReadingId(uid()); };
+  const reset = () => { setDrawn(null); setFlipped(0); setReadingId(""); };
+  const revealCards = (count: number) => {
+    if (!drawn) return;
+    setFlipped(count);
+    if (count !== drawn.length || !readingId) return;
+    saveReading({ id: readingId, type: "reading", date: new Date().toISOString(), spread: template ? `${spread.name} · ${template.name}` : spread.name, ...(template ? { templateId: template.id } : {}), question: question || undefined, cards: drawn.map((d, i) => ({ ...d, position: positions[i] ?? "" })) });
   };
 
   const cols = sid === "one" ? "grid-cols-1 max-w-[200px]" : sid === "three" ? "grid-cols-3 max-w-2xl" : "grid-cols-2 sm:grid-cols-5 max-w-5xl";
@@ -79,12 +80,12 @@ function Spreads() {
           <div className={`reading-grid mx-auto grid gap-5 ${cols}`}>
             {drawn.map((d, i) => {
               const card = TAROT.find((c) => c.slug === d.slug);
-               if (!card) return null;
+              if (!card) return null;
               const isOpen = i < flipped;
               return (
                 <div key={d.slug + i} className="text-center">
                   <p className="reading-position font-ui mb-2 text-xs text-gold">{i + 1}. {positions[i]}</p>
-                  <FlipCard card={card} flipped={isOpen} reversed={d.reversed} onFlip={i === flipped ? () => setFlipped(i + 1) : undefined} label={`Обърни карта ${i + 1}: ${positions[i]}`} />
+                  <FlipCard card={card} flipped={isOpen} reversed={d.reversed} onFlip={i === flipped ? () => revealCards(i + 1) : undefined} label={`Обърни карта ${i + 1}: ${positions[i]}`} />
                   {isOpen && <p className="card-name font-display mt-2 text-lg leading-tight">{card.name}{d.reversed && <span className="block text-sm italic text-muted-foreground">обърната</span>}</p>}
                   {isOpen && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{d.reversed ? card.reversed : card.upright}</p>}
                 </div>
@@ -93,8 +94,8 @@ function Spreads() {
           </div>
           {flipped < drawn.length && (
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-              <Button variant="plain" size="plain" className="btn-line" onClick={() => setFlipped((f) => f + 1)}>Обърни следващата</Button>
-              <Button variant="plain" size="plain" className="link-ink min-h-11" onClick={() => setFlipped(drawn.length)}>Обърни всички</Button>
+              <Button variant="plain" size="plain" className="btn-line" onClick={() => revealCards(flipped + 1)}>Обърни следващата</Button>
+              <Button variant="plain" size="plain" className="link-ink min-h-11" onClick={() => revealCards(drawn.length)}>Обърни всички</Button>
             </div>
           )}
 
@@ -104,7 +105,7 @@ function Spreads() {
               <ol className="divide-y divide-border border-y border-border">
                 {drawn.map((d, i) => {
                   const card = TAROT.find((c) => c.slug === d.slug);
-               if (!card) return null;
+                  if (!card) return null;
                   return (
                     <li key={i} className="grid gap-2 py-5 md:grid-cols-[180px_minmax(0,1fr)]">
                       <div>
@@ -118,9 +119,8 @@ function Spreads() {
                 })}
               </ol>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Button variant="plain" size="plain" onClick={save} disabled={saved} className="btn-ink">{saved ? <Check /> : <Save />}{saved ? "Запазено" : "Запази в дневника"}</Button>
+                <Button asChild variant="plain" size="plain" className="btn-ink"><Link to="/dnevnik">Отвори моя алманах<ArrowRight /></Link></Button>
                 <Button variant="plain" size="plain" onClick={shuffle} className="btn-line"><RotateCcw />Ново теглене</Button>
-                {saved && <Link to="/dnevnik" className="link-ink self-center">Отвори дневника →</Link>}
               </div>
             </div>
           )}

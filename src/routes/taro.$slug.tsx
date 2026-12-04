@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PenLine, Bookmark, Check } from "lucide-react";
+import { Bookmark, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { tarotBySlug, TAROT } from "@/data/tarot";
@@ -58,7 +58,6 @@ function CardPage() {
             <p className="label-caps">Въпрос за размисъл</p>
             <p className="font-display mt-2 text-2xl italic text-foreground">{card.question}</p>
           </blockquote>
-          <Button asChild variant="plain" size="plain" className="btn-ink mt-5"><Link to="/dnevnik" search={{ prompt: card.question }}><PenLine />Запиши размисъл</Link></Button>
           {stone && (
             <Link to="/kristali/$slug" params={{ slug: stone.slug }} className="mt-8 flex border-y border-border items-center gap-4 p-4 hover:bg-secondary">
               <CrystalPhoto crystal={stone} className="h-16 w-16 shrink-0" />
@@ -68,7 +67,7 @@ function CardPage() {
               </div>
             </Link>
           )}
-          <Button variant="plain" size="plain" onClick={() => toggle("cards", card.slug)} className="btn-line mt-6">{saved ? <Check /> : <Bookmark />}{saved ? "В дневника" : "Отбележи в дневника"}</Button>
+          <Button variant="plain" size="plain" onClick={() => toggle("cards", card.slug)} className="btn-line mt-6" aria-pressed={saved}>{saved ? <Check /> : <Bookmark />}{saved ? "В любими" : "Добави в любими"}</Button>
         </div>
       </div>
       <TarotSymbols key={card.slug} card={card} />

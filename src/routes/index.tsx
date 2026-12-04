@@ -10,6 +10,7 @@ import { SpreadSymbol } from "@/components/SpreadSymbol";
 import { Button } from "@/components/ui/button";
 import { SPREADS } from "@/data/misc";
 import { meta } from "@/lib/site";
+import { useJournal } from "@/lib/journal";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: meta("Оракул — Днес в алманаха", "Карта на деня и кристал на деня: тих ежедневен ритуал за самонаблюдение с Таро и камъни.") }),
@@ -23,14 +24,21 @@ function Index() {
   const [heroOpen, setHeroOpen] = useState(false);
   const [heroRevealed, setHeroRevealed] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const { recordDaily } = useJournal();
   const ritual = useRef<HTMLElement>(null);
   const day = today ? dateKey(today) : null;
   useEffect(() => { setFlipped(false); setHeroOpen(false); setHeroRevealed(false); setFeedback(""); }, [day]);
+  const rememberDaily = () => {
+    if (!picks || !today) return;
+    const localDate = dateKey(today);
+    setFlipped(true);
+    recordDaily({ id: `daily-${localDate}`, type: "daily", date: new Date().toISOString(), localDate, cardSlug: picks.card.slug, question: picks.card.question, answer: "", eveningNote: "" });
+  };
   const showHero = () => {
     if (!picks) return;
     setHeroOpen(true);
     setHeroRevealed(true);
-    setFlipped(true);
+    rememberDaily();
   };
   const reveal = () => {
     if (!picks) return;
@@ -63,7 +71,7 @@ function Index() {
         <div className="grid items-start gap-4 md:grid-cols-2">
           <article className="frame daily-panel">
             <div className="art-stage">
-              {picks ? <FlipCard card={picks.card} flipped={flipped} onFlip={() => setFlipped(true)} label="Обърни дневната карта" /> : <CardBack />}
+              {picks ? <FlipCard card={picks.card} flipped={flipped} onFlip={rememberDaily} label="Обърни дневната карта" /> : <CardBack />}
             </div>
             <div className="daily-info" aria-live="polite">
               <p className="label-caps flex items-center gap-2"><RectangleVertical className="h-4 w-4" />Карта на деня</p>
@@ -72,7 +80,7 @@ function Index() {
                 <p className="label-caps mb-1">Въпрос за размисъл</p><p>{picks.card.question}</p>
                 <div className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-gold">{picks.card.keywords.map(k => <span key={k}>{k}</span>)}</div>
                 <Link to="/taro/$slug" params={{ slug: picks.card.slug }} className="link-ink">Виж тълкуването <ArrowRight className="h-4 w-4" /></Link>
-              </> : <><p>Един знак за деня и място за собствените ти мисли.</p><Button variant="plain" size="plain" className="link-ink p-0" onClick={() => setFlipped(true)} disabled={!picks}>Обърни картата <ArrowRight /></Button></>}
+              </> : <><p>Един знак за деня и място за собствените ти мисли.</p><Button variant="plain" size="plain" className="link-ink p-0" onClick={rememberDaily} disabled={!picks}>Обърни картата <ArrowRight /></Button></>}
             </div>
           </article>
           <article className="frame daily-panel">

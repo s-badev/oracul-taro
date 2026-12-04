@@ -1,3 +1,4 @@
+import { Bookmark, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { crystalBySlug } from "@/data/crystals";
@@ -74,7 +75,7 @@ function StonePage() {
           ))}
         </p>
       )}
-      <p className="mt-6 text-center"><Button variant="plain" size="plain" onClick={() => toggle("stones", stone.slug)} className="btn-line">{saved ? "✓ В дневника" : "Отбележи в дневника"}</Button></p>
+      <p className="mt-6 text-center"><Button variant="plain" size="plain" onClick={() => toggle("stones", stone.slug)} className="btn-line" aria-pressed={saved}>{saved ? <Check /> : <Bookmark />}{saved ? "В любими" : "Добави в любими"}</Button></p>
     </article>
   );
 }

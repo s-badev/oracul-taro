@@ -12,7 +12,7 @@ const NAV = [
   { to: "/razkladi", label: "Разклади", icon: GalleryHorizontalEnd },
   { to: "/test", label: "Тест", icon: Compass },
   { to: "/chakri", label: "Чакри", icon: Flower2 },
-  { to: "/dnevnik", label: "Дневник", icon: NotebookPen },
+  { to: "/dnevnik", label: "Моят алманах", icon: NotebookPen },
   { to: "/misterii", label: "Мистерии", icon: Sparkles },
 ] as const;
 

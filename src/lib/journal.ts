@@ -33,6 +33,16 @@ export function upsertDaily(state: JournalState, entry: DailyEntry): JournalStat
   return { ...state, entries: [saved, ...state.entries.filter(e => !(e.type === "daily" && e.localDate === entry.localDate))] };
 }
 
+export function recordDailyOnce(state: JournalState, entry: DailyEntry): JournalState {
+  if (state.entries.some(e => e.type === "daily" && e.localDate === entry.localDate)) return state;
+  return { ...state, entries: [entry, ...state.entries] };
+}
+
+export function saveReadingOnce(state: JournalState, entry: ReadingEntry): JournalState {
+  if (state.entries.some(e => e.id === entry.id)) return state;
+  return { ...state, entries: [entry, ...state.entries] };
+}
+
 export interface JournalState {
   entries: Entry[];
   cards: string[];
@@ -80,6 +90,8 @@ export function useJournal() {
     state,
     addEntry: (e: Entry) => update((s) => ({ ...s, entries: [e, ...s.entries] })),
     saveDaily: (e: DailyEntry) => update(s => upsertDaily(s, e)),
+    recordDaily: (e: DailyEntry) => update(s => recordDailyOnce(s, e)),
+    saveReading: (e: ReadingEntry) => update(s => saveReadingOnce(s, e)),
     editEntry: (e: Entry) => update(s => ({ ...s, entries: s.entries.map(old => old.id === e.id ? e : old) })),
     removeEntry: (id: string) => update((s) => ({ ...s, entries: s.entries.filter((e) => e.id !== id) })),
     restore: (snapshot: JournalState) => write(snapshot),
