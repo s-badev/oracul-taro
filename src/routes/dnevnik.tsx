@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useJournal, uid, type JournalState } from "@/lib/journal";
+import { JournalCalendar } from "@/components/JournalCalendar";
+import { JournalEntryContent } from "@/components/JournalEntryContent";
+import { useToday } from "@/lib/daily";
 import { tarotBySlug } from "@/data/tarot";
 import { crystalBySlug } from "@/data/crystals";
 import { PageHead } from "@/components/ornaments";
@@ -17,6 +20,8 @@ export const Route = createFileRoute("/dnevnik")({
 const fmt = (iso: string) => new Intl.DateTimeFormat("bg-BG", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
 function Journal() {
+  const today = useToday();
+  const [view, setView] = useState("list");
   const { state, addEntry, removeEntry, restore, toggle } = useJournal();
   const { prompt } = Route.useSearch();
   const [text, setText] = useState(prompt ? prompt + "\n\n" : "");
@@ -57,29 +62,22 @@ function Journal() {
       <div className="mt-12 grid gap-10 md:grid-cols-[1fr_260px]">
         <section>
           <h2 className="border-b border-border pb-2 text-3xl text-foreground">Записи</h2>
+          <div className="mt-4 flex gap-2" role="group" aria-label="Изглед на дневника"><Button variant="plain" size="plain" className="chip" data-active={view === "list"} aria-pressed={view === "list"} onClick={() => setView("list")}>Списък</Button><Button variant="plain" size="plain" className="chip" data-active={view === "calendar"} aria-pressed={view === "calendar"} onClick={() => setView("calendar")}>Календар</Button></div>
+          {view === "calendar" && today && <JournalCalendar entries={state.entries} today={today} />}
+          {view === "list" && <>
           {state.entries.length === 0 && <p className="mt-6 italic text-muted-foreground">Дневникът е празен. <Link to="/razkladi" className="link-ink">Направи първия разклад →</Link></p>}
           <ul className="divide-y divide-border">
             {state.entries.map((e) => (
               <li key={e.id} className="py-5 break-words">
                 <div className="flex items-baseline justify-between gap-4">
-                  <p className="label-caps">{e.type === "reading" ? e.spread : "Бележка"} · {fmt(e.date)}</p>
+                  <p className="label-caps">{e.type === "reading" ? e.spread : e.type === "daily" ? "Карта на деня" : "Бележка"} · {fmt(e.date)}</p>
                   <Button variant="plain" size="plain" onClick={() => withUndo(() => removeEntry(e.id))} className="font-ui text-xs text-muted-foreground hover:text-primary" aria-label="Изтрий записа"><Trash2 /></Button>
                 </div>
-                {e.type === "note" ? (
-                  <p className="mt-2 whitespace-pre-wrap leading-relaxed">{e.text}</p>
-                ) : (
-                  <>
-                    {e.question && <p className="mt-2 italic">„{e.question}“</p>}
-                    <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-                      {e.cards.map((c, i) => { const card = tarotBySlug(c.slug); return card && (
-                        <li key={i}><span className="text-muted-foreground">{c.position}:</span> <Link to="/taro/$slug" params={{ slug: c.slug }} className="link-ink">{card.name}{c.reversed ? " (обр.)" : ""}</Link></li>
-                      ); })}
-                    </ul>
-                  </>
-                )}
+                <JournalEntryContent entry={e} />
               </li>
             ))}
           </ul>
+          </>}
         </section>
         <aside>
           <h2 className="border-b border-border pb-2 text-2xl text-foreground">Отбелязани карти</h2>

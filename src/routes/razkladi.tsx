@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SPREADS, type SpreadId } from "@/data/misc";
+import { SPREAD_TEMPLATES } from "@/data/spread-templates";
 import { TAROT } from "@/data/tarot";
 import { FlipCard } from "@/components/TarotImage";
 import { PageHead } from "@/components/ornaments";
@@ -29,6 +30,7 @@ function draw(n: number): Drawn[] {
 function Spreads() {
   const search = Route.useSearch();
   const [sid, setSid] = useState<SpreadId>(search.s ?? "three");
+  const [templateId, setTemplateId] = useState("");
   const [question, setQuestion] = useState("");
   const [drawn, setDrawn] = useState<Drawn[] | null>(null);
   const [flipped, setFlipped] = useState<number>(0);
@@ -37,11 +39,14 @@ function Spreads() {
   const spread = SPREADS.find((s) => s.id === sid) ?? SPREADS[1];
   useEffect(() => { if (search.s) { setSid(search.s); setDrawn(null); setFlipped(0); setSaved(false); } }, [search.s]);
 
+  const template = sid === "three" ? SPREAD_TEMPLATES.find(t => t.id === templateId) : undefined;
+  const positions = template?.positions ?? spread.positions;
+
   const shuffle = () => { setDrawn(draw(spread.positions.length)); setFlipped(0); setSaved(false); };
   const reset = () => { setDrawn(null); setFlipped(0); setSaved(false); };
   const save = () => {
     if (!drawn || flipped !== drawn.length || saved) return;
-    addEntry({ id: uid(), type: "reading", date: new Date().toISOString(), spread: spread.name, question: question || undefined, cards: drawn.map((d, i) => ({ ...d, position: spread.positions[i] ?? "" })) });
+    addEntry({ id: uid(), type: "reading", date: new Date().toISOString(), spread: template ? `${spread.name} · ${template.name}` : spread.name, ...(template ? { templateId: template.id } : {}), question: question || undefined, cards: drawn.map((d, i) => ({ ...d, position: positions[i] ?? "" })) });
     setSaved(true);
   };
 
@@ -60,6 +65,8 @@ function Spreads() {
         ))}
       </div>
 
+      {sid === "three" && <section className="mt-6" aria-label="Ситуация"><p className="label-caps mb-3">Ситуация (по желание)</p><div className="flex flex-wrap gap-2"><Button variant="plain" size="plain" className="chip" data-active={!templateId} aria-pressed={!templateId} onClick={() => { setTemplateId(""); reset(); }}>Обичайният разклад</Button>{SPREAD_TEMPLATES.map(t => <Button key={t.id} variant="plain" size="plain" className="chip" data-active={templateId === t.id} aria-pressed={templateId === t.id} onClick={() => { setTemplateId(t.id); reset(); }}>{t.name}</Button>)}</div><ol className="mt-4 grid gap-2 text-sm text-muted-foreground md:grid-cols-3">{positions.map((p,i) => <li key={p}>{i+1}. {p}</li>)}</ol></section>}
+
       <div className="mx-auto mt-8 max-w-xl text-center">
         <label className="label-caps" htmlFor="q">Твоят въпрос (по желание)</label>
         <input id="q" className="field mt-2 text-center italic" placeholder="Какво имам нужда да видя сега?" value={question} onChange={(e) => setQuestion(e.target.value)} />
@@ -76,8 +83,8 @@ function Spreads() {
               const isOpen = i < flipped;
               return (
                 <div key={d.slug + i} className="text-center">
-                  <p className="reading-position font-ui mb-2 text-xs text-gold">{i + 1}. {spread.positions[i]}</p>
-                  <FlipCard card={card} flipped={isOpen} reversed={d.reversed} onFlip={i === flipped ? () => setFlipped(i + 1) : undefined} label={`Обърни карта ${i + 1}: ${spread.positions[i]}`} />
+                  <p className="reading-position font-ui mb-2 text-xs text-gold">{i + 1}. {positions[i]}</p>
+                  <FlipCard card={card} flipped={isOpen} reversed={d.reversed} onFlip={i === flipped ? () => setFlipped(i + 1) : undefined} label={`Обърни карта ${i + 1}: ${positions[i]}`} />
                   {isOpen && <p className="card-name font-display mt-2 text-lg leading-tight">{card.name}{d.reversed && <span className="block text-sm italic text-muted-foreground">обърната</span>}</p>}
                   {isOpen && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{d.reversed ? card.reversed : card.upright}</p>}
                 </div>
@@ -101,7 +108,7 @@ function Spreads() {
                   return (
                     <li key={i} className="grid gap-2 py-5 md:grid-cols-[180px_1fr]">
                       <div>
-                        <p className="label-caps">{spread.positions[i]}</p>
+                        <p className="label-caps">{positions[i]}</p>
                         <Link to="/taro/$slug" params={{ slug: card.slug }} className="font-display text-2xl text-foreground hover:text-primary">{card.roman} {card.name}</Link>
                         {d.reversed && <p className="text-sm italic text-muted-foreground">обърната</p>}
                       </div>

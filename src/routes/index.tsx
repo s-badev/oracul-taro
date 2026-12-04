@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, RectangleVertical, GalleryHorizontalEnd, ArrowRight, Gem, Copy, Check, Sparkles, Compass } from "lucide-react";
 import { dailyPicks, formatDateBg, useToday } from "@/lib/daily";
+import { DailyReflection } from "@/components/DailyReflection";
 import { FlipCard, CardBack } from "@/components/TarotImage";
 import { CrystalPhoto } from "@/components/CrystalPhoto";
 import { SectionHead } from "@/components/ornaments";
@@ -62,6 +63,7 @@ function Index() {
                 <div className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-gold">{picks.card.keywords.map(k => <span key={k}>{k}</span>)}</div>
                 <Link to="/taro/$slug" params={{ slug: picks.card.slug }} className="link-ink">Виж тълкуването <ArrowRight className="h-4 w-4" /></Link>
               </> : <><p>Един знак за деня и място за собствените ти мисли.</p><Button variant="plain" size="plain" className="link-ink p-0" onClick={() => setFlipped(true)} disabled={!picks}>Обърни картата <ArrowRight /></Button></>}
+              {picks && flipped && today && <DailyReflection key={today.toDateString()} card={picks.card} today={today} />}
             </div>
           </article>
           <article className="frame daily-panel">

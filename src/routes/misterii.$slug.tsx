@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { articleBySlug } from "@/data/articles";
+import { ArticleCover, ArticleCoverCredit } from "@/components/ArticleCover";
 import { Rule } from "@/components/ornaments";
 import { meta } from "@/lib/site";
 
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/misterii/$slug")({
   },
   head: ({ loaderData }) => ({
     meta: loaderData
-      ? [...meta(`${loaderData.article.title} · Оракул`, loaderData.article.lead).filter((m) => !("property" in m && m.property === "og:type")), { property: "og:type", content: "article" }]
+      ? [...meta(`${loaderData.article.title} · Оракул`, loaderData.article.lead).filter((m) => !("property" in m && m.property === "og:type")), { property: "og:type", content: "article" }, ...(loaderData.article.cover?.image?.startsWith("https://") ? [{ property: "og:image", content: loaderData.article.cover.image }, { name: "twitter:image", content: loaderData.article.cover.image }] : [])]
       : [{ title: "Статията не е намерена · Оракул" }, { name: "robots", content: "noindex" }],
   }),
   notFoundComponent: () => <p className="text-center italic">Няма такава статия. <Link to="/misterii" className="link-ink">Към Мистерии</Link></p>,
@@ -28,6 +29,7 @@ function ArticlePage() {
         <h1 className="mt-4 text-4xl leading-tight text-foreground md:text-6xl">{a.title}</h1>
         <p className="mx-auto mt-4 max-w-xl text-lg italic text-muted-foreground">{a.lead}</p>
       </header>
+      <figure className="mt-7"><ArticleCover article={a} large /><figcaption><ArticleCoverCredit article={a} /></figcaption></figure>
       <Rule />
       <div className="space-y-5 text-[1.05rem] leading-[1.85]">
         {a.body.map((p, i) => <p key={i} className={i === 0 ? "drop-cap" : ""}>{p}</p>)}

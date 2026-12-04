@@ -1,7 +1,9 @@
+import { ARTICLE_COVERS, type ArticleCoverData } from "@/data/article-covers";
 export type Category = "Религии" | "Мистерии и легенди" | "Символи";
 export const CATEGORIES: Category[] = ["Религии", "Мистерии и легенди", "Символи"];
 
 export interface Article {
+  cover?: ArticleCoverData;
   slug: string;
   title: string;
   category: Category;
@@ -13,7 +15,7 @@ export interface Article {
   sources?: { label: string; url: string }[];
 }
 
-export const ARTICLES: Article[] = [
+const ARTICLE_CONTENT: Article[] = [
   {
     slug: "svetlinata-v-praznicite",
     title: "Светлината в празниците на различни религии",
@@ -215,5 +217,10 @@ export const ARTICLES: Article[] = [
     ]
   }
 ];
+
+export const ARTICLES: Article[] = ARTICLE_CONTENT.map(article => {
+  const cover = ARTICLE_COVERS[article.slug];
+  return cover ? { ...article, cover } : article;
+});
 
 export const articleBySlug = (s: string) => ARTICLES.find((a) => a.slug === s);

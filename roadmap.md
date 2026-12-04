@@ -1,7 +1,7 @@
-# Supplied editorial update
-- [x] Review existing home, tarot, spreads, journal, and crystal imagery against the reference.
-- [x] Append six supplied articles without replacing the original three.
-- [x] Apply the supplied chakra portrait crop and synchronized markers/text selectors.
-- [x] Show article sources and verify nine/all and three/category.
-- [x] Verify both themes, 375px layout, all markers, spread flows, and saved journal compatibility.
-- [x] Leave changes in Preview, without publishing.
+# Five-feature client-side update
+- [x] Implement and verify nine tarot symbol hotspots against existing artwork.
+- [x] Add one editable daily reflection per local date, with an evening note.
+- [x] Add and save three situation templates without changing other spreads.
+- [x] Add Monday-first journal calendar and edit existing/new entries.
+- [x] Add nine distinct credited article covers and preserve category counts.
+- [x] Verify desktop/mobile, both themes, persistence and legacy compatibility; leave in Preview.

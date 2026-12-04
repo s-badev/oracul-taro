@@ -34,6 +34,11 @@ use the editor.
 - Daily picks are seeded from the local calendar date (`src/lib/daily.ts`) and computed client-side to avoid hydration mismatch.
 - Keep theme storage interpretation in `src/lib/theme.ts` and retain the existing storage values so saved preferences remain compatible.
 - Reuse the uploaded reference artwork through asset pointers and shared spread symbols; global CSS owns visual tokens so every page follows both themes.
-- Journal reflection prompts travel through optional validated search parameters and save as existing note entries to preserve the journal format.
+- Journal prompt handoffs retain note records; daily records use a separate discriminated type upserted by local calendar date to preserve legacy storage and avoid duplicate daily reflections.
 - Chakra portrait crop and marker geometry live in a shared data manifest; render the source through an asset pointer so all selectors use one coordinate system.
 - Article sources are optional structured content alongside each article, preserving legacy articles while rendering supplied citations in profiles.
+
+- Tarot symbol coordinates are normalized against natural uncropped upright artwork in a shared data module so scaling and reversed interpretation controls cannot misalign them.
+- Situation templates are shared data; persist the template ID and literal position labels on readings so future content changes cannot alter saved spreads.
+- Calendar grouping uses explicit daily local dates and local dates derived from legacy timestamps so both journal formats remain accessible.
+- Article cover data includes credits and licenses, with verified asset pointers or original typographic fallbacks so no unverified imagery is presented as evidence.

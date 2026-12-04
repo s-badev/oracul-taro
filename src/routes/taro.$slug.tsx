@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { tarotBySlug, TAROT } from "@/data/tarot";
 import { crystalBySlug } from "@/data/crystals";
+import { TarotSymbols } from "@/components/TarotSymbols";
 import { TarotImage } from "@/components/TarotImage";
 import { CrystalPhoto } from "@/components/CrystalPhoto";
 import { useJournal } from "@/lib/journal";
@@ -70,6 +71,7 @@ function CardPage() {
           <Button variant="plain" size="plain" onClick={() => toggle("cards", card.slug)} className="btn-line mt-6">{saved ? <Check /> : <Bookmark />}{saved ? "В дневника" : "Отбележи в дневника"}</Button>
         </div>
       </div>
+      <TarotSymbols key={card.slug} card={card} />
       <nav className="font-ui mt-12 flex justify-between border-t border-border pt-5 text-sm">
         <Link to="/taro/$slug" params={{ slug: prev.slug }} className="link-ink">← {prev.roman} {prev.name}</Link>
         <Link to="/taro/$slug" params={{ slug: next.slug }} className="link-ink">{next.roman} {next.name} →</Link>

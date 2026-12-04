@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { dateKey } from "@/lib/daily";
 
 export interface ReadingEntry {
   id: string;
@@ -6,10 +7,31 @@ export interface ReadingEntry {
   date: string;
   spread: string;
   question?: string | undefined;
+  templateId?: string;
   cards: { slug: string; position: string; reversed: boolean }[];
 }
 export interface NoteEntry { id: string; type: "note"; date: string; text: string }
-export type Entry = ReadingEntry | NoteEntry;
+export interface DailyEntry {
+  id: string;
+  type: "daily";
+  date: string;
+  localDate: string;
+  cardSlug: string;
+  question: string;
+  answer: string;
+  eveningNote: string;
+}
+export type Entry = ReadingEntry | NoteEntry | DailyEntry;
+
+export function entryDateKey(entry: Entry) {
+  return entry.type === "daily" ? entry.localDate : dateKey(new Date(entry.date));
+}
+
+export function upsertDaily(state: JournalState, entry: DailyEntry): JournalState {
+  const existing = state.entries.find(e => e.type === "daily" && e.localDate === entry.localDate);
+  const saved = existing?.type === "daily" ? { ...entry, id: existing.id, date: existing.date } : entry;
+  return { ...state, entries: [saved, ...state.entries.filter(e => !(e.type === "daily" && e.localDate === entry.localDate))] };
+}
 
 export interface JournalState {
   entries: Entry[];
@@ -57,6 +79,8 @@ export function useJournal() {
   return {
     state,
     addEntry: (e: Entry) => update((s) => ({ ...s, entries: [e, ...s.entries] })),
+    saveDaily: (e: DailyEntry) => update(s => upsertDaily(s, e)),
+    editEntry: (e: Entry) => update(s => ({ ...s, entries: s.entries.map(old => old.id === e.id ? e : old) })),
     removeEntry: (id: string) => update((s) => ({ ...s, entries: s.entries.filter((e) => e.id !== id) })),
     restore: (snapshot: JournalState) => write(snapshot),
     toggle: (kind: "cards" | "stones", slug: string) =>
