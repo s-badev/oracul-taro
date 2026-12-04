@@ -35,3 +35,5 @@ use the editor.
 - Keep theme storage interpretation in `src/lib/theme.ts` and retain the existing storage values so saved preferences remain compatible.
 - Reuse the uploaded reference artwork through asset pointers and shared spread symbols; global CSS owns visual tokens so every page follows both themes.
 - Journal reflection prompts travel through optional validated search parameters and save as existing note entries to preserve the journal format.
+- Chakra portrait crop and marker geometry live in a shared data manifest; render the source through an asset pointer so all selectors use one coordinate system.
+- Article sources are optional structured content alongside each article, preserving legacy articles while rendering supplied citations in profiles.

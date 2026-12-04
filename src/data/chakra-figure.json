@@ -1,0 +1,46 @@
+{
+  "filename": "chakra-figure-source.png",
+  "sourceWidth": 1312,
+  "sourceHeight": 1199,
+  "crop": {
+    "left": 105,
+    "top": 4,
+    "width": 446,
+    "height": 590
+  },
+  "render": {
+    "sourceWidth": 294.170404,
+    "offsetX": -23.542601,
+    "offsetY": -0.677966
+  },
+  "points": {
+    "koruna": {
+      "x": 49.55,
+      "y": 1.19
+    },
+    "treto-oko": {
+      "x": 50.0,
+      "y": 10.34
+    },
+    "garlo": {
+      "x": 50.45,
+      "y": 26.61
+    },
+    "sarce": {
+      "x": 50.45,
+      "y": 40.51
+    },
+    "slanchev-split": {
+      "x": 50.45,
+      "y": 55.42
+    },
+    "sakralna": {
+      "x": 50.45,
+      "y": 67.97
+    },
+    "koren": {
+      "x": 50.67,
+      "y": 80.34
+    }
+  }
+}

@@ -45,6 +45,10 @@ function ArticlePage() {
           </div>
         </section>
       )}
+      {a.sources && <section className="mt-10 border-t border-border pt-5">
+        <h2 className="text-3xl">Източници</h2>
+        <ul className="mt-4 space-y-3">{a.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer" className="link-ink underline underline-offset-4">{source.label}</a></li>)}</ul>
+      </section>}
     </article>
   );
 }

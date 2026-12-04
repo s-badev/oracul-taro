@@ -5,6 +5,11 @@ import { crystalBySlug } from "@/data/crystals";
 import { tarotBySlug } from "@/data/tarot";
 import { PageHead } from "@/components/ornaments";
 import { meta } from "@/lib/site";
+import { Button } from "@/components/ui/button";
+import { CrystalPhoto } from "@/components/CrystalPhoto";
+import { RectangleVertical } from "lucide-react";
+import figure from "@/data/chakra-figure.json";
+import portrait from "@/assets/chakras/chakra-figure-source.png.asset.json";
 
 export const Route = createFileRoute("/chakri")({
   head: () => ({ meta: meta("Чакри — седемте енергийни центъра · Оракул", "Интерактивна карта на седемте чакри: имена, цветове, теми, камъни и карти Таро.") }),
@@ -18,54 +23,38 @@ function Chakras() {
   return (
     <div>
       <PageHead kicker="Седем центъра" title="Чакри" sub="Стара индийска представа за тялото като стълба от светлина. Избери точка." />
-      <div className="grid items-start gap-10 md:grid-cols-[260px_1fr]">
-        <svg viewBox="0 0 200 330" className="mx-auto w-56 text-foreground" role="group" aria-label="Фигура с чакри">
-          <g fill="none" stroke="currentColor" strokeWidth="1" opacity="0.7" strokeLinecap="round">
-            <circle cx="100" cy="60" r="26" />
-            <path d="M88 86 L88 100 M112 86 L112 100" />
-            <path d="M88 100 C60 104 50 120 46 150 L38 230 M112 100 C140 104 150 120 154 150 L162 230" />
-            <path d="M70 108 C66 160 68 200 72 250 C74 280 70 300 60 322 M130 108 C134 160 132 200 128 250 C126 280 130 300 140 322" />
-            <path d="M72 250 C90 262 110 262 128 250" />
-            <path d="M100 262 L100 322" opacity="0.5" />
-          </g>
-          <line x1="100" y1="30" x2="100" y2="290" stroke="var(--color-gold-soft)" strokeWidth="0.6" strokeDasharray="2 3" />
-          {CHAKRAS.map((ch, i) => (
-            <g
-              key={ch.id}
-              tabIndex={0}
-              role="button"
-              aria-label={`${ch.name} (${ch.sk})`}
-              aria-pressed={i === active}
-              onClick={() => setActive(i)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActive(i); }
-                if (e.key === "ArrowDown") { e.preventDefault(); setActive(Math.min(6, i + 1)); }
-                if (e.key === "ArrowUp") { e.preventDefault(); setActive(Math.max(0, i - 1)); }
-              }}
-              className="cursor-pointer outline-none [&:focus-visible>circle:first-child]:stroke-[var(--color-gold)]"
-            >
-              <circle cx="100" cy={ch.y} r={i === active ? 13 : 10} fill="var(--color-page)" stroke="var(--color-foreground)" strokeWidth={i === active ? 1.5 : 0.8} />
-              <circle cx="100" cy={ch.y} r={i === active ? 8 : 6} fill={ch.hex} />
-            </g>
-          ))}
-        </svg>
+      <div className="chakra-layout">
+        <figure className="chakra-stage" aria-label="Фигура с чакри">
+          <div className="chakra-portrait" style={{ aspectRatio: `${figure.crop.width} / ${figure.crop.height}` }}>
+            <div className="chakra-crop"><img src={portrait.url} width={figure.sourceWidth} height={figure.sourceHeight} alt="Мъж в тъмна тениска — фигура със седем чакри" style={{ width: `${figure.render.sourceWidth}%`, left: `${figure.render.offsetX}%`, top: `${figure.render.offsetY}%` }} /></div>
+            {CHAKRAS.map((ch, i) => {
+              const point = figure.points[ch.id as keyof typeof figure.points];
+              return <Button key={ch.id} variant="plain" size="plain" className="chakra-point" data-chakra={ch.id} style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-label={`${ch.name} (${ch.sk})`} aria-pressed={i === active} aria-controls="chakra-details" onClick={() => setActive(i)} onKeyDown={(e) => {
+                if (e.key === "ArrowDown") { e.preventDefault(); const next = (i + 1) % CHAKRAS.length; setActive(next); e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(".chakra-point")[next]?.focus(); }
+                if (e.key === "ArrowUp") { e.preventDefault(); const prev = (i + CHAKRAS.length - 1) % CHAKRAS.length; setActive(prev); e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(".chakra-point")[prev]?.focus(); }
+              }}><span className="chakra-dot" /><span className="chakra-tooltip" aria-hidden="true">{ch.name}</span></Button>;
+            })}
+          </div>
+        </figure>
 
-        <section key={c.id} className="fade-up border-y border-border py-6" aria-live="polite">
+        <section className="chakra-info">
+          <div key={c.id} id="chakra-details" className="fade-up chakra-content" aria-live="polite">
           <p className="label-caps">{c.sk}</p>
           <h2 className="mt-1 text-5xl text-foreground">{c.name}</h2>
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div><dt className="label-caps">Цвят</dt><dd className="mt-1 flex items-center gap-2"><span className="inline-block h-3 w-3 rounded-full border border-border" style={{ background: c.hex }} />{c.color}</dd></div>
+            <div><dt className="label-caps">Цвят</dt><dd className="mt-1 flex items-center gap-2"><span className="chakra-swatch" data-chakra={c.id} />{c.color}</dd></div>
             <div><dt className="label-caps">Тема</dt><dd className="mt-1">{c.theme}</dd></div>
             <div>
               <dt className="label-caps">Камъни</dt>
-              <dd className="mt-1">{c.stones.map((s, i) => { const st = crystalBySlug(s); if (!st) return null; return <span key={s}>{i > 0 && ", "}<Link to="/kristali/$slug" params={{ slug: s }} className="link-ink">{st.name}</Link></span>; })}</dd>
+               <dd className="mt-2 space-y-2">{c.stones.map((s) => { const st = crystalBySlug(s); if (!st) return null; return <Link key={s} to="/kristali/$slug" params={{ slug: s }} className="link-ink flex items-center gap-2"><CrystalPhoto crystal={st} className="h-10 w-10 shrink-0" />{st.name}</Link>; })}</dd>
             </div>
             <div>
               <dt className="label-caps">Карти</dt>
-              <dd className="mt-1">{c.cards.map((s, i) => { const cd = tarotBySlug(s); if (!cd) return null; return <span key={s}>{i > 0 && ", "}<Link to="/taro/$slug" params={{ slug: s }} className="link-ink">{cd.roman} {cd.name}</Link></span>; })}</dd>
+               <dd className="mt-2 space-y-2">{c.cards.map((s) => { const cd = tarotBySlug(s); if (!cd) return null; return <Link key={s} to="/taro/$slug" params={{ slug: s }} className="link-ink flex min-h-10 items-center gap-2"><RectangleVertical className="h-4 w-4 shrink-0" strokeWidth={1.4} />{cd.roman} {cd.name}</Link>; })}</dd>
             </div>
           </dl>
-
+          </div>
+          <div className="chakra-picker" role="group" aria-label="Избор на чакра">{CHAKRAS.map((ch, i) => <Button key={ch.id} variant="plain" size="plain" className="chip flex items-center gap-2" data-active={i === active} aria-pressed={i === active} aria-controls="chakra-details" onClick={() => setActive(i)}><span className="chakra-swatch" data-chakra={ch.id} />{ch.name}</Button>)}</div>
         </section>
       </div>
     </div>

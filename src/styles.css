@@ -304,3 +304,45 @@ progress::-moz-progress-bar { background: var(--gold); }
   border-radius: 2px;
   background: radial-gradient(circle at 50% 45%, color-mix(in oklch, var(--color-foreground) 4%, var(--color-background)) 0%, color-mix(in oklch, var(--color-foreground) 9%, var(--color-background)) 100%);
 }
+
+/* Portrait geometry comes from the supplied crop; all visual roles remain themed. */
+:root {
+  --chakra-koruna: oklch(0.73 0.08 305);
+  --chakra-treto-oko: oklch(0.67 0.09 280);
+  --chakra-garlo: oklch(0.76 0.08 230);
+  --chakra-sarce: oklch(0.75 0.07 145);
+  --chakra-slanchev-split: oklch(0.81 0.11 88);
+  --chakra-sakralna: oklch(0.75 0.11 53);
+  --chakra-koren: oklch(0.7 0.12 25);
+}
+[data-chakra="koruna"] { --chakra-tone: var(--chakra-koruna); }
+[data-chakra="treto-oko"] { --chakra-tone: var(--chakra-treto-oko); }
+[data-chakra="garlo"] { --chakra-tone: var(--chakra-garlo); }
+[data-chakra="sarce"] { --chakra-tone: var(--chakra-sarce); }
+[data-chakra="slanchev-split"] { --chakra-tone: var(--chakra-slanchev-split); }
+[data-chakra="sakralna"] { --chakra-tone: var(--chakra-sakralna); }
+[data-chakra="koren"] { --chakra-tone: var(--chakra-koren); }
+.chakra-layout { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); gap: 24px; align-items: start; }
+.chakra-stage { display: grid; justify-items: center; overflow: hidden; padding: 28px 20px 2px; background: var(--secondary); }
+.chakra-portrait { position: relative; width: min(94%,365px); }
+.chakra-crop { position: absolute; inset: 0; overflow: hidden; }
+.chakra-crop img { position: absolute; max-width: none; height: auto; }
+.chakra-point { position: absolute; width: 42px; height: 42px; padding: 0; transform: translate(-50%,-50%); border-radius: 50%; background: transparent; }
+.chakra-dot { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--chakra-tone); border: 1px solid var(--hero-foreground); box-shadow: 0 0 0 3px var(--hero-background); transition: transform .2s, box-shadow .2s; }
+.chakra-point[aria-pressed="true"] { z-index: 1; }
+.chakra-point[aria-pressed="true"] .chakra-dot { transform: scale(1.27); box-shadow: 0 0 0 3px var(--hero-background), 0 0 0 4px var(--chakra-tone), 0 0 15px color-mix(in oklch,var(--chakra-tone) 70%,transparent); }
+.chakra-tooltip { pointer-events: none; position: absolute; left: calc(100% + 4px); color: var(--hero-foreground); background: var(--hero-background); border: 1px solid var(--hero-line); border-radius: 4px; padding: 5px 8px; font-size: 11px; white-space: nowrap; opacity: 0; }
+.chakra-point:hover .chakra-tooltip, .chakra-point:focus-visible .chakra-tooltip, .chakra-point[aria-pressed="true"] .chakra-tooltip { opacity: 1; }
+.chakra-info { padding: 14px 0; min-width: 0; }
+.chakra-info .crystal-stage { padding: 4px; width: 40px; height: 40px; }
+.chakra-content { min-height: 340px; }
+.chakra-swatch { display: inline-block; width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: var(--chakra-tone); border: 1px solid var(--border); }
+.chakra-picker { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+@media (max-width: 767px) {
+  .chakra-layout { grid-template-columns: 1fr; gap: 16px; }
+  .chakra-portrait { width: min(86%,269px); }
+  .chakra-stage { padding-top: 22px; }
+  .chakra-content { min-height: 0; }
+  .chakra-info h2 { font-size: 42px; }
+}
+@media (max-width: 450px) { .chakra-tooltip { display: none; } }

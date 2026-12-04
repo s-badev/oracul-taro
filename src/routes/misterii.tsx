@@ -29,7 +29,7 @@ function List() {
         {list.map((a, i) => (
           <li key={a.slug}>
             <Link to="/misterii/$slug" params={{ slug: a.slug }} className="frame group block h-full p-6">
-              <span className="font-display text-5xl text-gold-soft">{["I", "II", "III", "IV", "V"][i]}</span>
+              <span className="font-display text-5xl text-gold-soft">{["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][i]}</span>
               <div>
                 <p className="label-caps">{a.category} · {a.minutes} мин</p>
                 <h2 className="mt-2 text-3xl text-foreground group-hover:text-primary md:text-4xl">{a.title}</h2>
