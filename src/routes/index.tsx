@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { CalendarDays, RectangleVertical, GalleryHorizontalEnd, ArrowRight, Gem, Copy, Check, Sparkles, Compass } from "lucide-react";
 import { dailyPicks, dateKey, formatDateBg, useToday } from "@/lib/daily";
 import { HeroDeck } from "@/components/HeroDeck";
-import { DailyReflection } from "@/components/DailyReflection";
 import { FlipCard, CardBack } from "@/components/TarotImage";
 import { CrystalPhoto } from "@/components/CrystalPhoto";
 import { SectionHead } from "@/components/ornaments";
@@ -61,7 +60,7 @@ function Index() {
 
       <section ref={ritual} className="home-section scroll-mt-24" aria-labelledby="ritual-title">
         <header className="section-head mb-5"><h2 id="ritual-title" className="text-4xl md:text-5xl">Дневен ритуал</h2><p className="mt-2 text-sm text-muted-foreground">Карта и кристал, които се сменят всеки ден.</p></header>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid items-start gap-4 md:grid-cols-2">
           <article className="frame daily-panel">
             <div className="art-stage">
               {picks ? <FlipCard card={picks.card} flipped={flipped} onFlip={() => setFlipped(true)} label="Обърни дневната карта" /> : <CardBack />}
@@ -74,7 +73,6 @@ function Index() {
                 <div className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-[11px] text-gold">{picks.card.keywords.map(k => <span key={k}>{k}</span>)}</div>
                 <Link to="/taro/$slug" params={{ slug: picks.card.slug }} className="link-ink">Виж тълкуването <ArrowRight className="h-4 w-4" /></Link>
               </> : <><p>Един знак за деня и място за собствените ти мисли.</p><Button variant="plain" size="plain" className="link-ink p-0" onClick={() => setFlipped(true)} disabled={!picks}>Обърни картата <ArrowRight /></Button></>}
-              {picks && flipped && today && <DailyReflection key={today.toDateString()} card={picks.card} today={today} />}
             </div>
           </article>
           <article className="frame daily-panel">

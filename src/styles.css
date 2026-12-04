@@ -249,7 +249,7 @@
 .hero-actions .btn-ink { background: var(--hero-gold); color: var(--hero-background); border-color: var(--hero-gold); }
 .hero-actions .btn-line { color: var(--hero-foreground); border-color: var(--hero-line); }
 .home-section { margin-top: 38px; }
-.daily-panel { display: grid; grid-template-columns: minmax(135px, 36%) minmax(0, 1fr); overflow: hidden; min-height: 245px; }
+.daily-panel { display: grid; grid-template-columns: minmax(135px, 36%) minmax(0, 1fr); overflow: hidden; }
 .art-stage { background: linear-gradient(135deg, var(--stage), var(--stage-end)); display: flex; align-items: center; justify-content: center; padding: 22px; }
 .daily-panel .art-stage > * { width: 105px; }
 .daily-panel .art-stage .daily-gem { width: 100%; max-width: 190px; }
@@ -299,8 +299,10 @@ progress::-moz-progress-bar { background: var(--gold); }
   .hero-art { height: 250px; width: 100%; margin-top: -5px; }
   .home-section { margin-top: 29px; }
   .section-head h2 { font-size: 36px; }
-  .daily-panel { min-height: 215px; grid-template-columns: 35% minmax(0,1fr); }
-  .daily-panel .art-stage { padding: 15px; }
+  .daily-panel { grid-template-columns: 1fr; }
+  .daily-panel .art-stage { padding: 20px 15px; }
+  .daily-panel .art-stage > * { width: min(100%, 160px); }
+  .daily-panel .art-stage .daily-gem { max-width: 180px; }
   .daily-info { padding: 15px; }
   .daily-info h3 { font-size: 28px; }
   .daily-info .link-ink { font-size: 11px; }
@@ -419,9 +421,4 @@ html { scroll-padding-top: 100px; }
   .chip { min-height: 44px; }
   .chakra-point { width: 44px; height: 44px; }
   .mobile-nav { max-height: calc(100dvh - 64px); }
-}
-@media (max-width: 380px) {
-  .daily-panel { grid-template-columns: 1fr; }
-  .daily-panel .art-stage > * { width: 120px; }
-  .daily-panel .art-stage .daily-gem { width: 100%; max-width: 180px; }
 }
