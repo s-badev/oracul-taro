@@ -22,10 +22,9 @@
 | --- | --- |
 | ![Начална страница с интерактивна колода и карта на деня](docs/screenshots/home-desktop.webp) | ![Завършен разклад с три карти и шаблон „Решение“](docs/screenshots/spread-desktop.webp) |
 
-<p align="center">
-  <img src="docs/screenshots/almanac-mobile.webp" alt="Моят алманах на телефон със запазена карта на деня и разклад" width="260" /><br />
-  <sub>„Моят алманах“ на телефон</sub>
-</p>
+### Мобилни изгледи
+
+![Мобилни изгледи на картата на деня, Таро каталога и личния алманах](docs/screenshots/mobile-gallery.webp)
 
 ---
 
