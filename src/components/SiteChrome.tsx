@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, RectangleVertical, Gem, GalleryHorizontalEnd, Compass, Flower2, NotebookPen, Sparkles, Sun, Moon } from "lucide-react";
+import { Menu, X, RectangleVertical, Gem, GalleryHorizontalEnd, Compass, Flower2, NotebookPen, Sparkles, Orbit, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isInkTheme } from "@/lib/theme";
 import { SITE_NAME } from "@/lib/site";
@@ -14,6 +14,7 @@ const NAV = [
   { to: "/chakri", label: "Чакри", icon: Flower2 },
   { to: "/dnevnik", label: "Моят алманах", icon: NotebookPen },
   { to: "/misterii", label: "Мистерии", icon: Sparkles },
+  { to: "/astrologia", label: "Астрология", icon: Orbit },
 ] as const;
 
 function ThemeToggle() {

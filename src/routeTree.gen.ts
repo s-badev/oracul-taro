@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AstrologiaRouteImport } from './routes/astrologia'
 import { Route as ChakriRouteImport } from './routes/chakri'
 import { Route as DnevnikRouteImport } from './routes/dnevnik'
 import { Route as KristaliRouteImport } from './routes/kristali'
@@ -25,6 +26,11 @@ import { Route as TaroSlugRouteImport } from './routes/taro.$slug'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AstrologiaRoute = AstrologiaRouteImport.update({
+  id: '/astrologia',
+  path: '/astrologia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChakriRoute = ChakriRouteImport.update({
@@ -85,6 +91,7 @@ const TaroSlugRoute = TaroSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/astrologia': typeof AstrologiaRoute
   '/chakri': typeof ChakriRoute
   '/dnevnik': typeof DnevnikRoute
   '/kristali': typeof KristaliRouteWithChildren
@@ -99,6 +106,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/astrologia': typeof AstrologiaRoute
   '/chakri': typeof ChakriRoute
   '/dnevnik': typeof DnevnikRoute
   '/kristali': typeof KristaliRouteWithChildren
@@ -114,6 +122,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/astrologia': typeof AstrologiaRoute
   '/chakri': typeof ChakriRoute
   '/dnevnik': typeof DnevnikRoute
   '/kristali': typeof KristaliRouteWithChildren
@@ -130,6 +139,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/astrologia'
     | '/chakri'
     | '/dnevnik'
     | '/kristali'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/astrologia'
     | '/chakri'
     | '/dnevnik'
     | '/kristali'
@@ -158,6 +169,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/astrologia'
     | '/chakri'
     | '/dnevnik'
     | '/kristali'
@@ -173,6 +185,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AstrologiaRoute: typeof AstrologiaRoute
   ChakriRoute: typeof ChakriRoute
   DnevnikRoute: typeof DnevnikRoute
   KristaliRoute: typeof KristaliRouteWithChildren
@@ -190,6 +203,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/astrologia': {
+      id: '/astrologia'
+      path: '/astrologia'
+      fullPath: '/astrologia'
+      preLoaderRoute: typeof AstrologiaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chakri': {
@@ -308,6 +328,7 @@ const TaroRouteWithChildren = TaroRoute._addFileChildren(TaroRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AstrologiaRoute: AstrologiaRoute,
   ChakriRoute: ChakriRoute,
   DnevnikRoute: DnevnikRoute,
   KristaliRoute: KristaliRouteWithChildren,

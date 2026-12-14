@@ -1,0 +1,122 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { BirthForm } from "@/components/astro/BirthForm";
+import { ShareCard } from "@/components/astro/ShareCard";
+import { Wheel } from "@/components/astro/Wheel";
+import {
+  Arcana,
+  PlanetNote,
+  Plate,
+  Summary,
+  Tables,
+  Themes,
+  Today,
+} from "@/components/astro/sections";
+import type { PlanetId } from "@/lib/astro";
+import { exampleChart, isExampleChart, type AppliedChart } from "@/lib/astro-view";
+import { meta } from "@/lib/site";
+
+export const Route = createFileRoute("/astrologia")({
+  head: () => ({
+    meta: meta(
+      "Астрология · Оракул",
+      "Натална карта по дата, час и място на раждане: знаци, домове и аспекти, изчислени в браузъра ти.",
+    ),
+  }),
+  component: Astrology,
+});
+
+function scrollTo(id: string, block: ScrollLogicalPosition) {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById(id)?.scrollIntoView({ behavior: still ? "auto" : "smooth", block });
+}
+
+function Astrology() {
+  const [applied, setApplied] = useState<AppliedChart>(exampleChart);
+  const [selected, setSelected] = useState<PlanetId>("Moon");
+  const { chart, input, place } = applied;
+  const example = isExampleChart(input, place);
+
+  return (
+    <div className="astro-page">
+      <section className="astro-wrap astro-intro">
+        <h1>Небето в часа на твоето раждане</h1>
+        <p className="astro-lead">
+          Позициите се изчисляват от датата, часа и мястото. Прочитът обяснява всяка от тях.
+        </p>
+        <BirthForm
+          applied={applied}
+          onApply={(next, scroll) => {
+            setApplied(next);
+            if (scroll) scrollTo("astro-result", "start");
+          }}
+        />
+        {example && (
+          <p className="astro-u astro-example">
+            Това е примерна карта: 15.03.1990, 14:30, София. Въведи своите данни, за да видиш
+            твоята.
+          </p>
+        )}
+      </section>
+
+      <Summary applied={applied} example={example} />
+
+      <Plate title="Картата на небето" kicker="Лист II · докосни планета">
+        <div className="astro-sky">
+          <div>
+            <Wheel chart={chart} selected={selected} onSelect={setSelected} />
+            <div className="astro-legend astro-u">
+              <span>
+                <i />
+                хармоничен аспект
+              </span>
+              <span>
+                <i className="astro-hard" />
+                напрегнат аспект
+              </span>
+            </div>
+          </div>
+          <PlanetNote chart={chart} example={example} selected={selected} />
+        </div>
+      </Plate>
+
+      <Themes
+        chart={chart}
+        example={example}
+        onSelect={(id) => {
+          setSelected(id);
+          scrollTo("astro-wheel", "center");
+        }}
+      />
+      <Tables chart={chart} />
+      <Today chart={chart} />
+      <Arcana chart={chart} />
+
+      <Plate title="Картинка за споделяне" kicker="1080 × 1350">
+        <ShareCard chart={chart} />
+      </Plate>
+
+      <div className="astro-disclaimer">
+        <p className="astro-wrap astro-u">
+          Астрологията е повод за самонаблюдение, не прогноза. Не замества лекар, психолог, юрист
+          или финансов съветник.
+        </p>
+        <p className="astro-wrap astro-u">
+          Рождените данни остават в браузъра ти. Градове и координати:{" "}
+          <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
+            GeoNames
+          </a>
+          ,{" "}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/deed.bg"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CC BY 4.0
+          </a>
+          , обработени за този сайт.
+        </p>
+      </div>
+    </div>
+  );
+}
