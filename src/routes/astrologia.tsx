@@ -5,14 +5,14 @@ import { ShareCard } from "@/components/astro/ShareCard";
 import { Wheel } from "@/components/astro/Wheel";
 import {
   Arcana,
-  PlanetNote,
   Plate,
+  PointNote,
   Summary,
   Tables,
   Themes,
   Today,
 } from "@/components/astro/sections";
-import type { PlanetId } from "@/lib/astro";
+import type { PickId } from "@/lib/astro-reading";
 import { exampleChart, isExampleChart, type AppliedChart } from "@/lib/astro-view";
 import { meta } from "@/lib/site";
 
@@ -33,8 +33,10 @@ function scrollTo(id: string, block: ScrollLogicalPosition) {
 
 function Astrology() {
   const [applied, setApplied] = useState<AppliedChart>(exampleChart);
-  const [selected, setSelected] = useState<PlanetId>("Moon");
+  const [selected, setSelected] = useState<PickId>("Moon");
   const { chart, input, place } = applied;
+  // The ascendant leaves the wheel together with the birth time.
+  const shown = selected === "ASC" && !chart.asc ? "Moon" : selected;
   const example = isExampleChart(input, place);
 
   return (
@@ -53,8 +55,8 @@ function Astrology() {
         />
         {example && (
           <p className="astro-u astro-example">
-            Това е примерна карта: 15.03.1990, 14:30, София. Въведи своите данни, за да видиш
-            твоята.
+            Това е примерна карта: 15.03.1990, {chart.timeKnown ? "14:30" : "без час"}, София.
+            Въведи своите данни, за да видиш твоята.
           </p>
         )}
       </section>
@@ -64,7 +66,7 @@ function Astrology() {
       <Plate title="Картата на небето" kicker="Лист II · докосни планета">
         <div className="astro-sky">
           <div>
-            <Wheel chart={chart} selected={selected} onSelect={setSelected} />
+            <Wheel chart={chart} selected={shown} onSelect={setSelected} />
             <div className="astro-legend astro-u">
               <span>
                 <i />
@@ -76,7 +78,7 @@ function Astrology() {
               </span>
             </div>
           </div>
-          <PlanetNote chart={chart} example={example} selected={selected} />
+          <PointNote chart={chart} example={example} selected={shown} />
         </div>
       </Plate>
 

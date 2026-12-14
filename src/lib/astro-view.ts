@@ -104,7 +104,7 @@ export function formatZone(moment: { offsetSeconds: number; summerTime: boolean 
   return formatOffset(moment.offsetSeconds) + season;
 }
 
-/** True only for the chart the example texts were written for. */
+/** The chart the page opens with; also without its hour, but then its own texts do not apply. */
 export function isExampleChart(input: ChartInput, place: Place) {
   return (
     input.date === EXAMPLE.date &&

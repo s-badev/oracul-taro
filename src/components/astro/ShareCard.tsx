@@ -46,6 +46,7 @@ export function ShareCard({ chart }: { chart: Chart }) {
       if (!(error instanceof DOMException && error.name === "AbortError")) download(file);
     }
   };
+  const owners = chart.asc ? "Слънцето, Луната и Асцендента" : "Слънцето и Луната";
   const shareable = file !== null && canShare(file);
 
   return (
@@ -53,7 +54,7 @@ export function ShareCard({ chart }: { chart: Chart }) {
       <svg
         viewBox={`0 0 ${SHARE_SIZE.width} ${SHARE_SIZE.height}`}
         role="img"
-        aria-label="Картинка за споделяне със знаците и малкото колело"
+        aria-label={`Картинка за споделяне със знаците на ${owners}`}
         className="astro-share-picture"
       >
         {shapes.map((shape, i) => (
@@ -62,8 +63,7 @@ export function ShareCard({ chart }: { chart: Chart }) {
       </svg>
       <div>
         <p>
-          Носи само {chart.asc ? "трите знака" : "двата знака"} и малкото колело. Датата, часът и
-          градът не се показват.
+          Носи само знаците на {owners} с техните символи. Датата, часът и градът не се показват.
         </p>
         {failed ? (
           <div role="alert" className="astro-error">

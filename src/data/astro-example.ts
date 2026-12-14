@@ -2,7 +2,8 @@ import type { PlanetId } from "@/lib/astro";
 
 /**
  * The example chart and its reading. The texts were written for this one chart only and must not
- * be shown for any other; see isExampleChart in src/lib/astro-view.ts.
+ * be shown for any other, nor when its hour is left out, because many of them lean on houses. See
+ * isExampleChart in src/lib/astro-view.ts.
  */
 export const EXAMPLE = {
   date: "1990-03-15",
@@ -22,7 +23,7 @@ export const EXAMPLE_SUMMARY = {
   ASC: "Как те виждат: топло, заметно и с достойнство.",
 } as const;
 
-export const EXAMPLE_PLANETS: Record<PlanetId, string> = {
+export const EXAMPLE_POINTS: Record<PlanetId | "ASC", string> = {
   Sun: "Усещаш повече, отколкото казваш. Смисълът идва, когато виждаш по-голямата картина и имаш какво да научиш или да предадеш.",
   Moon: "Чувствата ти са силни и рядко излизат наполовина. Домът ти трябва да е място, където никой не настоява да обясняваш всичко.",
   Mercury:
@@ -37,6 +38,7 @@ export const EXAMPLE_PLANETS: Record<PlanetId, string> = {
   Neptune: "Искаш работата да има идеал. Когато такъв липсва, вниманието ти се разсейва.",
   Pluto: "Големите промени при теб започват от дома и миналото и стигат дълбоко.",
   Node: "Посоката на растеж минава през партньорства и умението да решаваш заедно.",
+  ASC: "Влизаш в стаята видимо и топло, дори когато отвътре още преценяваш.",
 };
 
 export const EXAMPLE_THEMES: { title: string; from: PlanetId[]; text: string; question: string }[] =

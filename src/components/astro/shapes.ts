@@ -1,6 +1,7 @@
 import { PLANET_GLYPHS, SIGN_GLYPHS, type Glyph } from "@/data/astro-glyphs";
 import { norm, type Chart, type PlanetId } from "@/lib/astro";
-import { SIGN_NAMES, lonOf, pointOf, signNames } from "@/lib/astro-view";
+import type { PickId } from "@/lib/astro-reading";
+import { POINT_NAMES, SIGN_NAMES, lonOf, pointOf } from "@/lib/astro-view";
 
 export type Tone = "ink" | "bone" | "muted" | "faint" | "azure";
 
@@ -37,8 +38,8 @@ export type Shape =
       spacing?: number;
     };
 
-export interface PlanetMark {
-  id: PlanetId;
+export interface PointMark {
+  id: PickId;
   x: number;
   y: number;
   shapes: Shape[];
@@ -74,12 +75,8 @@ function spread(items: { id: PlanetId; lon: number }[], gap: number) {
 
 export function wheelShapes(
   chart: Chart,
-  {
-    mini = false,
-    small = false,
-    selected,
-  }: { mini?: boolean; small?: boolean; selected?: PlanetId },
-): { base: Shape[]; planets: PlanetMark[] } {
+  { small = false, selected }: { small?: boolean; selected?: PickId },
+): { base: Shape[]; planets: PointMark[]; asc: PointMark | null } {
   const base: Shape[] = [];
   const start = chart.asc?.lon ?? 0;
   const at = (lon: number, r: number) => {
@@ -114,54 +111,50 @@ export function wheelShapes(
   });
   ring(140);
 
+  let ascMark: PointMark | null = null;
   const { cusps, asc, mc } = chart;
   if (cusps && asc && mc) {
     cusps.forEach((cusp, i) => {
       base.push(line(cusp, 140, 262));
       const middle = at(cusp + norm(cusps[(i + 1) % 12]! - cusp) / 2, 154);
-      if (!mini)
-        base.push({
-          kind: "text",
-          text: NUMERALS[i]!,
-          x: middle.x,
-          y: middle.y + 4,
-          size: 12,
-          tone: "muted",
-          font: "display",
-          weight: 500,
-          anchor: "middle",
-        });
+      base.push({
+        kind: "text",
+        text: NUMERALS[i]!,
+        x: middle.x,
+        y: middle.y + 4,
+        size: 12,
+        tone: "muted",
+        font: "display",
+        weight: 500,
+        anchor: "middle",
+      });
     });
     // With whole signs the axes do not fall on cusps, so they are drawn from the angles.
     for (const lon of [asc.lon, asc.lon + 180, mc.lon, mc.lon + 180])
       base.push(line(lon, 140, 262, "bone", 1.6));
     ring(168);
-    if (!mini)
-      for (const [text, lon] of [
-        ["ASC", asc.lon],
-        ["MC", mc.lon],
-      ] as const) {
-        const label = at(lon, 328);
-        base.push({
-          kind: "text",
-          text,
-          x: label.x,
-          y: label.y + 4,
-          size: 12,
-          tone: "azure",
-          font: "ui",
-          weight: 700,
-          anchor: "middle",
-        });
-      }
+    const label = (text: "ASC" | "MC", { x, y }: { x: number; y: number }): Shape => ({
+      kind: "text",
+      text,
+      x,
+      y: y + 4,
+      size: 12,
+      tone: "azure",
+      font: "ui",
+      weight: 700,
+      anchor: "middle",
+    });
+    base.push(label("MC", at(mc.lon, 328)));
+    const center = at(asc.lon, 328);
+    ascMark = { id: "ASC", ...center, shapes: [label("ASC", center)] };
   }
 
   for (const { a, b, type } of chart.aspects
     .filter((aspect) => aspect.type !== "conjunction")
-    .slice(0, mini ? 8 : 14)) {
+    .slice(0, 14)) {
     const from = at(lonOf(chart, a), 140);
     const to = at(lonOf(chart, b), 140);
-    const active = !mini && (a === selected || b === selected);
+    const active = a === selected || b === selected;
     base.push({
       kind: "line",
       x1: from.x,
@@ -170,13 +163,13 @@ export function wheelShapes(
       y2: to.y,
       tone: active ? "azure" : "bone",
       width: active ? 1.8 : 0.8,
-      opacity: mini ? 0.55 : active ? 1 : 0.22,
+      opacity: active ? 1 : 0.22,
       aspect: true,
       ...(type === "square" || type === "opposition" ? { dash: 5 } : {}),
     });
   }
 
-  const planets = spread(chart.points, small ? 11 : 9).map(({ id, lon, at: shown }): PlanetMark => {
+  const planets = spread(chart.points, small ? 11 : 9).map(({ id, lon, at: shown }): PointMark => {
     base.push(line(lon, 262, 256, "azure", 1.4), line(lon, 262, 245, "faint", 1, shown));
     const center = at(shown, 228);
     const shapes: Shape[] = [
@@ -184,11 +177,11 @@ export function wheelShapes(
         kind: "glyph",
         glyph: PLANET_GLYPHS[id],
         ...center,
-        size: mini ? 26 : small ? 30 : 21,
-        tone: id === selected && !mini ? "azure" : "bone",
+        size: small ? 30 : 21,
+        tone: id === selected ? "azure" : "bone",
       },
     ];
-    if (!mini && !small) {
+    if (!small) {
       const label = at(shown, 196);
       const point = pointOf(chart, id)!;
       shapes.push({
@@ -206,86 +199,70 @@ export function wheelShapes(
     return { id, ...center, shapes };
   });
 
-  return { base, planets };
+  return { base, planets, asc: ascMark };
 }
 
 export const SHARE_SIZE = { width: 1080, height: 1350 };
-const SHARE_WHEEL = { x: 540, y: 570, scale: 1.05 };
 
-const place = (shape: Shape): Shape => {
-  const { x, y, scale } = SHARE_WHEEL;
-  const px = (value: number) => round(x + (value - CENTER) * scale);
-  const py = (value: number) => round(y + (value - CENTER) * scale);
-  switch (shape.kind) {
-    case "line":
-      return {
-        ...shape,
-        x1: px(shape.x1),
-        y1: py(shape.y1),
-        x2: px(shape.x2),
-        y2: py(shape.y2),
-        width: shape.width * scale,
-        ...(shape.dash ? { dash: shape.dash * scale } : {}),
-      };
-    case "circle":
-      return {
-        ...shape,
-        x: px(shape.x),
-        y: py(shape.y),
-        r: shape.r * scale,
-        width: shape.width * scale,
-      };
-    case "glyph":
-    case "text":
-      return { ...shape, x: px(shape.x), y: py(shape.y), size: shape.size * scale };
-    case "frame":
-      return shape;
-  }
-};
-
-/** The share picture. It carries signs and the small wheel, never the date, hour or city. */
+/** The share picture. It carries signs only: no wheel, date, hour or city. */
 export function shareShapes(chart: Chart): Shape[] {
   const text = (
     value: string,
-    x: number,
     y: number,
     size: number,
     tone: Tone,
     font: "display" | "ui",
-    anchor: "start" | "middle" | "end" = "middle",
   ): Shape => ({
     kind: "text",
     text: value,
-    x,
+    x: 540,
     y,
     size,
     tone,
     font,
     weight: 500,
-    anchor,
-    ...(anchor === "middle" && size < 40 ? { spacing: 3 } : {}),
+    anchor: "middle",
+    ...(size < 40 ? { spacing: 3 } : {}),
   });
-  const { base, planets } = wheelShapes(chart, { mini: true });
-  const rows: [string, string][] = [
-    ["Слънце", signNames(pointOf(chart, "Sun")!)],
-    ["Луна", signNames(pointOf(chart, "Moon")!)],
-  ];
-  if (chart.asc) rows.push(["Асцендент", SIGN_NAMES[chart.asc.sign]!]);
+  const line = (y: number): Shape => ({
+    kind: "line",
+    x1: 200,
+    x2: 880,
+    y1: y,
+    y2: y,
+    tone: "faint",
+    width: 2,
+  });
+
+  const blocks = (["Sun", "Moon"] as const).map((id) => {
+    const { sign, signChange } = pointOf(chart, id)!;
+    return { label: POINT_NAMES[id], signs: signChange ?? [sign] };
+  });
+  if (chart.asc) blocks.push({ label: POINT_NAMES.ASC, signs: [chart.asc.sign] });
+  const [first, step] = blocks.length === 3 ? [232, 340] : [350, 420];
 
   return [
     { kind: "frame", x: 36, y: 36, w: 1008, h: 1278, tone: "bone", width: 2 },
     { kind: "frame", x: 50, y: 50, w: 980, h: 1250, tone: "faint", width: 2 },
-    text("ОРАКУЛ", 540, 140, 54, "bone", "display"),
-    text("моето небе при раждането", 540, 186, 34, "muted", "display"),
-    ...[...base, ...planets.flatMap((planet) => planet.shapes)].map(place),
-    ...rows.flatMap(([label, value], i): Shape[] => {
-      const y = 1010 + i * 78;
+    text("ОРАКУЛ", 140, 54, "bone", "display"),
+    text("моето небе при раждането", 186, 34, "muted", "display"),
+    ...blocks.flatMap(({ label, signs }, i): Shape[] => {
+      const top = first + i * step;
       return [
-        text(label, 200, y, 32, "muted", "ui", "start"),
-        text(value, 880, y, 58, "bone", "display", "end"),
-        { kind: "line", x1: 200, x2: 880, y1: y + 22, y2: y + 22, tone: "faint", width: 2 },
+        ...(i > 0 ? [line(top - (step - 300) / 2)] : []),
+        // Two symbols when the birth time is unknown and the sign changes that day.
+        ...signs.map((sign, j): Shape => ({
+          kind: "glyph",
+          glyph: SIGN_GLYPHS[sign]!,
+          x: 540 + (j - (signs.length - 1) / 2) * 190,
+          y: top + 86,
+          size: 116,
+          tone: "azure",
+        })),
+        text(label, top + 196, 30, "muted", "ui"),
+        text(signs.map((sign) => SIGN_NAMES[sign]).join(" или "), top + 270, 80, "bone", "display"),
       ];
     }),
-    text("oracul-taro.lovable.app", 540, 1270, 26, "azure", "ui"),
+    text("oracul-taro.lovable.app", 1270, 26, "azure", "ui"),
   ];
 }

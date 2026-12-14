@@ -1,9 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { TarotImage } from "@/components/TarotImage";
-import { EXAMPLE_PLANETS, EXAMPLE_SUMMARY, EXAMPLE_THEMES } from "@/data/astro-example";
+import { EXAMPLE_POINTS, EXAMPLE_SUMMARY, EXAMPLE_THEMES } from "@/data/astro-example";
 import { SIGN_GLYPHS } from "@/data/astro-glyphs";
-import { moonTransit, type Chart, type ChartPoint, type PlanetId } from "@/lib/astro";
+import { moonTransit, type Chart, type ChartPoint } from "@/lib/astro";
+import {
+  firstSentence,
+  isSignPoint,
+  signReading,
+  themesOf,
+  themesTitle,
+  type PickId,
+  type SignPointId,
+  type Theme,
+} from "@/lib/astro-reading";
 import {
   ASPECT_NAMES,
   POINT_NAMES,
@@ -21,7 +31,12 @@ import {
 } from "@/lib/astro-view";
 import { GlyphIcon } from "./ShapeSvg";
 
-const PENDING = "Прочитът за тази карта още се пише.";
+const PENDING = "Прочитът за тази позиция още се пише.";
+const UNCERTAIN =
+  "Знакът се сменя през този ден. Без час не може да се каже кой от двата прочита е твоят.";
+
+/** The example's own texts count on its houses, so they need the hour. */
+const usesOwnTexts = (chart: Chart, example: boolean) => example && chart.timeKnown;
 
 export function Plate({
   title,
@@ -67,6 +82,11 @@ interface Headline {
 
 export function Summary({ applied, example }: { applied: AppliedChart; example: boolean }) {
   const { chart } = applied;
+  const textOf = (id: SignPointId) => {
+    if (usesOwnTexts(chart, example)) return EXAMPLE_SUMMARY[id];
+    const text = signReading(chart, id);
+    return text && firstSentence(text);
+  };
   const items = (["Sun", "Moon"] as const).map((id): Headline => {
     const point = pointOf(chart, id)!;
     return {
@@ -74,7 +94,7 @@ export function Summary({ applied, example }: { applied: AppliedChart; example: 
       detail: point.signChange
         ? `${formatDegree(point.lon)} ${SIGN_NAMES[point.sign]} по обяд · знакът се сменя през деня`
         : formatDegree(point.lon),
-      text: example ? EXAMPLE_SUMMARY[id] : null,
+      text: textOf(id),
       sign: point.sign,
     };
   });
@@ -83,7 +103,7 @@ export function Summary({ applied, example }: { applied: AppliedChart; example: 
       ? {
           title: `Асцендент ${inName(SIGN_NAMES[chart.asc.sign]!)}`,
           detail: formatDegree(chart.asc.lon),
-          text: example ? EXAMPLE_SUMMARY.ASC : null,
+          text: textOf("ASC"),
           sign: chart.asc.sign,
         }
       : {
@@ -130,24 +150,32 @@ const placeInChart = (point: ChartPoint) =>
     ...(point.retrograde ? ["ретрограден"] : []),
   ].join(" · ");
 
-export function PlanetNote({
+function noteText(chart: Chart, example: boolean, id: PickId) {
+  if (usesOwnTexts(chart, example)) return EXAMPLE_POINTS[id];
+  return isSignPoint(id) ? (signReading(chart, id) ?? UNCERTAIN) : PENDING;
+}
+
+export function PointNote({
   chart,
   example,
   selected,
 }: {
   chart: Chart;
   example: boolean;
-  selected: PlanetId;
+  selected: PickId;
 }) {
-  const point = pointOf(chart, selected)!;
+  const point = pointOf(chart, selected);
+  const ascSign = chart.asc && SIGN_NAMES[chart.asc.sign]!;
   const aspects = chart.aspects.filter(({ a, b }) => a === selected || b === selected).slice(0, 4);
   return (
     <aside className="astro-note" id="astro-note" aria-live="polite">
-      <p className="astro-u">{placeInChart(point)}</p>
+      <p className="astro-u">
+        {point ? placeInChart(point) : `${formatDegree(chart.asc!.lon)} ${ascSign}`}
+      </p>
       <h3>
-        {POINT_NAMES[selected]} {inName(signNames(point))}
+        {POINT_NAMES[selected]} {inName(point ? signNames(point) : ascSign!)}
       </h3>
-      <p>{example ? EXAMPLE_PLANETS[selected] : PENDING}</p>
+      <p>{noteText(chart, example, selected)}</p>
       <ul>
         {aspects.map(({ a, b, type, orb }) => (
           <li key={`${a}${b}`}>
@@ -172,38 +200,42 @@ export function Themes({
 }: {
   chart: Chart;
   example: boolean;
-  onSelect: (id: PlanetId) => void;
+  onSelect: (id: PickId) => void;
 }) {
+  const own = usesOwnTexts(chart, example);
+  const themes: Theme[] = own ? EXAMPLE_THEMES : themesOf(chart);
   return (
-    <Plate title="Три водещи теми" kicker={example ? "Лист III · примерен текст" : "Лист III"}>
+    <Plate
+      title={themesTitle(themes.length)}
+      kicker={own ? "Лист III · примерен текст" : "Лист III"}
+    >
       <div className="astro-themes">
-        {!example && <p className="astro-pending">{PENDING}</p>}
-        {example &&
-          EXAMPLE_THEMES.map(({ title, from, text, question }) => (
-            <article className="astro-theme" key={title}>
-              <h3>{title}</h3>
-              <div>
-                <p>{text}</p>
-                <p className="astro-ask">{question}</p>
-                <div className="astro-from">
-                  {from.map((id) => {
-                    const point = pointOf(chart, id)!;
-                    return (
-                      <button
-                        type="button"
-                        className="astro-u"
-                        key={id}
-                        onClick={() => onSelect(id)}
-                      >
-                        {POINT_NAMES[id]} · {signNames(point)}
-                        {point.house && ` · ${ordinalHouse(point.house)}`}
-                      </button>
-                    );
-                  })}
-                </div>
+        {themes.length === 0 && (
+          <p className="astro-pending">
+            Слънцето и Луната сменят знака си през този ден. Без час не може да се каже кой прочит е
+            твоят.
+          </p>
+        )}
+        {themes.map(({ title, from, text, question }) => (
+          <article className="astro-theme" key={title}>
+            <h3>{title}</h3>
+            <div>
+              <p>{text}</p>
+              {question && <p className="astro-ask">{question}</p>}
+              <div className="astro-from">
+                {from.map((id) => {
+                  const point = pointOf(chart, id);
+                  return (
+                    <button type="button" className="astro-u" key={id} onClick={() => onSelect(id)}>
+                      {POINT_NAMES[id]} · {point ? signNames(point) : SIGN_NAMES[chart.asc!.sign]}
+                      {point?.house && ` · ${ordinalHouse(point.house)}`}
+                    </button>
+                  );
+                })}
               </div>
-            </article>
-          ))}
+            </div>
+          </article>
+        ))}
       </div>
     </Plate>
   );

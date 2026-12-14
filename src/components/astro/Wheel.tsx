@@ -1,9 +1,12 @@
 import { useMemo, useSyncExternalStore } from "react";
-import type { Chart, PlanetId } from "@/lib/astro";
+import type { Chart } from "@/lib/astro";
+import type { PickId } from "@/lib/astro-reading";
 import {
   POINT_NAMES,
+  SIGN_NAMES,
   formatDegree,
   inName,
+  lonOf,
   ordinalHouse,
   pointOf,
   signNames,
@@ -24,15 +27,15 @@ export function Wheel({
   onSelect,
 }: {
   chart: Chart;
-  selected: PlanetId;
-  onSelect: (id: PlanetId) => void;
+  selected: PickId;
+  onSelect: (id: PickId) => void;
 }) {
   const small = useSyncExternalStore(
     subscribe,
     () => window.matchMedia(NARROW).matches,
     () => false,
   );
-  const { base, planets } = useMemo(
+  const { base, planets, asc } = useMemo(
     () => wheelShapes(chart, { small, selected }),
     [chart, small, selected],
   );
@@ -50,13 +53,13 @@ export function Wheel({
           <ShapeSvg key={i} shape={shape} />
         ))}
       </g>
-      {planets.map(({ id, x, y, shapes }) => {
-        const point = pointOf(chart, id)!;
+      {[...planets, ...(asc ? [asc] : [])].map(({ id, x, y, shapes }) => {
+        const point = pointOf(chart, id);
         const label = [
-          `${POINT_NAMES[id]} ${inName(signNames(point))}`,
-          formatDegree(point.lon),
-          ...(point.house ? [ordinalHouse(point.house)] : []),
-          ...(point.retrograde ? ["ретрограден ход"] : []),
+          `${POINT_NAMES[id]} ${inName(point ? signNames(point) : SIGN_NAMES[chart.asc!.sign]!)}`,
+          formatDegree(lonOf(chart, id)),
+          ...(point?.house ? [ordinalHouse(point.house)] : []),
+          ...(point?.retrograde ? ["ретрограден ход"] : []),
         ].join(", ");
         return (
           <g
