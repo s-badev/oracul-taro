@@ -35,6 +35,7 @@ vi.mock("@/components/astro/share-image", () => ({
 const file = (name: string) => JSON.parse(readFileSync(`public/geo/${name}.json`, "utf8"));
 const BG = file("bg");
 const WORLD = file("world");
+const STARS = JSON.parse(readFileSync("public/sky/stars.json", "utf8"));
 const entries = [...readPlaces(BG), ...readPlaces(WORLD)];
 const PENDING = "Прочитът за тази позиция още се пише.";
 const UNCERTAIN = /Без час не може да се каже кой/;
@@ -55,7 +56,10 @@ beforeEach(() => {
   // jsdom has no layout, hence no scrolling.
   Element.prototype.scrollIntoView = () => {};
   vi.stubGlobal("fetch", (url: string) =>
-    Promise.resolve({ ok: true, json: async () => (url.includes("bg") ? BG : WORLD) }),
+    Promise.resolve({
+      ok: true,
+      json: async () => (url.includes("stars") ? STARS : url.includes("bg") ? BG : WORLD),
+    }),
   );
 });
 afterEach(() => {

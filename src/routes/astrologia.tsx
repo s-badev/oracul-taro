@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { BirthForm } from "@/components/astro/BirthForm";
+import { Elements } from "@/components/astro/Elements";
+import { Moon } from "@/components/astro/Moon";
+import { Planets } from "@/components/astro/Planets";
 import { ShareCard } from "@/components/astro/ShareCard";
+import { Sky } from "@/components/astro/Sky";
 import { Wheel } from "@/components/astro/Wheel";
 import {
   Arcana,
@@ -13,6 +17,7 @@ import {
   Today,
 } from "@/components/astro/sections";
 import type { PickId } from "@/lib/astro-reading";
+import { useStars } from "@/lib/astro-stars";
 import { exampleChart, isExampleChart, type AppliedChart } from "@/lib/astro-view";
 import { meta } from "@/lib/site";
 
@@ -38,6 +43,7 @@ function Astrology() {
   // The ascendant leaves the wheel together with the birth time.
   const shown = selected === "ASC" && !chart.asc ? "Moon" : selected;
   const example = isExampleChart(input, place);
+  const sky = useStars(chart.timeKnown);
 
   return (
     <div className="astro-page">
@@ -82,6 +88,11 @@ function Astrology() {
           <PointNote chart={chart} example={example} selected={shown} />
         </div>
       </Plate>
+
+      <Sky applied={applied} sky={sky} />
+      <Moon applied={applied} />
+      <Planets applied={applied} />
+      <Elements chart={chart} />
 
       <Themes
         chart={chart}

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Chart } from "@/lib/astro";
-import { ShapeSvg } from "./ShapeSvg";
+import { Shapes } from "./ShapeSvg";
 import { renderShareImage } from "./share-image";
-import { SHARE_SIZE, shareShapes } from "./shapes";
+import { SHARE_SIZE, shareShapes, type Shape } from "./shapes";
 
 function download(file: File) {
   const url = URL.createObjectURL(file);
@@ -16,26 +16,38 @@ function download(file: File) {
 const canShare = (file: File) =>
   typeof navigator.share === "function" && !!navigator.canShare?.({ files: [file] });
 
-export function ShareCard({ chart }: { chart: Chart }) {
+/** A picture with its „Сподели“ and „Изтегли“. Keep `shapes` memoised: a new list draws it anew. */
+export function SharePicture({
+  shapes,
+  fileName,
+  label,
+  save,
+  children,
+}: {
+  shapes: Shape[];
+  fileName: string;
+  label: string;
+  save: string;
+  children: ReactNode;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const shapes = useMemo(() => shareShapes(chart), [chart]);
 
   // Sharing is only allowed right after a tap, so the picture has to be ready before it.
   useEffect(() => {
     let current = true;
     setFile(null);
     setFailed(false);
-    renderShareImage(chart, root.current!).then(
+    renderShareImage(shapes, fileName, root.current!).then(
       (ready) => current && setFile(ready),
       () => current && setFailed(true),
     );
     return () => {
       current = false;
     };
-  }, [chart, attempt]);
+  }, [shapes, fileName, attempt]);
 
   const share = async () => {
     if (!file) return;
@@ -46,7 +58,6 @@ export function ShareCard({ chart }: { chart: Chart }) {
       if (!(error instanceof DOMException && error.name === "AbortError")) download(file);
     }
   };
-  const owners = chart.asc ? "Слънцето, Луната и Асцендента" : "Слънцето и Луната";
   const shareable = file !== null && canShare(file);
 
   return (
@@ -54,17 +65,13 @@ export function ShareCard({ chart }: { chart: Chart }) {
       <svg
         viewBox={`0 0 ${SHARE_SIZE.width} ${SHARE_SIZE.height}`}
         role="img"
-        aria-label={`Картинка за споделяне със знаците на ${owners}`}
+        aria-label={label}
         className="astro-share-picture"
       >
-        {shapes.map((shape, i) => (
-          <ShapeSvg key={i} shape={shape} />
-        ))}
+        <Shapes shapes={shapes} />
       </svg>
       <div>
-        <p>
-          Носи само знаците на {owners} с техните символи. Датата, часът и градът не се показват.
-        </p>
+        <p>{children}</p>
         {failed ? (
           <div role="alert" className="astro-error">
             <p>Картинката не се получи, защото шрифтовете не се заредиха.</p>
@@ -91,11 +98,26 @@ export function ShareCard({ chart }: { chart: Chart }) {
               disabled={!file}
               onClick={() => file && download(file)}
             >
-              Изтегли картинката
+              {save}
             </button>
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+export function ShareCard({ chart }: { chart: Chart }) {
+  const shapes = useMemo(() => shareShapes(chart), [chart]);
+  const owners = chart.asc ? "Слънцето, Луната и Асцендента" : "Слънцето и Луната";
+  return (
+    <SharePicture
+      shapes={shapes}
+      fileName="oracul-moeto-nebe.png"
+      label={`Картинка за споделяне със знаците на ${owners}`}
+      save="Изтегли картинката"
+    >
+      Носи само знаците на {owners} с техните символи. Датата, часът и градът не се показват.
+    </SharePicture>
   );
 }

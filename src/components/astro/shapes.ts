@@ -3,7 +3,23 @@ import { norm, type Chart, type PlanetId } from "@/lib/astro";
 import type { PickId } from "@/lib/astro-reading";
 import { POINT_NAMES, SIGN_NAMES, lonOf, pointOf } from "@/lib/astro-view";
 
-export type Tone = "ink" | "bone" | "muted" | "faint" | "azure";
+export type Tone =
+  | "ink"
+  | "plate"
+  | "bone"
+  | "muted"
+  | "faint"
+  | "azure"
+  // The Moon: its lit side, its seas, its dark side and the hatching over it.
+  | "lit"
+  | "mare"
+  | "shade"
+  | "hatch";
+
+/** Equal dashes and gaps, or a dash and a gap. */
+type Dash = number | [number, number];
+
+export const dashes = (dash: Dash) => (typeof dash === "number" ? [dash, dash] : dash);
 
 /**
  * Drawing instructions shared by the page (SVG) and the downloadable picture (canvas), so that the
@@ -19,10 +35,30 @@ export type Shape =
       tone: Tone;
       width: number;
       opacity?: number;
-      dash?: number;
+      dash?: Dash;
       aspect?: boolean;
     }
-  | { kind: "circle"; x: number; y: number; r: number; tone: Tone; width: number }
+  | {
+      kind: "circle";
+      x: number;
+      y: number;
+      r: number;
+      tone: Tone;
+      width: number;
+      fill?: Tone;
+      dash?: Dash;
+    }
+  /** A line along `d`, or with `filled` the area inside it. */
+  | {
+      kind: "path";
+      d: string;
+      tone: Tone;
+      width: number;
+      filled?: boolean;
+      opacity?: number;
+      dash?: Dash;
+      round?: boolean;
+    }
   | { kind: "frame"; x: number; y: number; w: number; h: number; tone: Tone; width: number }
   | { kind: "glyph"; glyph: Glyph; x: number; y: number; size: number; tone: Tone }
   | {
@@ -38,18 +74,18 @@ export type Shape =
       spacing?: number;
     };
 
-export interface PointMark {
-  id: PickId;
+export interface PointMark<Id = PickId> {
+  id: Id;
   x: number;
   y: number;
   shapes: Shape[];
 }
 
 const CENTER = 320;
-const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+export const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 /** Rounded so that the server and the browser print the same markup. */
-const round = (x: number) => Math.round(x * 100) / 100;
+export const round = (x: number) => Math.round(x * 100) / 100;
 
 /**
  * Pushes neighbouring symbols apart until they are at least `gap` degrees from each other. Positions
@@ -200,6 +236,43 @@ export function wheelShapes(
   });
 
   return { base, planets, asc: ascMark };
+}
+
+/** Dots of one size as a single line: every dot is a zero-long dash with round ends. */
+export const dots = (points: { x: number; y: number }[]) =>
+  points.map(({ x, y }) => `M${round(x)} ${round(y)}h.01`).join("");
+
+/**
+ * Moves marks apart until every two are `gap` from each other, and keeps them within `limit` of the
+ * centre. The result stays in the order of the input.
+ */
+export function nudge<T extends { x: number; y: number }>(marks: T[], gap: number, limit: number) {
+  const placed = marks.map((mark) => ({ ...mark, from: { x: mark.x, y: mark.y } }));
+  for (let pass = 0; pass < 200; pass++) {
+    let moved = false;
+    placed.forEach((a, i) => {
+      for (const b of placed.slice(i + 1)) {
+        const distance = Math.hypot(b.x - a.x, b.y - a.y);
+        if (distance >= gap - 0.1) continue;
+        const [dx, dy] =
+          distance < 0.01 ? [1, 0] : [(b.x - a.x) / distance, (b.y - a.y) / distance];
+        const push = (gap - distance) / 2;
+        a.x -= dx * push;
+        a.y -= dy * push;
+        b.x += dx * push;
+        b.y += dy * push;
+        moved = true;
+      }
+    });
+    for (const mark of placed) {
+      const r = Math.hypot(mark.x, mark.y);
+      if (r <= limit) continue;
+      mark.x *= limit / r;
+      mark.y *= limit / r;
+    }
+    if (!moved) break;
+  }
+  return placed.map((mark) => ({ ...mark, x: round(mark.x), y: round(mark.y) }));
 }
 
 export const SHARE_SIZE = { width: 1080, height: 1350 };

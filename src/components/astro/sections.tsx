@@ -20,6 +20,7 @@ import {
   formatDegree,
   formatZone,
   inName,
+  localClock,
   ordinalHouse,
   pointOf,
   signNames,
@@ -57,9 +58,6 @@ export function Plate({
     </section>
   );
 }
-
-const localClock = (chart: Chart) =>
-  new Date(Date.parse(chart.utc) + chart.offsetSeconds * 1000).toISOString().slice(11, 16);
 
 function appliedText({ input, place, chart }: AppliedChart) {
   const clock = chart.utc.slice(11, 16);

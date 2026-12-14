@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 import type { Chart } from "@/lib/astro";
 import type { PickId } from "@/lib/astro-reading";
 import {
@@ -13,13 +13,7 @@ import {
 } from "@/lib/astro-view";
 import { ShapeSvg } from "./ShapeSvg";
 import { wheelShapes } from "./shapes";
-
-const NARROW = "(max-width: 599px)";
-const subscribe = (notify: () => void) => {
-  const query = window.matchMedia(NARROW);
-  query.addEventListener("change", notify);
-  return () => query.removeEventListener("change", notify);
-};
+import { useNarrow } from "./use-narrow";
 
 export function Wheel({
   chart,
@@ -30,11 +24,7 @@ export function Wheel({
   selected: PickId;
   onSelect: (id: PickId) => void;
 }) {
-  const small = useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(NARROW).matches,
-    () => false,
-  );
+  const small = useNarrow();
   const { base, planets, asc } = useMemo(
     () => wheelShapes(chart, { small, selected }),
     [chart, small, selected],
