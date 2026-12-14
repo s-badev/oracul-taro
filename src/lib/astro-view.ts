@@ -226,8 +226,11 @@ export const daylightText = (sunAlt: number) =>
       ? "Било е по здрач."
       : "Било е тъмно.";
 
-export function phaseName(phase: number) {
-  if (phase < 6 || phase > 354) return "Новолуние";
+const litPercent = (lit: number) => Math.round(lit * 100);
+
+/** A disc that reads „0%“ is a new moon, even a few degrees away from the exact instant. */
+export function phaseName({ phase, lit }: Pick<MoonMonth, "phase" | "lit">) {
+  if (phase < 6 || phase > 354 || litPercent(lit) === 0) return "Новолуние";
   if (phase < 84) return "Растящ сърп";
   if (phase < 96) return "Първа четвърт";
   if (phase < 174) return "Растяща изпъкнала луна";
@@ -242,14 +245,17 @@ function days(count: number) {
 }
 
 /** The lit share and the distance in days to the new and the full moon. */
-export function moonText({ phase, lit, age, quarters }: MoonMonth) {
+export function moonText(month: MoonMonth) {
+  const { phase, lit, age, quarters } = month;
   const full = quarters[2]!.day;
   const next = quarters[4]!.day;
   // Once the last thin crescent is gone, the coming new moon says more than the previous one.
   const fromNew =
-    phase > 354 ? `${days(next - age)} преди новолуние` : `${days(age)} след новолуние`;
+    phase > 180 && phaseName(month) === "Новолуние"
+      ? `${days(next - age)} преди новолуние`
+      : `${days(age)} след новолуние`;
   const fromFull = `${days(Math.abs(age - full))} ${age < full ? "преди" : "след"} пълнолуние`;
-  return `Осветена на ${Math.round(lit * 100)}%. ${fromNew} и ${fromFull.replace("По", "по")}.`;
+  return `Осветена на ${litPercent(lit)}%. ${fromNew} и ${fromFull.replace("По", "по")}.`;
 }
 
 /** „15.03“ of an instant, by the clock of a time zone. */

@@ -22,7 +22,7 @@ export function MoonSvg({ month, className }: { month: MoonMonth; className?: st
     <svg
       viewBox="-160 -160 320 320"
       role="img"
-      aria-label={`${phaseName(month.phase)}, осветена на ${Math.round(month.lit * 100)} на сто`}
+      aria-label={`${phaseName(month)}, осветена на ${Math.round(month.lit * 100)} на сто`}
       className={className}
     >
       <Shapes shapes={shapes} />
@@ -35,7 +35,7 @@ export function Moon({ applied }: { applied: AppliedChart }) {
   const small = useNarrow();
   const month = useMemo(() => monthOf(applied), [applied]);
   const line = useMemo(() => monthLineOf(applied, small), [applied, small]);
-  const share = useMemo(() => moonShareShapes(month.phase), [month]);
+  const share = useMemo(() => moonShareShapes(month), [month]);
 
   return (
     <Plate title="Луната в твоя ден" kicker="Фаза и лунен месец">
@@ -45,7 +45,7 @@ export function Moon({ applied }: { applied: AppliedChart }) {
           <p className="astro-u">
             {POINT_NAMES.Moon} {inName(signNames(pointOf(chart, "Moon")!))}
           </p>
-          <h3>{phaseName(month.phase)}</h3>
+          <h3>{phaseName(month)}</h3>
           <p>
             {moonText(month)}
             {hourNote(applied)}
@@ -64,10 +64,10 @@ export function Moon({ applied }: { applied: AppliedChart }) {
         <SharePicture
           shapes={share}
           fileName="oracul-luna.png"
-          label={`Картинка за споделяне с лунната фаза: ${phaseName(month.phase)}`}
+          label={`Картинка за споделяне с лунната фаза: ${phaseName(month)}`}
           save="Изтегли луната"
         >
-          Втора картинка за споделяне: само фазата. Без дата, час и град.
+          Втора картинка за споделяне: само фазата. Без дата, час и място на раждане.
         </SharePicture>
       </div>
     </Plate>

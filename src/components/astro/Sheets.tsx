@@ -238,7 +238,7 @@ function MoonAndPlanets({ applied }: { applied: AppliedChart }) {
       <div className="astro-sheet-moon">
         <MoonSvg month={month} />
         <div>
-          <h3>{phaseName(month.phase)}</h3>
+          <h3>{phaseName(month)}</h3>
           <p>
             {moonText(month)}
             {hourNote(applied)}

@@ -163,8 +163,8 @@ export function monthLine(
   ];
 }
 
-/** The second share picture: the phase alone, without a date, an hour or a city. */
-export function moonShareShapes(phase: number): Shape[] {
+/** The second share picture: the phase alone, without a date, an hour or a place. */
+export function moonShareShapes(month: MoonMonth): Shape[] {
   const text = (
     value: string,
     y: number,
@@ -189,8 +189,8 @@ export function moonShareShapes(phase: number): Shape[] {
     { kind: "frame", x: 54, y: 54, w: 972, h: 1242, tone: "faint", width: 3 },
     text("ОРАКУЛ", 162, 66, "bone", "display"),
     text("луната в моя ден", 228, 42, "muted", "display", 4.2),
-    ...moonDisc(540, 636, 324, phase, { detail: true, unit: 3 }),
-    text(phaseName(phase), 1104, 69, "bone", "display"),
+    ...moonDisc(540, 636, 324, month.phase, { detail: true, unit: 3 }),
+    text(phaseName(month), 1104, 69, "bone", "display"),
     text("oracul-taro.lovable.app", 1242, 33, "azure", "ui", 2),
   ];
 }

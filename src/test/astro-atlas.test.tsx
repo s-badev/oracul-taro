@@ -9,7 +9,7 @@ import { Sky } from "@/components/astro/Sky";
 import { balanceText, domeOf, solarOf } from "@/components/astro/drawings";
 import { moonDisc, moonShareShapes } from "@/components/astro/moon-shapes";
 import { EXAMPLE, EXAMPLE_POINTS, EXAMPLE_THEMES } from "@/data/astro-example";
-import { balanceOf, type MoonMonth } from "@/lib/astro";
+import { balanceOf, moonMonth, type MoonMonth } from "@/lib/astro";
 import type { Place } from "@/lib/astro-places";
 import { useStars, type StarMap } from "@/lib/astro-stars";
 import {
@@ -181,7 +181,9 @@ describe("the Moon section", () => {
   });
 
   it("names the phases", () => {
-    expect([0, 45, 90, 135, 180, 225, 270, 315, 359].map(phaseName)).toEqual([
+    expect(
+      [0, 45, 90, 135, 180, 225, 270, 315, 359].map((phase) => phaseName(month(0, phase))),
+    ).toEqual([
       "Новолуние",
       "Растящ сърп",
       "Първа четвърт",
@@ -189,6 +191,33 @@ describe("the Moon section", () => {
       "Пълнолуние",
       "Намаляваща изпъкнала луна",
       "Последна четвърт",
+      "Намаляващ сърп",
+      "Новолуние",
+    ]);
+  });
+
+  it("calls a disc that reads 0% a new moon, in the page, the picture and the text", () => {
+    const value = applied("1987-08-23", "23:30");
+    const eve = moonMonth(Date.parse(value.chart.utc));
+    expect(eve.phase).toBeLessThan(354);
+    expect(phaseName(eve)).toBe("Новолуние");
+    expect(moonText(eve)).toMatch(/^Осветена на 0%\. .+ преди новолуние/);
+    const words = moonShareShapes(eve).flatMap((shape) =>
+      shape.kind === "text" ? [shape.text] : [],
+    );
+    expect(words).toContain("Новолуние");
+    render(<Moon applied={value} />);
+    expect(screen.getByRole("heading", { name: "Новолуние" })).toBeInTheDocument();
+    cleanup();
+    render(
+      <Atlas applied={value} example={false} sky={{ stars: STARS, failed: false, retry() {} }} />,
+    );
+    expect(document.querySelector(".astro-print")!.textContent).toContain("Новолуние");
+    expect(document.querySelector(".astro-print")!.textContent).not.toContain("Намаляващ сърп");
+    // From 0.5% on the crescent has its own name again, on both sides.
+    expect([8, 9, 351, 352].map((phase) => phaseName(month(0, phase)))).toEqual([
+      "Новолуние",
+      "Растящ сърп",
       "Намаляващ сърп",
       "Новолуние",
     ]);
@@ -227,7 +256,7 @@ describe("the Moon section", () => {
   });
 
   it("puts the phase on the share picture without a date, an hour or a city", () => {
-    const texts = moonShareShapes(225).flatMap((shape) =>
+    const texts = moonShareShapes(month(0, 225)).flatMap((shape) =>
       shape.kind === "text" ? [shape.text] : [],
     );
     expect(texts).toEqual([
@@ -361,6 +390,24 @@ describe("the whole chart as A4 pages", () => {
     fireEvent.click(screen.getByRole("button", { name: "Изтегли целия хороскоп (PDF)" }));
     expect(print).toHaveBeenCalledOnce();
     expect(fetched).toEqual([]);
+  });
+
+  it("names the chosen village on the cover, over the sky and at the foot", () => {
+    const place: Place = {
+      name: "Жеравна",
+      region: "обл. Сливен",
+      lat: 42.8333,
+      lon: 26.4667,
+      timeZone: "Europe/Sofia",
+    };
+    show(applied("1985-07-15", "08:00", place), false);
+    const pages = printed().map((page) => page.textContent!);
+    expect(pages[0]).toContain("15 ЮЛИ 1985 · 08:00 · ЖЕРАВНА");
+    expect(pages[3]).toContain("Небето над Жеравна");
+    expect(feet()[0]![0]).toBe("ОРАКУЛ · 15.07.1985, 08:00, ЖЕРАВНА");
+    cleanup();
+    render(<Sky applied={applied("1985-07-15", "08:00", place)} sky={ready} />);
+    expect(screen.getByRole("heading", { name: "Небето над Жеравна" })).toBeInTheDocument();
   });
 
   it("keeps the example's own texts for the example", () => {
