@@ -537,10 +537,10 @@ html { scroll-padding-top: 100px; }
 .astro-page :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .astro-wrap { max-width: 1120px; margin-inline: auto; padding-inline: 20px; }
 .astro-page .astro-u { font: 500 12px/1.5 var(--font-sans); letter-spacing: .08em; color: var(--muted-foreground); }
-.astro-intro { padding-top: 36px; padding-bottom: 28px; }
+.astro-intro { padding-top: 36px; padding-bottom: 28px; text-align: center; }
 .astro-page .astro-intro h1 { font-size: clamp(34px, 5.4vw, 58px); }
-.astro-lead { max-width: 60ch; margin-top: 8px; color: var(--muted-foreground); }
-.astro-form { display: grid; grid-template-columns: repeat(4, 1fr) auto; margin-top: 24px; border: 1px solid var(--border); outline: 1px solid var(--border); outline-offset: 4px; background: var(--page); }
+.astro-lead { max-width: 60ch; margin: 8px auto 0; color: var(--muted-foreground); }
+.astro-form { display: grid; grid-template-columns: repeat(4, 1fr) auto; margin-top: 24px; border: 1px solid var(--border); outline: 1px solid var(--border); outline-offset: 4px; background: var(--page); text-align: left; }
 .astro-field { min-width: 0; padding: 10px 14px; border-right: 1px solid var(--border); }
 .astro-field label { display: block; }
 .astro-field :is(input, select) { width: 100%; min-width: 0; padding: 4px 0; border: 0; background: transparent; color: inherit; font: 400 18px/1.65 var(--font-serif); }
@@ -548,10 +548,11 @@ html { scroll-padding-top: 100px; }
 .astro-field [aria-invalid="true"] { box-shadow: 0 1px 0 var(--gold); }
 .astro-field option { background: var(--page); }
 .astro-go { min-height: 52px; padding: 0 24px; border: 0; background: var(--foreground); color: var(--background); font: 700 13px var(--font-sans); letter-spacing: .06em; cursor: pointer; }
-.astro-option { display: flex; align-items: center; gap: 10px; width: fit-content; margin-top: 16px; cursor: pointer; }
+.astro-option { display: flex; align-items: center; gap: 10px; width: fit-content; margin: 16px auto 0; cursor: pointer; }
 .astro-option input { width: 18px; height: 18px; margin: 3px 3px 3px 4px; accent-color: var(--gold); }
 .astro-error { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--gold); background: var(--page); }
 .astro-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.astro-error .astro-actions { justify-content: center; }
 .astro-button, .astro-button-line { min-height: 46px; padding: 0 20px; border: 1px solid var(--foreground); font: 700 13px var(--font-sans); letter-spacing: .04em; cursor: pointer; }
 .astro-button { background: var(--foreground); color: var(--background); }
 .astro-button-line { border-color: var(--border); background: transparent; color: var(--foreground); }
@@ -607,10 +608,13 @@ html { scroll-padding-top: 100px; }
 .astro-tables td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .astro-today { display: grid; grid-template-columns: 260px 1fr; gap: 28px; min-height: 98px; padding: 22px 24px; border: 1px solid var(--border); background: var(--page); }
 .astro-today h3 { font-size: 27px; }
-.astro-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); gap: 28px; justify-content: start; }
+.astro-cards { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; text-align: center; }
+.astro-cards > div { width: 200px; }
+.astro-plate:has(.astro-cards) .astro-plate-head { flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.astro-plate:has(.astro-cards) .astro-cap { text-align: center; }
 .astro-card { display: block; }
 .astro-card > div { border-color: var(--foreground); outline: 1px solid var(--border); outline-offset: 5px; }
-.astro-card b { display: block; margin-top: 16px; font: 600 22px/1.15 var(--font-display); text-align: center; }
+.astro-card b { display: block; margin-top: 16px; font: 600 22px/1.15 var(--font-display); }
 .astro-cards .astro-u { margin-top: 8px; }
 .astro-card-note { margin-top: 6px; font-size: 14px; line-height: 1.5; }
 .astro-cap { margin-top: 14px; }
@@ -654,9 +658,39 @@ html { scroll-padding-top: 100px; }
 .astro-total { display: flex; flex-direction: column; justify-content: center; gap: 6px; font: 600 26px/1 var(--font-display); }
 .astro-total span { display: flex; flex-wrap: wrap; gap: 3px; }
 .astro-total i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.astro-before { padding-bottom: 20px; text-align: center; }
+.astro-intro-head { display: grid; justify-items: center; gap: 8px; margin: 46px 0 24px; color: var(--gold); }
+.astro-intro-head h2 { color: var(--foreground); font-size: clamp(28px, 4vw, 40px); }
+.astro-intro-head p { max-width: 62ch; color: var(--muted-foreground); }
+.astro-pillars, .astro-get { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.astro-pillars article { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 22px 20px; border: 1px solid var(--border); background: var(--page); }
+.astro-pillars h3 { font-size: 27px; }
+.astro-pillars p { max-width: 34ch; font-size: 15px; }
+.astro-pillars .astro-u { margin-top: auto; padding-top: 6px; color: var(--gold); }
+.astro-pillar-art { display: grid; place-items: center; width: 168px; height: 168px; }
+.astro-pillar-art > svg { width: 100%; height: 100%; }
+.astro-pillar-sun { border: 1px solid var(--border); border-radius: 50%; outline: 1px solid var(--border); outline-offset: -14px; }
+.astro-pillar-sun > svg { width: 84px; height: 84px; }
+.astro-signs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.astro-signs a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px; border: 1px solid var(--border); background: var(--page); }
+.astro-signs a:hover { border-color: var(--gold); }
+.astro-signs a > div { width: 100%; max-width: 124px; }
+.astro-sign-glyph { width: 26px; height: 26px; margin-top: 8px; }
+.astro-signs b { font: 600 21px/1.15 var(--font-display); }
+.astro-phases { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.astro-phases svg { width: 100%; height: auto; }
+.astro-phases figcaption { margin-top: 8px; }
+.astro-get > div { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 22px 18px; border-top: 1px solid var(--border); }
+.astro-get svg { width: 34px; height: 34px; color: var(--gold); }
+.astro-get h3 { font-size: 21px; }
+.astro-get p { font-size: 14px; color: var(--muted-foreground); }
 .astro-disclaimer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border); }
 .astro-disclaimer p + p { margin-top: 8px; }
 .astro-disclaimer a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) {
+  .astro-signs { grid-template-columns: repeat(3, 1fr); }
+  .astro-phases { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 860px) {
   .astro-three { grid-template-columns: 1fr; gap: 20px; }
   .astro-big, .astro-big:first-child { padding: 0 0 18px; border-left: 0; border-bottom: 1px solid var(--border); }
@@ -669,10 +703,17 @@ html { scroll-padding-top: 100px; }
   .astro-go { grid-column: 1 / -1; }
   .astro-share, .astro-moon-share .astro-share { grid-template-columns: 1fr; }
 }
+@media (max-width: 640px) {
+  .astro-pillars, .astro-get { grid-template-columns: 1fr; }
+  .astro-signs { grid-template-columns: repeat(2, 1fr); }
+  .astro-phases { gap: 14px 6px; }
+  .astro-page .astro-phases figcaption { margin-inline: -3px; font-size: 11px; letter-spacing: 0; }
+  .astro-cards { gap: 14px; }
+  .astro-cards > div { width: 104px; }
+  .astro-card b { margin-inline: -7px; font-size: 15px; }
+}
 @media (max-width: 600px) {
   .astro-plate-head { flex-wrap: wrap; row-gap: 2px; }
-  .astro-cards { gap: 14px; }
-  .astro-card b { font-size: 17px; }
   .astro-grid { grid-template-columns: 54px repeat(3, minmax(0, 1fr)) 46px; }
   .astro-grid > div { padding: 6px 4px; }
   .astro-grid-head { font-size: 10px; letter-spacing: 0; }

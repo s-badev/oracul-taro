@@ -23,7 +23,15 @@ import { Route } from "@/routes/astrologia";
 
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
-  Link: ({ children }: { children: React.ReactNode }) => <a href="/taro">{children}</a>,
+  Link: ({
+    children,
+    to,
+    params,
+  }: {
+    children: React.ReactNode;
+    to: string;
+    params: { slug: string };
+  }) => <a href={to.replace("$slug", params.slug)}>{children}</a>,
 }));
 
 // jsdom has neither canvas nor web fonts; the real picture is checked in a browser.
@@ -40,6 +48,12 @@ const WORLD = file("world");
 const STARS = JSON.parse(readFileSync("public/sky/stars.json", "utf8"));
 const entries = [...readPlaces(BG), ...readPlaces(WORLD)];
 const PENDING = "Прочитът за тази позиция още се пише.";
+const INTRO = [
+  "Трите опорни точки",
+  "Дванайсетте знака и техните аркани",
+  "Фазите на Луната",
+  "Какво ще получиш",
+];
 const UNCERTAIN = /Без час не може да се каже кой/;
 const SOFIA = { name: "София", region: "", lat: 42.6975, lon: 23.3242, timeZone: "Europe/Sofia" };
 function sofiaChart(date: string, time: string | null): Chart {
@@ -327,7 +341,7 @@ describe("drawing", () => {
 });
 
 describe("/astrologia", () => {
-  it("opens with an empty form and nothing about any chart", () => {
+  it("opens with an empty form and an introduction, but nothing about any chart", () => {
     const { container } = render(<Page />);
     for (const label of ["Дата на раждане", "Час", "Град или село"])
       expect(field(label).value).toBe("");
@@ -335,15 +349,29 @@ describe("/astrologia", () => {
     expect(field("Час").placeholder).toBe("ЧЧ:ММ");
     expect(field("Домове").value).toBe("placidus");
     expect(unknown()).not.toBeChecked();
-    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((title) => title.textContent)).toEqual(
+      INTRO,
+    );
+    expect(document.getElementById("astro-result")).toBeNull();
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
       "Изчисли картата",
     ]);
     expect(screen.getByText(/повод за самонаблюдение, не прогноза/)).toBeInTheDocument();
-    expect(container.querySelector("svg, img, table")).toBeNull();
+    expect(container.querySelector("table")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
     // Nothing is loaded before it is needed.
     expect(fetched).toEqual([]);
+  });
+
+  it("leads from every sign to its card, and loads the pictures only when they are near", () => {
+    const { container } = render(<Page />);
+    const signs = [...container.querySelectorAll(".astro-signs a")];
+    expect(
+      signs.map((sign) => [sign.querySelector("b")!.textContent, sign.getAttribute("href")]),
+    ).toEqual(SIGN_NAMES.map((name, i) => [name, `/taro/${cardOfSign(i).slug}`]));
+    expect(signs[7]!.textContent).toContain("Вода · Смъртта");
+    for (const picture of container.querySelectorAll(".astro-before img"))
+      expect(picture).toHaveAttribute("loading", "lazy");
   });
 
   it("scrolls to the result from the first chart on, but not when only the hour is dropped", async () => {
@@ -355,6 +383,18 @@ describe("/astrologia", () => {
     expect(scrolled).toEqual(["astro-result"]);
     submit();
     await waitFor(() => expect(scrolled).toEqual(["astro-result", "astro-result"]));
+  });
+
+  it("gives the introduction way to the first chart, and keeps it away", async () => {
+    await draw("15.03.1990", "14:30");
+    const gone = () => {
+      expect(document.querySelector(".astro-before")).toBeNull();
+      for (const title of INTRO) expect(screen.queryByRole("heading", { name: title })).toBeNull();
+    };
+    gone();
+    fireEvent.click(unknown());
+    await screen.findByText("Асцендент: неизвестен");
+    gone();
   });
 
   it("treats 15.03.1990, 14:30, София like any other chart", async () => {
@@ -475,7 +515,7 @@ describe("/astrologia", () => {
     fireEvent.click(unknown());
     expect(field("Час").value).toBe("неизвестен");
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    expect(document.getElementById("astro-result")).toBeNull();
     type("Дата на раждане", "15.03.1990");
     type("Град или село", "София");
     submit();

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Atlas } from "@/components/astro/Atlas";
 import { BirthForm } from "@/components/astro/BirthForm";
 import { Elements } from "@/components/astro/Elements";
+import { Intro } from "@/components/astro/Intro";
 import { Moon } from "@/components/astro/Moon";
 import { Planets } from "@/components/astro/Planets";
 import { ShareCard } from "@/components/astro/ShareCard";
@@ -120,7 +121,7 @@ function Astrology() {
         />
       </section>
 
-      {applied && <Result applied={applied} />}
+      {applied ? <Result applied={applied} /> : <Intro />}
 
       <div className="astro-disclaimer">
         <p className="astro-wrap astro-u">

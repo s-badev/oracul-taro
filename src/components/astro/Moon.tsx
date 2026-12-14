@@ -16,7 +16,13 @@ import { moonDisc, moonShareShapes } from "./moon-shapes";
 import { Plate } from "./sections";
 import { useNarrow } from "./use-narrow";
 
-export function MoonSvg({ month, className }: { month: MoonMonth; className?: string }) {
+export function MoonSvg({
+  month,
+  className,
+}: {
+  month: Pick<MoonMonth, "phase" | "lit">;
+  className?: string;
+}) {
   const shapes = useMemo(() => moonDisc(0, 0, 150, month.phase, { detail: true }), [month]);
   return (
     <svg
