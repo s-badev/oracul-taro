@@ -1,5 +1,4 @@
 import { CONSTELLATION_NAMES } from "@/data/astro-constellations";
-import { EXAMPLE } from "@/data/astro-example";
 import { TAROT, type TarotCard } from "@/data/tarot";
 import {
   computeChart,
@@ -127,16 +126,6 @@ export function formatZone(moment: { offsetSeconds: number; summerTime: boolean 
   return formatOffset(moment.offsetSeconds) + season;
 }
 
-/** The chart the page opens with; also without its hour, but then its own texts do not apply. */
-export function isExampleChart(input: ChartInput, place: Place) {
-  return (
-    input.date === EXAMPLE.date &&
-    place.lat === EXAMPLE.place.lat &&
-    place.lon === EXAMPLE.place.lon &&
-    (input.time === null || (input.time === EXAMPLE.time && input.houseSystem === "placidus"))
-  );
-}
-
 export const pointOf = (chart: Chart, id: PointId) => chart.points.find((p) => p.id === id);
 
 export function lonOf(chart: Chart, id: PointId) {
@@ -155,13 +144,6 @@ export function chartFor(place: Place, rest: Omit<ChartInput, "lat" | "lon" | "t
   const { lat, lon, timeZone } = place;
   const input: ChartInput = { ...rest, lat, lon, timeZone };
   return { input, result: computeChart(input) };
-}
-
-export function exampleChart(): AppliedChart {
-  const { date, time, place } = EXAMPLE;
-  const { input, result } = chartFor(place, { date, time, houseSystem: "placidus" });
-  if (!result.ok) throw new Error(`Example chart: ${result.error.code}`);
-  return { input, place, chart: result.chart };
 }
 
 /** „а, б и в“, with „и“ or „или“ before the last one. */

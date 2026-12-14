@@ -550,7 +550,6 @@ html { scroll-padding-top: 100px; }
 .astro-go { min-height: 52px; padding: 0 24px; border: 0; background: var(--foreground); color: var(--background); font: 700 13px var(--font-sans); letter-spacing: .06em; cursor: pointer; }
 .astro-option { display: flex; align-items: center; gap: 10px; width: fit-content; margin-top: 16px; cursor: pointer; }
 .astro-option input { width: 18px; height: 18px; margin: 3px 3px 3px 4px; accent-color: var(--gold); }
-.astro-page .astro-example { margin-top: 12px; color: var(--gold); }
 .astro-error { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--gold); background: var(--page); }
 .astro-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .astro-button, .astro-button-line { min-height: 46px; padding: 0 20px; border: 1px solid var(--foreground); font: 700 13px var(--font-sans); letter-spacing: .04em; cursor: pointer; }
@@ -598,7 +597,6 @@ html { scroll-padding-top: 100px; }
 .astro-theme { display: grid; grid-template-columns: 260px 1fr; gap: 28px; padding: 26px 0; border-bottom: 1px solid var(--border); }
 .astro-theme h3 { font-size: 27px; }
 .astro-theme p { max-width: 64ch; }
-.astro-theme .astro-ask { margin-top: 14px; font: italic 500 21px/1.4 var(--font-display); }
 .astro-from { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .astro-page .astro-from button { min-height: 34px; padding: 6px 10px; border: 1px solid var(--border); color: var(--gold); cursor: pointer; }
 .astro-page .astro-from button:hover { border-color: var(--gold); }
@@ -687,7 +685,8 @@ html { scroll-padding-top: 100px; }
    The preview sits inside the page and the print copy outside it, so nothing is inherited. */
 .astro-light {
   --background: #f5f6f8; --page: #ffffff; --foreground: #121826; --muted-foreground: #4e586b;
-  --border: #b9c0cc; --gold: #2c5c82;
+  --border: #b9c0cc; --gold: #2c5c82; --primary: #2c5c82; --gold-soft: #8a93a5;
+  --color-page: var(--page); --color-border: var(--border);
   --astro-lit: #ffffff; --astro-mare: #8a93a5; --astro-shade: #3a4356; --astro-hatch: #7b8598;
   color-scheme: light;
 }
@@ -717,12 +716,31 @@ html { scroll-padding-top: 100px; }
 .astro-cover-signs > div:first-child { border-left: 0; }
 .astro-cover-signs > div > div { display: flex; justify-content: center; gap: 6px; margin-bottom: 4px; }
 .astro-cover-signs svg { width: 34px; height: 34px; }
-.astro-sheet-part { margin-bottom: 34px; }
-.astro-sheet-theme { margin-bottom: 22px; }
-.astro-sheet .astro-ask { margin-top: 6px; font: italic 500 17px/1.4 var(--font-display); }
-.astro-sheet-arcana { display: grid; gap: 20px 26px; }
-.astro-sheet-arcana > div { padding-top: 10px; border-top: 1px solid var(--border); }
+.astro-sheet-part { margin-bottom: 20px; }
+.astro-sheet-theme + .astro-sheet-theme { margin-top: 22px; }
+.astro-sheet-arcana { display: grid; gap: 22px; margin-bottom: 28px; text-align: center; }
+.astro-sheet-arcana > div > div { width: 128px; margin: 0 auto 8px; }
+.astro-sheet-small > div > div { width: 96px; }
+.astro-sheet-arcana .frame { gap: 8px; padding: 6px; }
+.astro-sheet-arcana .frame span { font-size: 15px; line-height: 1.2; }
+.astro-sheet-arcana .frame span:first-child { font-size: 28px; }
+.astro-sheet-small .frame span { font-size: 12px; }
+.astro-sheet-small .frame span:first-child { font-size: 22px; }
+.astro-sheet-arcana .frame svg { width: 20px; }
+.astro-sheet-arcana p:last-child { font-size: 13px; }
+.astro-sheet .astro-aspects-title { margin-bottom: 12px; }
+.astro-aspects > svg { margin-inline: auto; }
+.astro-aspects-legend { display: flex; justify-content: center; gap: 18px; margin-top: 12px; }
+.astro-aspects-legend span { display: flex; align-items: center; gap: 6px; }
+.astro-sheet .astro-aspects-legend svg { width: 14px; }
 .astro-sheet-points { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 26px; }
+.astro-sheet .astro-slow-title { margin-top: 34px; }
+.astro-slow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.astro-slow > div { padding: 14px 10px 12px; border: 1px solid var(--border); background: var(--page); text-align: center; }
+.astro-slow > div > div { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; }
+.astro-slow svg { width: 30px; }
+.astro-slow svg:first-child { width: 34px; }
+.astro-slow h3 { font-size: 17px; }
 .astro-sheet-dome { width: 560px; margin: 0 auto; }
 .astro-sheet .astro-sheet-caption { margin: 8px 0 14px; text-align: center; }
 .astro-sheet-moon { display: grid; grid-template-columns: 250px 1fr; gap: 30px; align-items: center; margin-bottom: 34px; }

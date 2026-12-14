@@ -1,14 +1,8 @@
 import { Fragment, memo, type ReactNode } from "react";
-import { SIGN_GLYPHS } from "@/data/astro-glyphs";
+import { TarotImage } from "@/components/TarotImage";
+import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/data/astro-glyphs";
 import { balanceOf } from "@/lib/astro";
-import {
-  DEATH_NOTE,
-  arcanaOf,
-  pointReading,
-  themesOf,
-  usesOwnTexts,
-  type PickId,
-} from "@/lib/astro-reading";
+import { DEATH_NOTE, arcanaOf, linksOf, pointReading, type PickId } from "@/lib/astro-reading";
 import type { StarMap } from "@/lib/astro-stars";
 import {
   POINT_NAMES,
@@ -25,6 +19,7 @@ import {
   writeDate,
   type AppliedChart,
 } from "@/lib/astro-view";
+import { AspectGrid } from "./AspectGrid";
 import { ElementsGrid } from "./Elements";
 import { MoonSvg } from "./Moon";
 import { SolarSvg } from "./Planets";
@@ -51,20 +46,9 @@ interface Sheet {
   reading?: boolean;
 }
 
-const ORDER: PickId[] = [
-  "Sun",
-  "Moon",
-  "ASC",
-  "Mercury",
-  "Venus",
-  "Mars",
-  "Jupiter",
-  "Saturn",
-  "Uranus",
-  "Neptune",
-  "Pluto",
-  "Node",
-];
+/** The points with a text, in reading order, and the slow ones, which have none. */
+const READ = ["Sun", "Moon", "ASC", "Mercury", "Venus", "Mars"] as const;
+const SLOW = ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Node"] as const;
 const ARCANA_TITLES = ["Арканът", "Двата аркана", "Трите аркана", "Четирите аркана"];
 
 const placeOf = ({ chart }: AppliedChart, id: PickId) => {
@@ -80,7 +64,8 @@ const placeOf = ({ chart }: AppliedChart, id: PickId) => {
       ...(signs.length > 1 ? [SIGN_NAMES[sign]] : []),
       ...(chart.timeKnown ? [] : ["по обяд"]),
     ].join(" "),
-    house: point?.house ?? null,
+    house: point?.house ? `${NUMERALS[point.house - 1]} дом` : null,
+    retrograde: point?.retrograde ?? false,
   };
 };
 
@@ -123,54 +108,98 @@ function Cover({ applied }: { applied: AppliedChart }) {
   );
 }
 
-function Themes({ applied, example }: { applied: AppliedChart; example: boolean }) {
+/** Sides of a cell of the aspect grid for none, one or two texts; three leave no room for it. */
+const ASPECT_CELLS = [36, 26, 20];
+
+function ArcanaAndLinks({ applied }: { applied: AppliedChart }) {
   const { chart } = applied;
-  const themes = themesOf(chart, example);
+  const links = linksOf(chart);
   const arcana = arcanaOf(chart);
+  const cell = ASPECT_CELLS[links.length];
   return (
     <>
-      {themes.length > 0 && (
+      <h2>{ARCANA_TITLES[arcana.length - 1]}</h2>
+      <div
+        className={
+          links.length === 2 ? "astro-sheet-arcana astro-sheet-small" : "astro-sheet-arcana"
+        }
+        style={{ gridTemplateColumns: `repeat(${arcana.length}, 1fr)` }}
+      >
+        {arcana.map(({ card, from }) => (
+          <div key={card.slug}>
+            <TarotImage card={card} width={400} loading="eager" />
+            {from.map((point) => (
+              <p className="astro-u" key={point}>
+                {point.toUpperCase()}
+              </p>
+            ))}
+            <h3>
+              {card.roman} · {card.name}
+            </h3>
+            <p>{card.slug === "smartta" ? DEATH_NOTE : card.keywords.join("\u00a0· ")}</p>
+          </div>
+        ))}
+      </div>
+      {links.length > 0 && (
         <div className="astro-sheet-part">
-          <h2>{usesOwnTexts(chart, example) ? "Три водещи теми" : "Връзки в картата"}</h2>
-          {themes.map(({ title, text, question }) => (
+          <h2>Връзки в картата</h2>
+          {links.map(({ title, text }) => (
             <div className="astro-sheet-theme" key={title}>
               <h3>{title}</h3>
               <p>{text}</p>
-              {question && <p className="astro-ask">{question}</p>}
             </div>
           ))}
         </div>
       )}
-      <h2>{ARCANA_TITLES[arcana.length - 1]}</h2>
-      <div
-        className="astro-sheet-arcana"
-        style={{ gridTemplateColumns: `repeat(${arcana.length === 4 ? 2 : 3}, 1fr)` }}
-      >
-        {arcana.map(({ card, from }) => (
-          <div key={card.slug}>
-            {from.map((point, i) => (
-              <p className="astro-u" key={point}>
-                {i === 0 && `${card.roman} · `}
-                {point.toUpperCase()}
+      {cell && (
+        <>
+          <h2 className="astro-aspects-title">Аспектите в картата</h2>
+          <AspectGrid chart={chart} cell={cell} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** Where the slow points stand, without a reading. */
+function SlowPoints({ applied }: { applied: AppliedChart }) {
+  return (
+    <>
+      <h2 className="astro-slow-title">Бавните точки</h2>
+      <div className="astro-slow">
+        {SLOW.map((id) => {
+          const { signs, name, degree, house, retrograde } = placeOf(applied, id);
+          return (
+            <div key={id}>
+              <div>
+                <GlyphIcon glyph={PLANET_GLYPHS[id]} />
+                {signs.map((sign) => (
+                  <GlyphIcon key={sign} glyph={SIGN_GLYPHS[sign]!} tone="azure" />
+                ))}
+              </div>
+              <h3>
+                {POINT_NAMES[id]} {inName(name)}
+              </h3>
+              <p className="astro-u">
+                {/* The node always moves back, so there it would say nothing. */}
+                {[degree, house, retrograde && id !== "Node" && "R"].filter(Boolean).join(" · ")}
               </p>
-            ))}
-            <h3>{card.name}</h3>
-            <p>{card.slug === "smartta" ? DEATH_NOTE : card.keywords.join("\u00a0· ")}</p>
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </div>
     </>
   );
 }
 
-function Points({ applied, example }: { applied: AppliedChart; example: boolean }) {
+function Points({ applied }: { applied: AppliedChart }) {
   const { chart } = applied;
   return (
     <>
       <h2>Позиция по позиция</h2>
       <div className="astro-sheet-points">
-        {ORDER.map((id) => {
-          const text = pointReading(chart, example, id);
+        {READ.map((id) => {
+          const text = pointReading(chart, id);
           if (!text) return null;
           const { name, degree, house } = placeOf(applied, id);
           return (
@@ -180,13 +209,14 @@ function Points({ applied, example }: { applied: AppliedChart; example: boolean 
               </h3>
               <p className="astro-u">
                 {degree}
-                {house && ` · ${NUMERALS[house - 1]} дом`}
+                {house && ` · ${house}`}
               </p>
               <p>{text}</p>
             </div>
           );
         })}
       </div>
+      <SlowPoints applied={applied} />
     </>
   );
 }
@@ -280,27 +310,24 @@ function ElementsAndTables({ applied }: { applied: AppliedChart }) {
  */
 export const Sheets = memo(function Sheets({
   applied,
-  example,
   stars,
   wrap = (page) => page,
 }: {
   applied: AppliedChart;
-  example: boolean;
   stars: StarMap | null;
   wrap?: (page: ReactNode, name: string, number: number) => ReactNode;
 }) {
   const { chart, input, place } = applied;
-  const themes = themesOf(chart, example).length > 0;
   const sheets: Sheet[] = [
     { name: "Корица", content: <Cover applied={applied} /> },
     {
-      name: themes ? "Теми и аркани" : "Аркани",
-      content: <Themes applied={applied} example={example} />,
+      name: linksOf(chart).length > 0 ? "Теми и аркани" : "Аркани",
+      content: <ArcanaAndLinks applied={applied} />,
       reading: true,
     },
     {
       name: "Позиция по позиция",
-      content: <Points applied={applied} example={example} />,
+      content: <Points applied={applied} />,
       reading: true,
     },
     ...(chart.timeKnown

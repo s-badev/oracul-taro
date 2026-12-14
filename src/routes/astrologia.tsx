@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Atlas } from "@/components/astro/Atlas";
 import { BirthForm } from "@/components/astro/BirthForm";
 import { Elements } from "@/components/astro/Elements";
@@ -10,16 +10,16 @@ import { Sky } from "@/components/astro/Sky";
 import { Wheel } from "@/components/astro/Wheel";
 import {
   Arcana,
+  Links,
   Plate,
   PointNote,
   Summary,
   Tables,
-  Themes,
   Today,
 } from "@/components/astro/sections";
 import type { PickId } from "@/lib/astro-reading";
 import { useStars } from "@/lib/astro-stars";
-import { exampleChart, isExampleChart, type AppliedChart } from "@/lib/astro-view";
+import type { AppliedChart } from "@/lib/astro-view";
 import { meta } from "@/lib/site";
 
 export const Route = createFileRoute("/astrologia")({
@@ -37,39 +37,17 @@ function scrollTo(id: string, block: ScrollLogicalPosition) {
   document.getElementById(id)?.scrollIntoView({ behavior: still ? "auto" : "smooth", block });
 }
 
-function Astrology() {
-  const [applied, setApplied] = useState<AppliedChart>(exampleChart);
+/** Everything that is said and drawn about a chart. */
+function Result({ applied }: { applied: AppliedChart }) {
   const [selected, setSelected] = useState<PickId>("Moon");
-  const { chart, input, place } = applied;
+  const { chart } = applied;
   // The ascendant leaves the wheel together with the birth time.
   const shown = selected === "ASC" && !chart.asc ? "Moon" : selected;
-  const example = isExampleChart(input, place);
   const sky = useStars(chart.timeKnown);
 
   return (
-    <div className="astro-page">
-      <section className="astro-wrap astro-intro">
-        <h1>Небето в часа на твоето раждане</h1>
-        <p className="astro-lead">
-          Позициите се изчисляват от датата, часа и мястото. Прочитът започва от Слънцето, Луната и
-          Асцендента.
-        </p>
-        <BirthForm
-          applied={applied}
-          onApply={(next, scroll) => {
-            setApplied(next);
-            if (scroll) scrollTo("astro-result", "start");
-          }}
-        />
-        {example && (
-          <p className="astro-u astro-example">
-            Това е примерна карта: 15.03.1990, {chart.timeKnown ? "14:30" : "без час"}, София.
-            Въведи своите данни, за да видиш твоята.
-          </p>
-        )}
-      </section>
-
-      <Summary applied={applied} example={example} />
+    <>
+      <Summary applied={applied} />
 
       <Plate title="Картата на небето" kicker="Лист II · докосни планета">
         <div className="astro-sky">
@@ -86,7 +64,7 @@ function Astrology() {
               </span>
             </div>
           </div>
-          <PointNote chart={chart} example={example} selected={shown} />
+          <PointNote chart={chart} selected={shown} />
         </div>
       </Plate>
 
@@ -95,9 +73,8 @@ function Astrology() {
       <Planets applied={applied} />
       <Elements chart={chart} />
 
-      <Themes
+      <Links
         chart={chart}
-        example={example}
         onSelect={(id) => {
           setSelected(id);
           scrollTo("astro-wheel", "center");
@@ -110,7 +87,40 @@ function Astrology() {
       <Plate title="Картинка за споделяне" kicker="1080 × 1350">
         <ShareCard chart={chart} />
       </Plate>
-      <Atlas applied={applied} example={example} sky={sky} />
+      <Atlas applied={applied} sky={sky} />
+    </>
+  );
+}
+
+function Astrology() {
+  const [applied, setApplied] = useState<AppliedChart | null>(null);
+  const scrolls = useRef(false);
+
+  // The first chart brings its sections with it, so they can be scrolled to only once drawn.
+  useEffect(() => {
+    if (!scrolls.current) return;
+    scrolls.current = false;
+    scrollTo("astro-result", "start");
+  }, [applied]);
+
+  return (
+    <div className="astro-page">
+      <section className="astro-wrap astro-intro">
+        <h1>Небето в часа на твоето раждане</h1>
+        <p className="astro-lead">
+          Позициите се изчисляват от датата, часа и мястото. Прочитът започва от Слънцето, Луната и
+          Асцендента.
+        </p>
+        <BirthForm
+          applied={applied}
+          onApply={(next, scroll) => {
+            scrolls.current = scroll;
+            setApplied(next);
+          }}
+        />
+      </section>
+
+      {applied && <Result applied={applied} />}
 
       <div className="astro-disclaimer">
         <p className="astro-wrap astro-u">

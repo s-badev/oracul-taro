@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { wheelShapes, shareShapes } from "@/components/astro/shapes";
-import { EXAMPLE_POINTS, EXAMPLE_SUMMARY, EXAMPLE_THEMES } from "@/data/astro-example";
 import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/data/astro-glyphs";
 import { ASPECT_READINGS, SIGN_READINGS } from "@/data/astro-readings";
 import type { Chart } from "@/lib/astro";
@@ -48,22 +47,23 @@ function sofiaChart(date: string, time: string | null): Chart {
   if (!result.ok) throw new Error(result.error.code);
   return result.chart;
 }
-const SIGN_POINTS = ["Sun", "Moon", "ASC"] as const;
-const ownTexts = [
-  ...Object.values(EXAMPLE_SUMMARY),
-  ...Object.values(EXAMPLE_POINTS),
-  ...EXAMPLE_THEMES.flatMap(({ title, text, question }) => [title, text, question]),
-];
 
+let scrolled: string[] = [];
+let fetched: string[] = [];
 beforeEach(() => {
   // jsdom has no layout, hence no scrolling.
-  Element.prototype.scrollIntoView = () => {};
-  vi.stubGlobal("fetch", (url: string) =>
-    Promise.resolve({
+  scrolled = [];
+  Element.prototype.scrollIntoView = function () {
+    scrolled.push(this.id);
+  };
+  fetched = [];
+  vi.stubGlobal("fetch", async (url: string) => {
+    fetched.push(url);
+    return {
       ok: true,
       json: async () => (url.includes("stars") ? STARS : url.includes("bg") ? BG : WORLD),
-    }),
-  );
+    };
+  });
 });
 afterEach(() => {
   cleanup();
@@ -76,6 +76,17 @@ const type = (label: string, value: string) =>
   fireEvent.change(field(label), { target: { value } });
 const sheets = () => screen.getAllByText(/^Лист I/).map((kicker) => kicker.textContent);
 const submit = () => fireEvent.click(screen.getByRole("button", { name: "Изчисли картата" }));
+const unknown = () => screen.getByLabelText("Не знам часа на раждане");
+/** Fills the empty form and waits for the chart. */
+async function draw(date: string, time: string | null, place = "София") {
+  render(<Page />);
+  type("Дата на раждане", date);
+  if (time) type("Час", time);
+  else fireEvent.click(unknown());
+  type("Град или село", place);
+  submit();
+  await screen.findByRole("heading", { name: "Картата на небето" });
+}
 
 describe("place lists", () => {
   it("covers Bulgaria in Cyrillic and the world with usable coordinates and zones", () => {
@@ -316,36 +327,56 @@ describe("drawing", () => {
 });
 
 describe("/astrologia", () => {
-  it("opens with the example, marked as one, and its own texts", () => {
-    render(<Page />);
-    expect(screen.getByText(/Това е примерна карта/)).toBeInTheDocument();
-    expect(screen.getByText(EXAMPLE_POINTS.Moon)).toBeInTheDocument();
-    for (const text of Object.values(EXAMPLE_SUMMARY))
-      expect(screen.getByText(text)).toBeInTheDocument();
-    expect(sheets()).toEqual([
-      "Лист I · пример",
-      "Лист II · докосни планета",
-      "Лист III · примерен текст",
+  it("opens with an empty form and nothing about any chart", () => {
+    const { container } = render(<Page />);
+    for (const label of ["Дата на раждане", "Час", "Град или село"])
+      expect(field(label).value).toBe("");
+    expect(field("Дата на раждане").placeholder).toBe("ДД.ММ.ГГГГ");
+    expect(field("Час").placeholder).toBe("ЧЧ:ММ");
+    expect(field("Домове").value).toBe("placidus");
+    expect(unknown()).not.toBeChecked();
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Изчисли картата",
     ]);
-    expect(screen.getByRole("heading", { name: "Три водещи теми" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Твоите три аркана" })).toBeInTheDocument();
-    for (const id of SIGN_POINTS)
-      for (const text of SIGN_READINGS[id]) expect(document.body.textContent).not.toContain(text);
-    for (const { title } of EXAMPLE_THEMES) expect(screen.getByText(title)).toBeInTheDocument();
-    expect(screen.queryByText(PENDING)).toBeNull();
-    expect(screen.getByText(/не буквална смърт/)).toBeInTheDocument();
     expect(screen.getByText(/повод за самонаблюдение, не прогноза/)).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/МОК|Тук идва|етап 5|В истинския сайт/);
+    expect(container.querySelector("svg, img, table")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    // Nothing is loaded before it is needed.
+    expect(fetched).toEqual([]);
   });
 
-  it("reads another chart with the shared texts, never with the example's", async () => {
-    render(<Page />);
-    type("Дата на раждане", "15.07.1985");
-    type("Час", "08:00");
+  it("scrolls to the result from the first chart on, but not when only the hour is dropped", async () => {
+    await draw("15.03.1990", "14:30");
+    expect(scrolled).toEqual(["astro-result"]);
+    expect(fetched.filter((url) => url.includes("stars"))).toHaveLength(1);
+    fireEvent.click(unknown());
+    await screen.findByText("Асцендент: неизвестен");
+    expect(scrolled).toEqual(["astro-result"]);
     submit();
-    await screen.findByRole("heading", { name: "Слънце в Рак" });
-    expect(screen.queryByText(/Това е примерна карта/)).toBeNull();
-    for (const text of ownTexts) expect(document.body.textContent).not.toContain(text);
+    await waitFor(() => expect(scrolled).toEqual(["astro-result", "astro-result"]));
+  });
+
+  it("treats 15.03.1990, 14:30, София like any other chart", async () => {
+    await draw("15.03.1990", "14:30");
+    expect(document.body.textContent).not.toMatch(/пример/i);
+    expect(sheets()).toEqual(["Лист I", "Лист II · докосни планета", "Лист III"]);
+    const summary = document.getElementById("astro-result")!;
+    for (const [id, sign] of [
+      ["Sun", 11],
+      ["Moon", 7],
+      ["ASC", 4],
+    ] as const)
+      expect(within(summary).getByText(SIGN_READINGS[id][sign]!)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Връзки в картата" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Твоите три аркана" })).toBeInTheDocument();
+    expect(screen.getByText(/не буквална смърт/)).toBeInTheDocument();
+    expect(screen.queryByText(PENDING)).toBeNull();
+  });
+
+  it("reads a chart with the shared texts", async () => {
+    await draw("15.07.1985", "08:00");
+    expect(screen.getByRole("heading", { name: "Слънце в Рак" })).toBeInTheDocument();
 
     const { points, asc } = sofiaChart("1985-07-15", "08:00");
     const texts = {
@@ -379,10 +410,7 @@ describe("/astrologia", () => {
   });
 
   it("shows the links of another chart on sheet III, and no sheet when there are none", async () => {
-    render(<Page />);
-    type("Дата на раждане", "08.04.1995");
-    type("Час", "12:00");
-    submit();
+    await draw("08.04.1995", "12:00");
     const heading = await screen.findByRole("heading", { name: "Връзки в картата" });
     const titles = within(heading.closest("section")!).getAllByRole("heading", { level: 3 });
     expect(titles.map((title) => title.textContent)).toEqual([
@@ -397,7 +425,7 @@ describe("/astrologia", () => {
     expect(within(arcana).getByText("Луна в Рак")).toBeInTheDocument();
     expect(within(arcana).getByText("Асцендент в Рак")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByLabelText("Не знам часа на раждане"));
+    fireEvent.click(unknown());
     type("Дата на раждане", "21.05.1970");
     submit();
     await screen.findByRole("heading", { name: "Твоите четири аркана" });
@@ -407,9 +435,18 @@ describe("/astrologia", () => {
 
   it("explains bad dates and hours, and asks which of two repeated hours is meant", async () => {
     render(<Page />);
+    submit();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Напиши датата като ДД.ММ.ГГГГ");
     type("Дата на раждане", "31.02.2001");
     submit();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Такава дата няма");
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Напиши часа"));
+    type("Час", "14:30");
+    submit();
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Избери град"));
+    type("Град или село", "София");
+    submit();
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Такава дата няма"));
+    expect(screen.queryByRole("heading", { name: "Картата на небето" })).toBeNull();
     type("Дата на раждане", "25.03.1990");
     type("Час", "02:30");
     submit();
@@ -422,39 +459,57 @@ describe("/astrologia", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("drops the ascendant and houses at once when the hour is unknown", async () => {
-    render(<Page />);
-    fireEvent.click(screen.getByLabelText("Не знам часа на раждане"));
+  it("drops the ascendant and houses at once when the hour is unknown, and brings them back", async () => {
+    await draw("15.03.1990", "14:30");
+    fireEvent.click(unknown());
     expect(await screen.findByText("Асцендент: неизвестен")).toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: "Дом" })).toBeNull();
     expect(field("Час").value).toBe("неизвестен");
+    fireEvent.click(unknown());
+    expect(await screen.findByRole("heading", { name: "Асцендент в Лъв" })).toBeInTheDocument();
+    expect(field("Час").value).toBe("14:30");
   });
 
-  it("gives the example without an hour only texts that need no houses or ascendant", async () => {
+  it("takes an unknown hour before the first chart, and waits for one when it is unchecked", async () => {
     render(<Page />);
+    fireEvent.click(unknown());
+    expect(field("Час").value).toBe("неизвестен");
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    type("Дата на раждане", "15.03.1990");
+    type("Град или село", "София");
+    submit();
+    expect(await screen.findByText("Асцендент: неизвестен")).toBeInTheDocument();
+    expect(fetched.filter((url) => url.includes("stars"))).toEqual([]);
+
+    fireEvent.click(unknown());
+    expect(field("Час").value).toBe("");
+    expect(screen.queryByRole("alert")).toBeNull();
+    type("Час", "14:30");
+    submit();
+    expect(await screen.findByRole("heading", { name: "Асцендент в Лъв" })).toBeInTheDocument();
+  });
+
+  it("gives a chart without an hour only texts that need no houses or ascendant", async () => {
+    await draw("15.03.1990", "14:30");
     fireEvent.click(screen.getByRole("button", { name: /^Асцендент в Лъв/ }));
-    expect(screen.getByText(EXAMPLE_POINTS.ASC)).toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText("Не знам часа на раждане"));
+    const note = document.getElementById("astro-note")!;
+    expect(within(note).getByText(SIGN_READINGS.ASC[4]!)).toBeInTheDocument();
+    fireEvent.click(unknown());
     await screen.findByText("Асцендент: неизвестен");
-    for (const text of [...ownTexts, ...SIGN_READINGS.ASC])
-      expect(document.body.textContent).not.toContain(text);
+    for (const text of SIGN_READINGS.ASC) expect(document.body.textContent).not.toContain(text);
     expect(screen.queryByRole("button", { name: /^Асцендент/ })).toBeNull();
     // The picked ascendant is gone, so the panel goes back to the Moon.
-    const note = document.getElementById("astro-note")!;
     expect(within(note).getByText(SIGN_READINGS.Moon[7]!)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Връзки в картата" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Твоите два аркана" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Плутон в/ }));
     expect(within(note).getByText(PENDING)).toBeInTheDocument();
-    expect(screen.getByText(/15\.03\.1990, без час, София/)).toBeInTheDocument();
     expect(screen.getByText(/само знаците на Слънцето и Луната/)).toBeInTheDocument();
   });
 
   it("gives no text for a sign that changes during a day without an hour", async () => {
-    render(<Page />);
-    fireEvent.click(screen.getByLabelText("Не знам часа на раждане"));
-    type("Дата на раждане", "17.03.1990");
-    submit();
+    await draw("17.03.1990", null);
     await screen.findAllByRole("heading", { name: "Луна в Скорпион или Стрелец" });
     for (const text of SIGN_READINGS.Moon) expect(document.body.textContent).not.toContain(text);
     expect(screen.getByText(UNCERTAIN)).toBeInTheDocument();
@@ -462,7 +517,7 @@ describe("/astrologia", () => {
   });
 
   it("lets the keyboard pick a city and a planet", async () => {
-    render(<Page />);
+    await draw("15.03.1990", "14:30");
     const city = field("Град или село");
     fireEvent.focus(city);
     fireEvent.change(city, { target: { value: "пловд" } });
@@ -476,6 +531,8 @@ describe("/astrologia", () => {
 
   it("draws the chart of a village typed with „с.“ and never picked from the list", async () => {
     render(<Page />);
+    type("Дата на раждане", "15.03.1990");
+    type("Час", "14:30");
     type("Град или село", "няма такова");
     submit();
     expect(await screen.findByText("Избери град или село от списъка.")).toBeInTheDocument();

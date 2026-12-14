@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { EXAMPLE } from "@/data/astro-example";
 import type { Fold, FoldOption, HouseSystem } from "@/lib/astro";
 import { exactPlace, loadPlaces } from "@/lib/astro-places";
 import {
@@ -51,12 +50,13 @@ export function BirthForm({
   applied,
   onApply,
 }: {
-  applied: AppliedChart;
+  /** The chart on the page, or null before the first one. */
+  applied: AppliedChart | null;
   onApply: (next: AppliedChart, scroll: boolean) => void;
 }) {
-  const [date, setDate] = useState<string>(writeDate(EXAMPLE.date));
-  const [time, setTime] = useState<string>(EXAMPLE.time);
-  const [city, setCity] = useState<CityValue>({ text: EXAMPLE.place.name, place: EXAMPLE.place });
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+  const [city, setCity] = useState<CityValue>({ text: "", place: null });
   const [houseSystem, setHouseSystem] = useState<HouseSystem>("placidus");
   const [unknown, setUnknown] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -101,8 +101,11 @@ export function BirthForm({
 
   const toggleUnknown = (next: boolean) => {
     setUnknown(next);
-    // Redraw at once, unless the form holds other edits that are still waiting for the button.
+    // Redraw at once, unless there is nothing to redraw yet, the hour is still to be typed or the
+    // form holds other edits that are waiting for the button.
     const untouched =
+      applied !== null &&
+      (next || readTime(time) !== null) &&
       readDate(date) === applied.input.date &&
       city.place?.lat === applied.place.lat &&
       city.place?.lon === applied.place.lon &&
