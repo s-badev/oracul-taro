@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { Atlas } from "@/components/astro/Atlas";
 import { BirthForm } from "@/components/astro/BirthForm";
+import { Elements } from "@/components/astro/Elements";
+import { Moon } from "@/components/astro/Moon";
+import { Planets } from "@/components/astro/Planets";
 import { ShareCard } from "@/components/astro/ShareCard";
+import { Sky } from "@/components/astro/Sky";
 import { Wheel } from "@/components/astro/Wheel";
 import {
   Arcana,
@@ -13,6 +18,7 @@ import {
   Today,
 } from "@/components/astro/sections";
 import type { PickId } from "@/lib/astro-reading";
+import { useStars } from "@/lib/astro-stars";
 import { exampleChart, isExampleChart, type AppliedChart } from "@/lib/astro-view";
 import { meta } from "@/lib/site";
 
@@ -38,6 +44,7 @@ function Astrology() {
   // The ascendant leaves the wheel together with the birth time.
   const shown = selected === "ASC" && !chart.asc ? "Moon" : selected;
   const example = isExampleChart(input, place);
+  const sky = useStars(chart.timeKnown);
 
   return (
     <div className="astro-page">
@@ -83,6 +90,11 @@ function Astrology() {
         </div>
       </Plate>
 
+      <Sky applied={applied} sky={sky} />
+      <Moon applied={applied} />
+      <Planets applied={applied} />
+      <Elements chart={chart} />
+
       <Themes
         chart={chart}
         example={example}
@@ -98,6 +110,7 @@ function Astrology() {
       <Plate title="Картинка за споделяне" kicker="1080 × 1350">
         <ShareCard chart={chart} />
       </Plate>
+      <Atlas applied={applied} example={example} sky={sky} />
 
       <div className="astro-disclaimer">
         <p className="astro-wrap astro-u">
@@ -105,7 +118,7 @@ function Astrology() {
           или финансов съветник.
         </p>
         <p className="astro-wrap astro-u">
-          Рождените данни остават в браузъра ти. Градове и координати:{" "}
+          Рождените данни остават в браузъра ти. Градове, села и координати:{" "}
           <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
             GeoNames
           </a>

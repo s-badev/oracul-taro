@@ -1,5 +1,4 @@
-import type { Chart } from "@/lib/astro";
-import { SHARE_SIZE, shareShapes, type Shape, type Tone } from "./shapes";
+import { SHARE_SIZE, dashes, type Shape, type Tone } from "./shapes";
 
 const FAMILY = {
   display: '"Cormorant Garamond"',
@@ -11,6 +10,11 @@ const VARIABLE: Record<Tone, string> = {
   muted: "--muted-foreground",
   faint: "--border",
   azure: "--gold",
+  plate: "--page",
+  lit: "--astro-lit",
+  mare: "--astro-mare",
+  shade: "--astro-shade",
+  hatch: "--astro-hatch",
 };
 
 const fontOf = (shape: Extract<Shape, { kind: "text" }>) =>
@@ -31,10 +35,10 @@ function draw(context: CanvasRenderingContext2D, shape: Shape, color: Record<Ton
   context.save();
   context.strokeStyle = context.fillStyle = color[shape.tone];
   if ("width" in shape) context.lineWidth = shape.width;
+  if ("opacity" in shape) context.globalAlpha = shape.opacity ?? 1;
+  if ("dash" in shape && shape.dash) context.setLineDash(dashes(shape.dash));
   switch (shape.kind) {
     case "line":
-      context.globalAlpha = shape.opacity ?? 1;
-      if (shape.dash) context.setLineDash([shape.dash, shape.dash]);
       context.beginPath();
       context.moveTo(shape.x1, shape.y1);
       context.lineTo(shape.x2, shape.y2);
@@ -43,7 +47,16 @@ function draw(context: CanvasRenderingContext2D, shape: Shape, color: Record<Ton
     case "circle":
       context.beginPath();
       context.arc(shape.x, shape.y, shape.r, 0, Math.PI * 2);
+      if (shape.fill) {
+        context.fillStyle = color[shape.fill];
+        context.fill();
+      }
       context.stroke();
+      break;
+    case "path":
+      if (shape.round) context.lineCap = "round";
+      if (shape.filled) context.fill(new Path2D(shape.d));
+      else context.stroke(new Path2D(shape.d));
       break;
     case "frame":
       context.strokeRect(shape.x, shape.y, shape.w, shape.h);
@@ -66,9 +79,12 @@ function draw(context: CanvasRenderingContext2D, shape: Shape, color: Record<Ton
   context.restore();
 }
 
-/** Draws the share picture to a PNG. `themed` is any element inside the night palette. */
-export async function renderShareImage(chart: Chart, themed: Element): Promise<File> {
-  const shapes = shareShapes(chart);
+/** Draws a share picture to a PNG. `themed` is any element inside the night palette. */
+export async function renderShareImage(
+  shapes: Shape[],
+  fileName: string,
+  themed: Element,
+): Promise<File> {
   await loadFonts(shapes);
 
   const style = getComputedStyle(themed);
@@ -87,5 +103,5 @@ export async function renderShareImage(chart: Chart, themed: Element): Promise<F
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("The picture could not be encoded");
-  return new File([blob], "oracul-moeto-nebe.png", { type: "image/png" });
+  return new File([blob], fileName, { type: "image/png" });
 }

@@ -6,7 +6,7 @@ import { EXAMPLE_POINTS, EXAMPLE_SUMMARY, EXAMPLE_THEMES } from "@/data/astro-ex
 import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/data/astro-glyphs";
 import { ASPECT_READINGS, SIGN_READINGS } from "@/data/astro-readings";
 import type { Chart } from "@/lib/astro";
-import { linksOf } from "@/lib/astro-reading";
+import { arcanaOf, linksOf } from "@/lib/astro-reading";
 import { exactPlace, readPlaces, searchPlaces } from "@/lib/astro-places";
 import {
   ASPECT_NAMES,
@@ -32,9 +32,13 @@ vi.mock("@/components/astro/share-image", () => ({
   renderShareImage: async () => new File([""], "share.png", { type: "image/png" }),
 }));
 
+// The atlas repeats the texts of the page twice; it has its own tests in astro-atlas.test.tsx.
+vi.mock("@/components/astro/Atlas", () => ({ Atlas: () => null }));
+
 const file = (name: string) => JSON.parse(readFileSync(`public/geo/${name}.json`, "utf8"));
 const BG = file("bg");
 const WORLD = file("world");
+const STARS = JSON.parse(readFileSync("public/sky/stars.json", "utf8"));
 const entries = [...readPlaces(BG), ...readPlaces(WORLD)];
 const PENDING = "Прочитът за тази позиция още се пише.";
 const UNCERTAIN = /Без час не може да се каже кой/;
@@ -55,7 +59,10 @@ beforeEach(() => {
   // jsdom has no layout, hence no scrolling.
   Element.prototype.scrollIntoView = () => {};
   vi.stubGlobal("fetch", (url: string) =>
-    Promise.resolve({ ok: true, json: async () => (url.includes("bg") ? BG : WORLD) }),
+    Promise.resolve({
+      ok: true,
+      json: async () => (url.includes("stars") ? STARS : url.includes("bg") ? BG : WORLD),
+    }),
   );
 });
 afterEach(() => {
@@ -93,6 +100,67 @@ describe("place lists", () => {
     expect(exactPlace(entries, "Ново село")).toBeNull();
     expect(exactPlace(entries, "Пловдив")).toMatchObject({ name: "Пловдив" });
   });
+
+  it("ignores „село“ and „град“ before a name, but not inside it", () => {
+    const names = (query: string) => searchPlaces(entries, query).map(({ name }) => name);
+    for (const query of [
+      "с. Арбанаси",
+      "с.Арбанаси",
+      "с Арбанаси",
+      "село Арбанаси",
+      "С. АРБАНАСИ",
+    ]) {
+      expect(names(query)[0]).toBe("Арбанаси");
+      expect(exactPlace(entries, query)).toMatchObject({ region: "обл. Велико Търново" });
+    }
+    for (const query of ["гр. Варна", "гр.Варна", "гр Варна", "град Варна", "Град варна"])
+      expect(exactPlace(entries, query)).toMatchObject({ name: "Варна", region: "обл. Варна" });
+    expect(new Set(names("Градец").slice(0, 3))).toEqual(new Set(["Градец"]));
+    for (const query of ["с. Градец", "гр. Градец"]) expect(names(query)).toEqual(names("Градец"));
+    for (const name of ["Градище", "Селановци", "Сопот", "Ново село"])
+      expect(names(name)[0]).toBe(name);
+    // The bare word is still a search of its own.
+    expect(names("град")[0]).toMatch(/^Град/);
+    expect(names("с").length).toBe(10);
+  });
+
+  it("lists no two Bulgarian places that look the same", () => {
+    const seen = readPlaces(BG).map(({ place }) => `${place.name}, ${place.region}`.toLowerCase());
+    expect(seen.filter((text, i) => seen.indexOf(text) !== i)).toEqual([]);
+
+    const regions = (name: string) =>
+      searchPlaces(entries, name)
+        .filter((place) => place.name === name)
+        .map(({ region }) => region);
+    // 5.5 km apart: one place. 32 km apart: two places, told apart by a neighbouring village.
+    expect(regions("Костенец")).toEqual(["Софийска област"]);
+    expect(regions("Извор")).toContain("край Храбрино, общ. Родопи, обл. Пловдив");
+    expect(regions("Извор")).toContain("край Леново, общ. Родопи, обл. Пловдив");
+    // Two records of Aheloy are 170 m apart; the one with a population stays.
+    expect(searchPlaces(entries, "Ахелой")).toMatchObject([{ lat: 42.6499, lon: 27.6484 }]);
+    // GeoNames calls this village by the name of the town next to it.
+    expect(regions("Димовци")).toContain("обл. Стара Загора");
+  });
+
+  it("spells the corrected villages right and still finds Гюешево by its GeoNames spelling", () => {
+    const names = readPlaces(BG).map(({ place }) => place.name);
+    for (const name of ["Минерални бани", "Нареченски бани", "Старозагорски бани"])
+      expect(names.filter((other) => other.toLowerCase() === name.toLowerCase())).toEqual([name]);
+    expect(names.filter((name) => /^широка лъка$/i.test(name))).toEqual([
+      "Широка лъка",
+      "Широка лъка",
+    ]);
+    expect(names).not.toContain("Гюшево");
+    for (const query of ["Гюешево", "с. Гюешево", "Гюшево"])
+      expect(searchPlaces(entries, query)).toMatchObject([
+        { name: "Гюешево", region: "обл. Кюстендил" },
+      ]);
+  });
+
+  it("has no GeoNames remarks in the names", () => {
+    expect(JSON.stringify([BG.places, WORLD.places])).not.toMatch(/DUPLICATE|https?:/i);
+    expect(searchPlaces(entries, "Redford")).toMatchObject([{ name: "Redford", region: "САЩ" }]);
+  });
 });
 
 describe("reading the form", () => {
@@ -116,24 +184,26 @@ describe("reading the form", () => {
 });
 
 describe("readings", () => {
-  const signTexts = SIGN_POINTS.flatMap((id) => SIGN_READINGS[id]);
-  const fresh = [...SIGN_READINGS.Sun, ...SIGN_READINGS.ASC];
+  const signTexts = Object.values(SIGN_READINGS).flat();
+  // The Moon texts were approved before these rules.
+  const strict = ["Sun", "ASC", "Mercury", "Venus", "Mars"] as const;
 
   it("has one distinct text for every sign and approved aspect", () => {
-    for (const id of SIGN_POINTS) expect(SIGN_READINGS[id]).toHaveLength(12);
+    for (const texts of Object.values(SIGN_READINGS)) expect(texts).toHaveLength(12);
     expect(ASPECT_READINGS).toHaveLength(8);
     const all = [...signTexts, ...ASPECT_READINGS.map(({ text }) => text)];
-    expect(new Set(all).size).toBe(44);
+    expect(new Set(all).size).toBe(80);
     for (const text of signTexts) expect(text.split(/(?<=[.!?])\s/)).toHaveLength(3);
   });
 
-  it("keeps houses, gendered forms and forbidden claims out of the Sun and ascendant texts", () => {
+  it("keeps houses, gendered forms and forbidden claims out of the texts", () => {
     const banned =
-      /(?<!\p{L})(дом|асцендент|роден|готов|сам(?!о)|свикнал|здрав|болест|пари|богат|детств|дете|минало|ще(?!\p{L}))/iu;
-    for (const text of fresh) expect(text).not.toMatch(banned);
-    // No two of them open with the same word.
-    for (const id of ["Sun", "ASC"] as const)
+      /(?<!\p{L})(дом|асцендент|роден|готов|сам(?!о|ата)|свикнал|здрав|болест|пари|богат|детств|дете|минало|ще(?!\p{L}))/iu;
+    for (const id of strict) {
+      for (const text of SIGN_READINGS[id]) expect(text).not.toMatch(banned);
+      // No two of them open with the same word.
       expect(new Set(SIGN_READINGS[id].map((text) => text.split(" ")[0])).size).toBe(12);
+    }
   });
 
   it("matches the list kept for review", () => {
@@ -141,13 +211,17 @@ describe("readings", () => {
       .split(/\r?\n### \d+\. /)
       .slice(1)
       .map((entry) => entry.split(/\r?\n/).filter(Boolean).slice(0, 2).join(": "));
-    const signs = (id: (typeof SIGN_POINTS)[number]) =>
+    const signs = (id: keyof typeof SIGN_READINGS) =>
       SIGN_READINGS[id].map((text, i) => `${POINT_NAMES[id]} ${inName(SIGN_NAMES[i]!)}: ${text}`);
     const aspects = ASPECT_READINGS.map(
       ({ a, type, b, text }) =>
         `${POINT_NAMES[a]} ${inName(ASPECT_NAMES[type])} ${withName(POINT_NAMES[b])}: ${text}`,
     );
-    expect(listed).toEqual([...signs("Moon"), ...aspects, ...signs("Sun"), ...signs("ASC")]);
+    expect(listed).toEqual([
+      ...signs("Moon"),
+      ...aspects,
+      ...(["Sun", "ASC", "Mercury", "Venus", "Mars"] as const).flatMap(signs),
+    ]);
   });
 
   it("links the three tightest aspects that have a text", () => {
@@ -223,6 +297,19 @@ describe("drawing", () => {
     expect(Object.keys(PLANET_GLYPHS)).toHaveLength(11);
   });
 
+  it("shows one card once, with every point that leads to it", () => {
+    const names = (date: string, time: string | null) =>
+      arcanaOf(sofiaChart(date, time)).map(({ card, from }) => [card.name, ...from]);
+    expect(names("1995-04-08", "12:00")).toEqual([
+      ["Императорът", "Слънце в Овен"],
+      ["Колесницата", "Луна в Рак", "Асцендент в Рак"],
+    ]);
+    // New moon at sunrise: the Sun, the Moon and the ascendant share one sign.
+    expect(names("1990-04-25", "06:30")).toEqual([
+      ["Йерофантът", "Слънце в Телец", "Луна в Телец", "Асцендент в Телец"],
+    ]);
+  });
+
   it("has a tarot card for every sign", () => {
     expect(new Set(Array.from({ length: 12 }, (_, i) => cardOfSign(i).slug)).size).toBe(12);
   });
@@ -278,7 +365,15 @@ describe("/astrologia", () => {
       expect(within(note).getByText(texts[id])).toBeInTheDocument();
       expect(within(note).getByRole("heading", { name })).toBeInTheDocument();
     }
-    fireEvent.click(screen.getByLabelText(/^Меркурий в/));
+    for (const [id, name, i] of [
+      ["Mercury", /^Меркурий в/, 2],
+      ["Venus", /^Венера в/, 3],
+      ["Mars", /^Марс в/, 4],
+    ] as const) {
+      fireEvent.click(screen.getByLabelText(name));
+      expect(within(note).getByText(SIGN_READINGS[id][points[i]!.sign]!)).toBeInTheDocument();
+    }
+    fireEvent.click(screen.getByLabelText(/^Юпитер в/));
     expect(within(note).getByText(PENDING)).toBeInTheDocument();
     expect(screen.getAllByText(PENDING)).toHaveLength(1);
   });
@@ -296,7 +391,11 @@ describe("/astrologia", () => {
       "Слънце в тригон с Марс",
     ]);
     expect(sheets()).toEqual(["Лист I", "Лист II · докосни планета", "Лист III"]);
-    expect(screen.getByRole("heading", { name: "Твоите три аркана" })).toBeInTheDocument();
+    // The Moon and the ascendant are both in Cancer.
+    const arcana = screen.getByRole("heading", { name: "Твоите два аркана" }).closest("section")!;
+    expect(within(arcana).getAllByText("Колесницата")).toHaveLength(1);
+    expect(within(arcana).getByText("Луна в Рак")).toBeInTheDocument();
+    expect(within(arcana).getByText("Асцендент в Рак")).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText("Не знам часа на раждане"));
     type("Дата на раждане", "21.05.1970");
@@ -364,7 +463,7 @@ describe("/astrologia", () => {
 
   it("lets the keyboard pick a city and a planet", async () => {
     render(<Page />);
-    const city = field("Град");
+    const city = field("Град или село");
     fireEvent.focus(city);
     fireEvent.change(city, { target: { value: "пловд" } });
     const list = await screen.findByRole("listbox");
@@ -373,6 +472,18 @@ describe("/astrologia", () => {
     expect(city.value).toBe("Пловдив");
     fireEvent.keyDown(screen.getByRole("button", { name: /^Сатурн в/ }), { key: "Enter" });
     expect(screen.getByRole("heading", { name: "Сатурн в Козирог" })).toBeInTheDocument();
+  });
+
+  it("draws the chart of a village typed with „с.“ and never picked from the list", async () => {
+    render(<Page />);
+    type("Град или село", "няма такова");
+    submit();
+    expect(await screen.findByText("Избери град или село от списъка.")).toBeInTheDocument();
+    type("Град или село", "с. Арбанаси");
+    submit();
+    expect(await screen.findByText(/^14:30 местно в Арбанаси/)).toBeInTheDocument();
+    expect(field("Град или село").value).toBe("Арбанаси");
+    expect(screen.getByRole("heading", { name: "Небето над Арбанаси" })).toBeInTheDocument();
   });
 
   it("keeps birth data out of anything a plain form submission would send", () => {

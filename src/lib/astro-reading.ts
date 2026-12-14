@@ -1,6 +1,16 @@
+import { EXAMPLE_POINTS, EXAMPLE_THEMES } from "@/data/astro-example";
 import { ASPECT_READINGS, SIGN_READINGS } from "@/data/astro-readings";
 import type { Chart, PlanetId } from "@/lib/astro";
-import { ASPECT_NAMES, POINT_NAMES, inName, pointOf, withName } from "@/lib/astro-view";
+import type { TarotCard } from "@/data/tarot";
+import {
+  ASPECT_NAMES,
+  POINT_NAMES,
+  SIGN_NAMES,
+  cardOfSign,
+  inName,
+  pointOf,
+  withName,
+} from "@/lib/astro-view";
 
 /** Points that can be picked on the wheel. */
 export type PickId = PlanetId | "ASC";
@@ -18,6 +28,15 @@ function certainSign(chart: Chart, id: SignPointId) {
 export function signReading(chart: Chart, id: SignPointId) {
   const sign = certainSign(chart, id);
   return sign === null ? null : SIGN_READINGS[id][sign]!;
+}
+
+/** The example's own texts count on its houses, so they need the hour. */
+export const usesOwnTexts = (chart: Chart, example: boolean) => example && chart.timeKnown;
+
+/** The text of a point, or null when there is none for it or its sign is not certain. */
+export function pointReading(chart: Chart, example: boolean, id: PickId) {
+  if (usesOwnTexts(chart, example)) return EXAMPLE_POINTS[id];
+  return isSignPoint(id) ? signReading(chart, id) : null;
 }
 
 export interface Theme {
@@ -42,4 +61,36 @@ export function linksOf(chart: Chart): Theme[] {
       return [{ title, from: [a, b], text }];
     })
     .slice(0, 3);
+}
+
+/** Three written themes for the example; for any other chart its aspects, maybe none. */
+export const themesOf = (chart: Chart, example: boolean): Theme[] =>
+  usesOwnTexts(chart, example) ? EXAMPLE_THEMES : linksOf(chart);
+
+export const DEATH_NOTE = "Означава промяна и край на един етап, не буквална смърт.";
+
+export interface Arcanum {
+  card: TarotCard;
+  /** Every point that leads to this card. */
+  from: string[];
+}
+
+/** The cards of the Sun, the Moon and the ascendant; points in one sign share their card. */
+export function arcanaOf(chart: Chart): Arcanum[] {
+  const arcana: Arcanum[] = [];
+  const add = (sign: number, from: string) => {
+    const card = cardOfSign(sign);
+    const known = arcana.find((arcanum) => arcanum.card === card);
+    if (known) known.from.push(from);
+    else arcana.push({ card, from: [from] });
+  };
+  for (const id of ["Sun", "Moon"] as const) {
+    const { sign, signChange } = pointOf(chart, id)!;
+    (signChange ?? [sign]).forEach((value, i) => {
+      const part = signChange ? (i === 0 ? ", в началото на деня" : ", в края на деня") : "";
+      add(value, `${POINT_NAMES[id]} ${inName(SIGN_NAMES[value]!)}${part}`);
+    });
+  }
+  if (chart.asc) add(chart.asc.sign, `${POINT_NAMES.ASC} ${inName(SIGN_NAMES[chart.asc.sign]!)}`);
+  return arcana;
 }
