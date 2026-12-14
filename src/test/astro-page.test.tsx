@@ -6,7 +6,7 @@ import { EXAMPLE_POINTS, EXAMPLE_SUMMARY, EXAMPLE_THEMES } from "@/data/astro-ex
 import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/data/astro-glyphs";
 import { ASPECT_READINGS, SIGN_READINGS } from "@/data/astro-readings";
 import type { Chart } from "@/lib/astro";
-import { firstSentence, themesOf, themesTitle } from "@/lib/astro-reading";
+import { linksOf } from "@/lib/astro-reading";
 import { exactPlace, readPlaces, searchPlaces } from "@/lib/astro-places";
 import {
   ASPECT_NAMES,
@@ -67,6 +67,7 @@ const Page = Route.options.component!;
 const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
 const type = (label: string, value: string) =>
   fireEvent.change(field(label), { target: { value } });
+const sheets = () => screen.getAllByText(/^Лист I/).map((kicker) => kicker.textContent);
 const submit = () => fireEvent.click(screen.getByRole("button", { name: "Изчисли картата" }));
 
 describe("place lists", () => {
@@ -123,10 +124,7 @@ describe("readings", () => {
     expect(ASPECT_READINGS).toHaveLength(8);
     const all = [...signTexts, ...ASPECT_READINGS.map(({ text }) => text)];
     expect(new Set(all).size).toBe(44);
-    for (const text of signTexts) {
-      expect(text.split(/(?<=[.!?])\s/)).toHaveLength(3);
-      expect(firstSentence(text).length).toBeLessThan(90);
-    }
+    for (const text of signTexts) expect(text.split(/(?<=[.!?])\s/)).toHaveLength(3);
   });
 
   it("keeps houses, gendered forms and forbidden claims out of the Sun and ascendant texts", () => {
@@ -152,34 +150,24 @@ describe("readings", () => {
     expect(listed).toEqual([...signs("Moon"), ...aspects, ...signs("Sun"), ...signs("ASC")]);
   });
 
-  it("lists the aspects a chart really has, after the three signs", () => {
+  it("links the three tightest aspects that have a text", () => {
+    const links = (date: string, time: string | null) =>
+      linksOf(sofiaChart(date, time)).map(({ title }) => title);
+    // This chart holds a fourth one, the Sun with Mercury, but its orb is the widest.
     const chart = sofiaChart("1995-04-08", "12:00");
-    const titles = themesOf(chart).map(({ title }) => title);
-    expect(titles.slice(0, 3)).toEqual(["Слънце в Овен", "Луна в Рак", "Асцендент в Рак"]);
-    expect(new Set(titles.slice(3))).toEqual(
-      new Set([
-        "Слънце в съвпад с Меркурий",
-        "Слънце в квадратура с Луна",
-        "Слънце в тригон с Марс",
-        "Юпитер в тригон със Слънце",
-      ]),
+    expect(chart.aspects).toContainEqual(
+      expect.objectContaining({ a: "Sun", b: "Mercury", type: "conjunction" }),
     );
-    expect(themesTitle(titles.length)).toBe("Седем водещи теми");
-    expect([0, 1, 2, 3, 11].map(themesTitle)).toEqual([
-      "Водещи теми",
-      "Една водеща тема",
-      "Две водещи теми",
-      "Три водещи теми",
-      "Единайсет водещи теми",
+    expect(links("1995-04-08", "12:00")).toEqual([
+      "Слънце в квадратура с Луна",
+      "Юпитер в тригон със Слънце",
+      "Слънце в тригон с Марс",
     ]);
-  });
-
-  it("drops the ascendant without an hour, and any sign that changes that day", () => {
-    const titles = (date: string) => themesOf(sofiaChart(date, null)).map(({ title }) => title);
-    const held = ["Меркурий в секстил със Сатурн", "Слънце в съвпад с Меркурий"];
-    expect(titles("1990-03-15")).toEqual(["Слънце в Риби", "Луна в Скорпион", ...held]);
-    expect(titles("1990-03-17")).toEqual(["Слънце в Риби", ...held]);
-    expect(titles("1970-05-21")).toEqual([]);
+    expect(links("1990-03-17", null)).toEqual([
+      "Меркурий в секстил със Сатурн",
+      "Слънце в съвпад с Меркурий",
+    ]);
+    expect(links("1970-05-21", null)).toEqual([]);
   });
 });
 
@@ -247,7 +235,13 @@ describe("/astrologia", () => {
     expect(screen.getByText(EXAMPLE_POINTS.Moon)).toBeInTheDocument();
     for (const text of Object.values(EXAMPLE_SUMMARY))
       expect(screen.getByText(text)).toBeInTheDocument();
+    expect(sheets()).toEqual([
+      "Лист I · пример",
+      "Лист II · докосни планета",
+      "Лист III · примерен текст",
+    ]);
     expect(screen.getByRole("heading", { name: "Три водещи теми" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Твоите три аркана" })).toBeInTheDocument();
     for (const id of SIGN_POINTS)
       for (const text of SIGN_READINGS[id]) expect(document.body.textContent).not.toContain(text);
     for (const { title } of EXAMPLE_THEMES) expect(screen.getByText(title)).toBeInTheDocument();
@@ -262,8 +256,7 @@ describe("/astrologia", () => {
     type("Дата на раждане", "15.07.1985");
     type("Час", "08:00");
     submit();
-    // Once in the summary, once among the themes.
-    expect(await screen.findAllByRole("heading", { name: "Слънце в Рак" })).toHaveLength(2);
+    await screen.findByRole("heading", { name: "Слънце в Рак" });
     expect(screen.queryByText(/Това е примерна карта/)).toBeNull();
     for (const text of ownTexts) expect(document.body.textContent).not.toContain(text);
 
@@ -280,7 +273,7 @@ describe("/astrologia", () => {
       ["Moon", /^Луна в/],
       ["ASC", /^Асцендент в/],
     ] as const) {
-      expect(within(summary).getByText(firstSentence(texts[id]))).toBeInTheDocument();
+      expect(within(summary).getByText(texts[id])).toBeInTheDocument();
       fireEvent.click(within(document.getElementById("astro-wheel")!).getByLabelText(name));
       expect(within(note).getByText(texts[id])).toBeInTheDocument();
       expect(within(note).getByRole("heading", { name })).toBeInTheDocument();
@@ -288,16 +281,29 @@ describe("/astrologia", () => {
     fireEvent.click(screen.getByLabelText(/^Меркурий в/));
     expect(within(note).getByText(PENDING)).toBeInTheDocument();
     expect(screen.getAllByText(PENDING)).toHaveLength(1);
+  });
 
-    const themes = themesOf(sofiaChart("1985-07-15", "08:00"));
-    const section = screen
-      .getByRole("heading", { name: themesTitle(themes.length) })
-      .closest("section")!;
-    expect(
-      within(section)
-        .getAllByRole("heading", { level: 3 })
-        .map((h) => h.textContent),
-    ).toEqual(themes.map(({ title }) => title));
+  it("shows the links of another chart on sheet III, and no sheet when there are none", async () => {
+    render(<Page />);
+    type("Дата на раждане", "08.04.1995");
+    type("Час", "12:00");
+    submit();
+    const heading = await screen.findByRole("heading", { name: "Връзки в картата" });
+    const titles = within(heading.closest("section")!).getAllByRole("heading", { level: 3 });
+    expect(titles.map((title) => title.textContent)).toEqual([
+      "Слънце в квадратура с Луна",
+      "Юпитер в тригон със Слънце",
+      "Слънце в тригон с Марс",
+    ]);
+    expect(sheets()).toEqual(["Лист I", "Лист II · докосни планета", "Лист III"]);
+    expect(screen.getByRole("heading", { name: "Твоите три аркана" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Не знам часа на раждане"));
+    type("Дата на раждане", "21.05.1970");
+    submit();
+    await screen.findByRole("heading", { name: "Твоите четири аркана" });
+    expect(screen.queryByRole("heading", { name: "Връзки в картата" })).toBeNull();
+    expect(sheets()).toEqual(["Лист I", "Лист II · докосни планета"]);
   });
 
   it("explains bad dates and hours, and asks which of two repeated hours is meant", async () => {
@@ -337,7 +343,8 @@ describe("/astrologia", () => {
     // The picked ascendant is gone, so the panel goes back to the Moon.
     const note = document.getElementById("astro-note")!;
     expect(within(note).getByText(SIGN_READINGS.Moon[7]!)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Четири водещи теми" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Връзки в картата" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Твоите два аркана" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Плутон в/ }));
     expect(within(note).getByText(PENDING)).toBeInTheDocument();
     expect(screen.getByText(/15\.03\.1990, без час, София/)).toBeInTheDocument();
@@ -350,15 +357,9 @@ describe("/astrologia", () => {
     type("Дата на раждане", "17.03.1990");
     submit();
     await screen.findAllByRole("heading", { name: "Луна в Скорпион или Стрелец" });
-    for (const text of SIGN_READINGS.Moon)
-      expect(document.body.textContent).not.toContain(firstSentence(text));
+    for (const text of SIGN_READINGS.Moon) expect(document.body.textContent).not.toContain(text);
     expect(screen.getByText(UNCERTAIN)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Три водещи теми" })).toBeInTheDocument();
-
-    type("Дата на раждане", "21.05.1970");
-    submit();
-    const heading = await screen.findByRole("heading", { name: "Водещи теми" });
-    expect(heading.closest("section")).toHaveTextContent("Слънцето и Луната сменят знака си");
+    expect(screen.getByRole("heading", { name: "Твоите три аркана" })).toBeInTheDocument();
   });
 
   it("lets the keyboard pick a city and a planet", async () => {

@@ -614,7 +614,6 @@ body:has(.astro-night) { background: #0b0f17; }
 .astro-from { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .astro-page .astro-from button { min-height: 34px; padding: 6px 10px; border: 1px solid var(--border); color: var(--gold); cursor: pointer; }
 .astro-page .astro-from button:hover { border-color: var(--gold); }
-.astro-pending { padding: 26px 0; border-bottom: 1px solid var(--border); }
 .astro-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
 .astro-scroll { min-width: 0; overflow-x: auto; }
 .astro-tables table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }

@@ -3,13 +3,11 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { TarotImage } from "@/components/TarotImage";
 import { EXAMPLE_POINTS, EXAMPLE_SUMMARY, EXAMPLE_THEMES } from "@/data/astro-example";
 import { SIGN_GLYPHS } from "@/data/astro-glyphs";
-import { moonTransit, type Chart, type ChartPoint } from "@/lib/astro";
+import { moonTransit, type Chart, type ChartPoint, type PlanetId } from "@/lib/astro";
 import {
-  firstSentence,
   isSignPoint,
+  linksOf,
   signReading,
-  themesOf,
-  themesTitle,
   type PickId,
   type SignPointId,
   type Theme,
@@ -82,11 +80,8 @@ interface Headline {
 
 export function Summary({ applied, example }: { applied: AppliedChart; example: boolean }) {
   const { chart } = applied;
-  const textOf = (id: SignPointId) => {
-    if (usesOwnTexts(chart, example)) return EXAMPLE_SUMMARY[id];
-    const text = signReading(chart, id);
-    return text && firstSentence(text);
-  };
+  const textOf = (id: SignPointId) =>
+    usesOwnTexts(chart, example) ? EXAMPLE_SUMMARY[id] : signReading(chart, id);
   const items = (["Sun", "Moon"] as const).map((id): Headline => {
     const point = pointOf(chart, id)!;
     return {
@@ -193,6 +188,7 @@ export function PointNote({
   );
 }
 
+/** Three written themes for the example; for any other chart its aspects, or nothing at all. */
 export function Themes({
   chart,
   example,
@@ -200,22 +196,17 @@ export function Themes({
 }: {
   chart: Chart;
   example: boolean;
-  onSelect: (id: PickId) => void;
+  onSelect: (id: PlanetId) => void;
 }) {
   const own = usesOwnTexts(chart, example);
-  const themes: Theme[] = own ? EXAMPLE_THEMES : themesOf(chart);
+  const themes: Theme[] = own ? EXAMPLE_THEMES : linksOf(chart);
+  if (themes.length === 0) return null;
   return (
     <Plate
-      title={themesTitle(themes.length)}
+      title={own ? "Три водещи теми" : "Връзки в картата"}
       kicker={own ? "Лист III · примерен текст" : "Лист III"}
     >
       <div className="astro-themes">
-        {themes.length === 0 && (
-          <p className="astro-pending">
-            Слънцето и Луната сменят знака си през този ден. Без час не може да се каже кой прочит е
-            твоят.
-          </p>
-        )}
         {themes.map(({ title, from, text, question }) => (
           <article className="astro-theme" key={title}>
             <h3>{title}</h3>
@@ -224,11 +215,11 @@ export function Themes({
               {question && <p className="astro-ask">{question}</p>}
               <div className="astro-from">
                 {from.map((id) => {
-                  const point = pointOf(chart, id);
+                  const point = pointOf(chart, id)!;
                   return (
                     <button type="button" className="astro-u" key={id} onClick={() => onSelect(id)}>
-                      {POINT_NAMES[id]} · {point ? signNames(point) : SIGN_NAMES[chart.asc!.sign]}
-                      {point?.house && ` · ${ordinalHouse(point.house)}`}
+                      {POINT_NAMES[id]} · {signNames(point)}
+                      {point.house && ` · ${ordinalHouse(point.house)}`}
                     </button>
                   );
                 })}
@@ -358,6 +349,14 @@ export function Today({ chart }: { chart: Chart }) {
   );
 }
 
+const ARCANA_TITLES = [
+  "Твоят аркан",
+  "Твоите два аркана",
+  "Твоите три аркана",
+  // Without an hour both the Sun and the Moon can have two possible signs.
+  "Твоите четири аркана",
+];
+
 export function Arcana({ chart }: { chart: Chart }) {
   const cards = (["Sun", "Moon"] as const).flatMap((id) => {
     const { sign, signChange } = pointOf(chart, id)!;
@@ -378,7 +377,7 @@ export function Arcana({ chart }: { chart: Chart }) {
     });
 
   return (
-    <Plate title="Твоите три аркана" kicker="Връзка с таро раздела">
+    <Plate title={ARCANA_TITLES[cards.length - 1]!} kicker="Връзка с таро раздела">
       <div className="astro-cards">
         {cards.map(({ key, sign, from }) => {
           const card = cardOfSign(sign);
