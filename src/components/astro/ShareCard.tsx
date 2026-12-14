@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Chart } from "@/lib/astro";
+import { useInkTheme } from "@/lib/theme";
 import { Shapes } from "./ShapeSvg";
 import { renderShareImage } from "./share-image";
 import { SHARE_SIZE, shareShapes, type Shape } from "./shapes";
@@ -34,8 +35,10 @@ export function SharePicture({
   const [file, setFile] = useState<File | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const ink = useInkTheme();
 
-  // Sharing is only allowed right after a tap, so the picture has to be ready before it.
+  // Sharing is only allowed right after a tap, so the picture has to be ready before it. It keeps
+  // the colours it was drawn with, so another theme needs another picture.
   useEffect(() => {
     let current = true;
     setFile(null);
@@ -47,7 +50,7 @@ export function SharePicture({
     return () => {
       current = false;
     };
-  }, [shapes, fileName, attempt]);
+  }, [shapes, fileName, attempt, ink]);
 
   const share = async () => {
     if (!file) return;

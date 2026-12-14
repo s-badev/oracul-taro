@@ -119,14 +119,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  // The star atlas is always night, whatever the saved theme; `dark` also picks the light logo.
-  const night = useRouterState({
+  // The star atlas runs its lines across the whole window and sets its own width inside.
+  const wide = useRouterState({
     select: (state) => state.matches.some((match) => match.routeId === "/astrologia"),
   });
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className={night ? "site-shell astro-night dark" : "site-shell"}>
+      <div className={wide ? "site-shell site-shell-wide" : "site-shell"}>
         <a href="#content" className="skip-link">Към съдържанието</a>
         <SiteHeader />
         <main id="content" tabIndex={-1} className="site-width site-main">
