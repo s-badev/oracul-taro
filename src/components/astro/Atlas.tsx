@@ -9,6 +9,8 @@ import {
 import { createPortal } from "react-dom";
 import type { useStars } from "@/lib/astro-stars";
 import type { AppliedChart } from "@/lib/astro-view";
+import { useInAppBrowser } from "@/lib/in-app";
+import { NoDownload } from "./InApp";
 import { Sheets } from "./Sheets";
 import { Plate } from "./sections";
 
@@ -92,6 +94,7 @@ export function Atlas({
   const { stars, failed, retry } = sky;
   const previews = usePreviewScale(shown !== null);
   const { print, settled } = usePicturesSettled(shown);
+  const inApp = useInAppBrowser();
   const count = applied.chart.timeKnown ? 6 : 5;
   const ready = shown === applied && settled && (stars !== null || !applied.chart.timeKnown);
   return (
@@ -102,19 +105,25 @@ export function Atlas({
         {applied.chart.timeKnown ? "дата, час и място на раждане" : "дата и място на раждане"},
         затова е само за теб.
       </p>
-      <div className="astro-actions">
-        <button
-          type="button"
-          className="astro-button"
-          disabled={!ready}
-          onClick={() => window.print()}
-        >
-          Изтегли целия хороскоп (PDF)
-        </button>
-      </div>
-      <p className="astro-u astro-remark">
-        Отваря се прозорецът за печат. Избери „Запази като PDF“.
-      </p>
+      {inApp ? (
+        <NoDownload />
+      ) : (
+        <>
+          <div className="astro-actions">
+            <button
+              type="button"
+              className="astro-button"
+              disabled={!ready}
+              onClick={() => window.print()}
+            >
+              Изтегли целия хороскоп (PDF)
+            </button>
+          </div>
+          <p className="astro-u astro-remark">
+            Отваря се прозорецът за печат. Избери „Запази като PDF“.
+          </p>
+        </>
+      )}
       {failed && applied.chart.timeKnown && (
         <div role="alert" className="astro-error">
           <p>Звездите не се заредиха, а без тях страницата с небето е непълна.</p>

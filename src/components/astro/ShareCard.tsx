@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Chart } from "@/lib/astro";
+import { useInAppBrowser } from "@/lib/in-app";
 import { useInkTheme } from "@/lib/theme";
+import { NoDownload } from "./InApp";
 import { Shapes } from "./ShapeSvg";
 import { renderShareImage } from "./share-image";
 import { SHARE_SIZE, shareShapes, type Shape } from "./shapes";
@@ -36,6 +38,7 @@ export function SharePicture({
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const ink = useInkTheme();
+  const inApp = useInAppBrowser();
 
   // Sharing is only allowed right after a tap, so the picture has to be ready before it. It keeps
   // the colours it was drawn with, so another theme needs another picture.
@@ -58,7 +61,8 @@ export function SharePicture({
       await navigator.share({ files: [file] });
     } catch (error) {
       // Closing the share sheet is a choice, not a failure.
-      if (!(error instanceof DOMException && error.name === "AbortError")) download(file);
+      const closed = error instanceof DOMException && error.name === "AbortError";
+      if (!closed && !inApp) download(file);
     }
   };
   const shareable = file !== null && canShare(file);
@@ -89,21 +93,28 @@ export function SharePicture({
             </div>
           </div>
         ) : (
-          <div className="astro-actions">
-            {shareable && (
-              <button type="button" className="astro-button" onClick={share}>
-                Сподели
-              </button>
+          <>
+            {(shareable || !inApp) && (
+              <div className="astro-actions">
+                {shareable && (
+                  <button type="button" className="astro-button" onClick={share}>
+                    Сподели
+                  </button>
+                )}
+                {!inApp && (
+                  <button
+                    type="button"
+                    className={shareable ? "astro-button-line" : "astro-button"}
+                    disabled={!file}
+                    onClick={() => file && download(file)}
+                  >
+                    {save}
+                  </button>
+                )}
+              </div>
             )}
-            <button
-              type="button"
-              className={shareable ? "astro-button-line" : "astro-button"}
-              disabled={!file}
-              onClick={() => file && download(file)}
-            >
-              {save}
-            </button>
-          </div>
+            {inApp && <NoDownload />}
+          </>
         )}
       </div>
     </div>

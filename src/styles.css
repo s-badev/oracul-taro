@@ -551,6 +551,13 @@ html { scroll-padding-top: 100px; }
 .astro-option { display: flex; align-items: center; gap: 10px; width: fit-content; margin: 16px auto 0; cursor: pointer; }
 .astro-option input { width: 18px; height: 18px; margin: 3px 3px 3px 4px; accent-color: var(--gold); }
 .astro-error { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--gold); background: var(--page); }
+.astro-in-app { margin-top: 24px; padding: 20px 22px; border: 1px solid var(--gold); background: var(--page); text-align: center; }
+.astro-in-app h2 { font-size: 27px; }
+.astro-in-app p { margin-top: 8px; }
+.astro-in-app code { font: 500 14px/1.6 var(--font-sans); color: var(--gold); overflow-wrap: anywhere; user-select: all; }
+.astro-in-app .astro-actions { justify-content: center; }
+.astro-in-app a { display: inline-flex; align-items: center; }
+.astro-no-download { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); background: var(--page); overflow-wrap: anywhere; }
 .astro-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .astro-error .astro-actions { justify-content: center; }
 .astro-button, .astro-button-line { min-height: 46px; padding: 0 20px; border: 1px solid var(--foreground); font: 700 13px var(--font-sans); letter-spacing: .04em; cursor: pointer; }
@@ -698,23 +705,23 @@ html { scroll-padding-top: 100px; }
   .astro-theme, .astro-today { grid-template-columns: 1fr; gap: 10px; }
 }
 @media (max-width: 760px) {
-  .astro-form { grid-template-columns: 1fr 1fr; }
+  /* Two columns while their text fits, one when it is enlarged. */
+  .astro-form { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(9.6em, 40%)), 1fr)); }
   .astro-field { border-bottom: 1px solid var(--border); }
   .astro-go { grid-column: 1 / -1; }
   .astro-share, .astro-moon-share .astro-share { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .astro-pillars, .astro-get { grid-template-columns: 1fr; }
-  .astro-signs { grid-template-columns: repeat(2, 1fr); }
-  .astro-phases { gap: 14px 6px; }
-  .astro-page .astro-phases figcaption { margin-inline: -3px; font-size: 11px; letter-spacing: 0; }
+  .astro-phases { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 6px; }
+  .astro-phases figure { width: max(calc(25% - 4.5px), 4.08em); }
+  .astro-page .astro-phases figcaption { margin-inline: -.28em; font-size: 11px; letter-spacing: 0; }
   .astro-cards { gap: 14px; }
-  .astro-cards > div { width: 104px; }
-  .astro-card b { margin-inline: -7px; font-size: 15px; }
+  .astro-card b { margin-inline: -.6em; font-size: 15px; }
 }
 @media (max-width: 600px) {
   .astro-plate-head { flex-wrap: wrap; row-gap: 2px; }
-  .astro-grid { grid-template-columns: 54px repeat(3, minmax(0, 1fr)) 46px; }
+  .astro-grid { grid-template-columns: minmax(54px, max-content) repeat(3, minmax(0, 1fr)) minmax(46px, max-content); }
   .astro-grid > div { padding: 6px 4px; }
   .astro-grid-head { font-size: 10px; letter-spacing: 0; }
   .astro-cell p span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -808,4 +815,28 @@ html { scroll-padding-top: 100px; }
   /* A hair under 297 mm, so that rounding never adds an empty page. */
   .astro-print .astro-sheet { width: 210mm; height: 296.6mm; break-after: page; }
   .astro-print .astro-sheet:last-child { break-after: auto; }
+}
+
+/* Phones, also with the text of the system enlarged. */
+.astro-field label { margin-bottom: 5px; }
+.astro-page .astro-field :is(input, select):focus-visible { outline-offset: 0; }
+.astro-split > * { min-width: 0; }
+.astro-short { display: none; }
+@media (max-width: 640px) {
+  .astro-short { display: inline; text-decoration: none; }
+  .astro-full { display: none; }
+  .astro-sheet .astro-short { display: none; }
+  .astro-sheet .astro-full { display: inline; }
+  .astro-tables td { white-space: normal; }
+  .astro-table { font-size: 12.5px; }
+  .astro-table .astro-row button { padding-right: 0; }
+  .astro-page .astro-table th.astro-u { letter-spacing: 0; font-size: 10px; }
+  .astro-table :is(th, td) { padding-right: 2px; }
+  .astro-signs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .astro-signs a { min-width: 0; padding-inline: 2px; overflow-wrap: anywhere; }
+  .astro-page .astro-signs .astro-u { font-size: 11px; letter-spacing: 0; }
+  .astro-field input:read-only { font-size: 16px; }
+  .astro-field select { font-size: 17px; }
+  .astro-cards > div { width: max(104px, 6.2em); }
+  .astro-card b { overflow-wrap: anywhere; }
 }
