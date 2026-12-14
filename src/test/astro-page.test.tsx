@@ -6,7 +6,7 @@ import { EXAMPLE_POINTS, EXAMPLE_SUMMARY, EXAMPLE_THEMES } from "@/data/astro-ex
 import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/data/astro-glyphs";
 import { ASPECT_READINGS, SIGN_READINGS } from "@/data/astro-readings";
 import type { Chart } from "@/lib/astro";
-import { linksOf } from "@/lib/astro-reading";
+import { arcanaOf, linksOf } from "@/lib/astro-reading";
 import { exactPlace, readPlaces, searchPlaces } from "@/lib/astro-places";
 import {
   ASPECT_NAMES,
@@ -223,6 +223,19 @@ describe("drawing", () => {
     expect(Object.keys(PLANET_GLYPHS)).toHaveLength(11);
   });
 
+  it("shows one card once, with every point that leads to it", () => {
+    const names = (date: string, time: string | null) =>
+      arcanaOf(sofiaChart(date, time)).map(({ card, from }) => [card.name, ...from]);
+    expect(names("1995-04-08", "12:00")).toEqual([
+      ["Императорът", "Слънце в Овен"],
+      ["Колесницата", "Луна в Рак", "Асцендент в Рак"],
+    ]);
+    // New moon at sunrise: the Sun, the Moon and the ascendant share one sign.
+    expect(names("1990-04-25", "06:30")).toEqual([
+      ["Йерофантът", "Слънце в Телец", "Луна в Телец", "Асцендент в Телец"],
+    ]);
+  });
+
   it("has a tarot card for every sign", () => {
     expect(new Set(Array.from({ length: 12 }, (_, i) => cardOfSign(i).slug)).size).toBe(12);
   });
@@ -296,7 +309,11 @@ describe("/astrologia", () => {
       "Слънце в тригон с Марс",
     ]);
     expect(sheets()).toEqual(["Лист I", "Лист II · докосни планета", "Лист III"]);
-    expect(screen.getByRole("heading", { name: "Твоите три аркана" })).toBeInTheDocument();
+    // The Moon and the ascendant are both in Cancer.
+    const arcana = screen.getByRole("heading", { name: "Твоите два аркана" }).closest("section")!;
+    expect(within(arcana).getAllByText("Колесницата")).toHaveLength(1);
+    expect(within(arcana).getByText("Луна в Рак")).toBeInTheDocument();
+    expect(within(arcana).getByText("Асцендент в Рак")).toBeInTheDocument();
 
     fireEvent.click(screen.getByLabelText("Не знам часа на раждане"));
     type("Дата на раждане", "21.05.1970");

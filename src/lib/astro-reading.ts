@@ -1,6 +1,15 @@
 import { ASPECT_READINGS, SIGN_READINGS } from "@/data/astro-readings";
 import type { Chart, PlanetId } from "@/lib/astro";
-import { ASPECT_NAMES, POINT_NAMES, inName, pointOf, withName } from "@/lib/astro-view";
+import type { TarotCard } from "@/data/tarot";
+import {
+  ASPECT_NAMES,
+  POINT_NAMES,
+  SIGN_NAMES,
+  cardOfSign,
+  inName,
+  pointOf,
+  withName,
+} from "@/lib/astro-view";
 
 /** Points that can be picked on the wheel. */
 export type PickId = PlanetId | "ASC";
@@ -42,4 +51,32 @@ export function linksOf(chart: Chart): Theme[] {
       return [{ title, from: [a, b], text }];
     })
     .slice(0, 3);
+}
+
+export const DEATH_NOTE = "Означава промяна и край на един етап, не буквална смърт.";
+
+export interface Arcanum {
+  card: TarotCard;
+  /** Every point that leads to this card. */
+  from: string[];
+}
+
+/** The cards of the Sun, the Moon and the ascendant; points in one sign share their card. */
+export function arcanaOf(chart: Chart): Arcanum[] {
+  const arcana: Arcanum[] = [];
+  const add = (sign: number, from: string) => {
+    const card = cardOfSign(sign);
+    const known = arcana.find((arcanum) => arcanum.card === card);
+    if (known) known.from.push(from);
+    else arcana.push({ card, from: [from] });
+  };
+  for (const id of ["Sun", "Moon"] as const) {
+    const { sign, signChange } = pointOf(chart, id)!;
+    (signChange ?? [sign]).forEach((value, i) => {
+      const part = signChange ? (i === 0 ? ", в началото на деня" : ", в края на деня") : "";
+      add(value, `${POINT_NAMES[id]} ${inName(SIGN_NAMES[value]!)}${part}`);
+    });
+  }
+  if (chart.asc) add(chart.asc.sign, `${POINT_NAMES.ASC} ${inName(SIGN_NAMES[chart.asc.sign]!)}`);
+  return arcana;
 }

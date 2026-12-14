@@ -5,6 +5,8 @@ import { EXAMPLE_POINTS, EXAMPLE_SUMMARY, EXAMPLE_THEMES } from "@/data/astro-ex
 import { SIGN_GLYPHS } from "@/data/astro-glyphs";
 import { moonTransit, type Chart, type ChartPoint, type PlanetId } from "@/lib/astro";
 import {
+  DEATH_NOTE,
+  arcanaOf,
   isSignPoint,
   linksOf,
   signReading,
@@ -16,7 +18,6 @@ import {
   ASPECT_NAMES,
   POINT_NAMES,
   SIGN_NAMES,
-  cardOfSign,
   formatDegree,
   formatZone,
   inName,
@@ -358,45 +359,25 @@ const ARCANA_TITLES = [
 ];
 
 export function Arcana({ chart }: { chart: Chart }) {
-  const cards = (["Sun", "Moon"] as const).flatMap((id) => {
-    const { sign, signChange } = pointOf(chart, id)!;
-    return (signChange ?? [sign]).map((value, i) => {
-      const part = signChange ? (i === 0 ? ", в началото на деня" : ", в края на деня") : "";
-      return {
-        key: `${id}${i}`,
-        sign: value,
-        from: `${POINT_NAMES[id]} ${inName(SIGN_NAMES[value]!)}${part}`,
-      };
-    });
-  });
-  if (chart.asc)
-    cards.push({
-      key: "ASC",
-      sign: chart.asc.sign,
-      from: `Асцендент ${inName(SIGN_NAMES[chart.asc.sign]!)}`,
-    });
-
+  const cards = arcanaOf(chart);
   return (
     <Plate title={ARCANA_TITLES[cards.length - 1]!} kicker="Връзка с таро раздела">
       <div className="astro-cards">
-        {cards.map(({ key, sign, from }) => {
-          const card = cardOfSign(sign);
-          return (
-            // The card is part of the key, so the previous picture never lingers under a new name.
-            <div key={`${key} ${card.slug}`}>
-              <Link to="/taro/$slug" params={{ slug: card.slug }} className="astro-card">
-                <TarotImage card={card} width={400} />
-                <b>{card.name}</b>
-              </Link>
-              <p className="astro-u">{from}</p>
-              {card.slug === "smartta" && (
-                <p className="astro-card-note">
-                  Означава промяна и край на един етап, не буквална смърт.
-                </p>
-              )}
-            </div>
-          );
-        })}
+        {cards.map(({ card, from }) => (
+          // Keyed by card, so the previous picture never lingers under a new name.
+          <div key={card.slug}>
+            <Link to="/taro/$slug" params={{ slug: card.slug }} className="astro-card">
+              <TarotImage card={card} width={400} />
+              <b>{card.name}</b>
+            </Link>
+            {from.map((point) => (
+              <p className="astro-u" key={point}>
+                {point}
+              </p>
+            ))}
+            {card.slug === "smartta" && <p className="astro-card-note">{DEATH_NOTE}</p>}
+          </div>
+        ))}
       </div>
       <p className="astro-u astro-cap">
         Съответствията са тези, които вече са записани в данните на „Оракул“.
