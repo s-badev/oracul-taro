@@ -68,7 +68,7 @@ flowchart TD
 | Чакри | [`/chakri`](https://oracul-taro.lovable.app/chakri) | Фигура със седем избираеми точки |
 | Моят алманах | [`/dnevnik`](https://oracul-taro.lovable.app/dnevnik) | Разклади, дневни карти и любими |
 | Мистерии | [`/misterii`](https://oracul-taro.lovable.app/misterii) | Четива и статии на `/misterii/:slug` |
-| Астрология | [`/astrologia`](https://oracul-taro.lovable.app/astrologia) | Натална карта; градове от [GeoNames](https://www.geonames.org/), CC BY 4.0 |
+| Астрология | [`/astrologia`](https://oracul-taro.lovable.app/astrologia) | Натална карта; градове от [GeoNames](https://www.geonames.org/), CC BY 4.0; символи от DejaVu Sans ([лиценз](public/licenses/dejavu-fonts.txt)) |
 | Как да заредиш камък | [`/zarezhdane`](https://oracul-taro.lovable.app/zarezhdane) | Стъпки за личен ритуал |
 
 ---
