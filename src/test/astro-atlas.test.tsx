@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Atlas } from "@/components/astro/Atlas";
 import { Elements } from "@/components/astro/Elements";
@@ -8,9 +8,10 @@ import { Planets } from "@/components/astro/Planets";
 import { Sky } from "@/components/astro/Sky";
 import { balanceText, domeOf, solarOf } from "@/components/astro/drawings";
 import { moonDisc, moonShareShapes } from "@/components/astro/moon-shapes";
-import { EXAMPLE, EXAMPLE_POINTS, EXAMPLE_THEMES } from "@/data/astro-example";
+import { SIGN_READINGS } from "@/data/astro-readings";
 import { balanceOf, moonMonth, type MoonMonth } from "@/lib/astro";
 import type { Place } from "@/lib/astro-places";
+import { linksOf } from "@/lib/astro-reading";
 import { useStars, type StarMap } from "@/lib/astro-stars";
 import {
   chartFor,
@@ -32,6 +33,13 @@ vi.mock("@/components/astro/share-image", () => ({
 }));
 
 const STARS: StarMap = JSON.parse(readFileSync("public/sky/stars.json", "utf8"));
+const SOFIA: Place = {
+  name: "София",
+  region: "",
+  lat: 42.6975,
+  lon: 23.3242,
+  timeZone: "Europe/Sofia",
+};
 const SYDNEY: Place = {
   name: "Сидни",
   region: "Австралия",
@@ -39,12 +47,12 @@ const SYDNEY: Place = {
   lon: 151.21,
   timeZone: "Australia/Sydney",
 };
-function applied(date: string, time: string | null, place: Place = EXAMPLE.place): AppliedChart {
+function applied(date: string, time: string | null, place: Place = SOFIA): AppliedChart {
   const { input, result } = chartFor(place, { date, time, houseSystem: "placidus" });
   if (!result.ok) throw new Error(result.error.code);
   return { input, place, chart: result.chart };
 }
-const example = () => applied(EXAMPLE.date, EXAMPLE.time);
+const sample = () => applied("1990-03-15", "14:30");
 
 let fetched: string[] = [];
 beforeEach(() => {
@@ -72,8 +80,8 @@ function SkyWithStars({ value }: { value: AppliedChart }) {
 }
 
 describe("the sky section", () => {
-  it("shows the example as in the approved mock, and picks from the table", async () => {
-    const { container } = render(<SkyWithStars value={example()} />);
+  it("shows a chart as in the approved mock, and picks from the table", async () => {
+    const { container } = render(<SkyWithStars value={sample()} />);
     expect(screen.getByRole("heading", { name: "Небето над София" })).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Меркурий: знак Риби, съзвездие Водолей" }),
@@ -107,7 +115,7 @@ describe("the sky section", () => {
   it("offers another try when the stars do not load", async () => {
     vi.resetModules();
     const fresh = await import("@/lib/astro-stars");
-    const Fresh = () => <Sky applied={example()} sky={fresh.useStars(true)} />;
+    const Fresh = () => <Sky applied={sample()} sky={fresh.useStars(true)} />;
     vi.stubGlobal("fetch", async () => ({ ok: false, status: 500 }));
     render(<Fresh />);
     expect(await screen.findByRole("alert")).toHaveTextContent("Звездите не се заредиха");
@@ -135,7 +143,7 @@ describe("the sky section", () => {
       applied(
         new Date(Date.UTC(1950, i * 14, 1 + (i % 27))).toISOString().slice(0, 10),
         `${String((i * 5) % 24).padStart(2, "0")}:17`,
-        i % 2 ? SYDNEY : EXAMPLE.place,
+        i % 2 ? SYDNEY : SOFIA,
       ),
     );
     for (const value of charts) {
@@ -209,9 +217,7 @@ describe("the Moon section", () => {
     render(<Moon applied={value} />);
     expect(screen.getByRole("heading", { name: "Новолуние" })).toBeInTheDocument();
     cleanup();
-    render(
-      <Atlas applied={value} example={false} sky={{ stars: STARS, failed: false, retry() {} }} />,
-    );
+    render(<Atlas applied={value} sky={{ stars: STARS, failed: false, retry() {} }} />);
     expect(document.querySelector(".astro-print")!.textContent).toContain("Новолуние");
     expect(document.querySelector(".astro-print")!.textContent).not.toContain("Намаляващ сърп");
     // From 0.5% on the crescent has its own name again, on both sides.
@@ -268,13 +274,13 @@ describe("the Moon section", () => {
   });
 
   it("counts from noon without an hour, and says so", () => {
-    const { rerender } = render(<Moon applied={example()} />);
+    const { rerender } = render(<Moon applied={sample()} />);
     expect(
       screen.getByText("Осветена на 85%. 18 дни след новолуние и 4 дни след пълнолуние."),
     ).toBeInTheDocument();
     for (const date of ["25.02", "04.03", "11.03", "19.03", "26.03", "15.03"])
       expect(screen.getByText(date)).toBeInTheDocument();
-    rerender(<Moon applied={applied(EXAMPLE.date, null)} />);
+    rerender(<Moon applied={applied("1990-03-15", null)} />);
     expect(screen.getByText(/Часът е неизвестен, затова е смятано за 12:00\./)).toBeInTheDocument();
     expect(screen.getByText("Луна в Скорпион")).toBeInTheDocument();
   });
@@ -282,7 +288,7 @@ describe("the Moon section", () => {
 
 describe("the planets section", () => {
   it("switches between the inner and the outer planets", () => {
-    render(<Planets applied={example()} />);
+    render(<Planets applied={sample()} />);
     expect(screen.getByRole("heading", { name: "Меркурий в Риби" })).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -307,7 +313,7 @@ describe("the planets section", () => {
       ["outer", "Jupiter"],
       ["outer", "Pluto"],
     ] as const) {
-      const { base, marks } = solarOf(example(), view, id);
+      const { base, marks } = solarOf(sample(), view, id);
       const sight = base.find(
         (shape) => shape.kind === "line" && shape.tone === "azure" && !shape.dash,
       );
@@ -322,8 +328,8 @@ describe("the planets section", () => {
 });
 
 describe("the elements section", () => {
-  it("sums the example up as in the approved mock", () => {
-    render(<Elements chart={example().chart} />);
+  it("sums a chart up as in the approved mock", () => {
+    render(<Elements chart={sample().chart} />);
     expect(
       screen.getByText("Най-много: вода (5 от 10). Без нито една планета: огън."),
     ).toBeInTheDocument();
@@ -344,7 +350,7 @@ describe("the elements section", () => {
   });
 
   it("shares the first place when elements are equal", () => {
-    const balance = balanceOf(example().chart);
+    const balance = balanceOf(sample().chart);
     expect(balanceText({ ...balance, elements: [4, 4, 1, 1], empty: [] })).toBe(
       "Най-много: огън и земя (по 4 от 10).",
     );
@@ -354,8 +360,12 @@ describe("the elements section", () => {
 
 describe("the whole chart as A4 pages", () => {
   const ready = { stars: STARS, failed: false, retry: () => {} };
-  const show = (value: AppliedChart, sample: boolean, sky: ReturnType<typeof useStars> = ready) =>
-    render(<Atlas applied={value} example={sample} sky={sky} />);
+  const show = (value: AppliedChart, sky: ReturnType<typeof useStars> = ready) =>
+    render(<Atlas applied={value} sky={sky} />);
+  const button = () => screen.getByRole("button", { name: "Изтегли целия хороскоп (PDF)" });
+  const pictures = () => [...document.querySelectorAll<HTMLImageElement>(".astro-print img")];
+  // jsdom loads no pictures.
+  const loadPictures = () => pictures().forEach((picture) => fireEvent.load(picture));
   const printed = () => [...document.querySelectorAll<HTMLElement>("body > .astro-print > div")];
   const feet = () =>
     printed().map((page) =>
@@ -365,7 +375,7 @@ describe("the whole chart as A4 pages", () => {
   it("prints six light pages outside the page and previews the same ones", () => {
     const print = vi.fn();
     vi.stubGlobal("print", print);
-    show(example(), true);
+    show(sample());
     expect(screen.getByText("PDF · A4 · 6 страници")).toBeInTheDocument();
     expect(feet()).toEqual(
       [1, 2, 3, 4, 5, 6].map((page) => ["ОРАКУЛ · 15.03.1990, 14:30, СОФИЯ", `${page} / 6`]),
@@ -387,7 +397,8 @@ describe("the whole chart as A4 pages", () => {
     // Two copies of every drawing must not share an id.
     const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    fireEvent.click(screen.getByRole("button", { name: "Изтегли целия хороскоп (PDF)" }));
+    loadPictures();
+    fireEvent.click(button());
     expect(print).toHaveBeenCalledOnce();
     expect(fetched).toEqual([]);
   });
@@ -400,7 +411,7 @@ describe("the whole chart as A4 pages", () => {
       lon: 26.4667,
       timeZone: "Europe/Sofia",
     };
-    show(applied("1985-07-15", "08:00", place), false);
+    show(applied("1985-07-15", "08:00", place));
     const pages = printed().map((page) => page.textContent!);
     expect(pages[0]).toContain("15 ЮЛИ 1985 · 08:00 · ЖЕРАВНА");
     expect(pages[3]).toContain("Небето над Жеравна");
@@ -410,21 +421,141 @@ describe("the whole chart as A4 pages", () => {
     expect(screen.getByRole("heading", { name: "Небето над Жеравна" })).toBeInTheDocument();
   });
 
-  it("keeps the example's own texts for the example", () => {
-    show(example(), true);
-    const [, themes, points] = printed().map((page) => page.textContent!);
-    expect(themes).toContain("Три водещи теми");
-    for (const { title, text, question } of EXAMPLE_THEMES)
-      for (const part of [title, text, question]) expect(themes).toContain(part);
-    for (const part of ["Трите аркана", "XVIII · СЛЪНЦЕ В РИБИ", "не буквална смърт"])
-      expect(themes).toContain(part);
-    for (const text of Object.values(EXAMPLE_POINTS)) expect(points).toContain(text);
+  it("waits until every picture has loaded or failed, but no longer than five seconds", () => {
+    const { rerender } = show(sample());
+    expect(pictures()).toHaveLength(3);
+    expect(pictures().map((picture) => picture.getAttribute("loading"))).toEqual(
+      Array(3).fill("eager"),
+    );
+    const [first, second, third] = pictures() as [
+      HTMLImageElement,
+      HTMLImageElement,
+      HTMLImageElement,
+    ];
+    fireEvent.load(first);
+    fireEvent.error(second);
+    expect(button()).toBeDisabled();
+    fireEvent.load(third);
+    expect(button()).toBeEnabled();
+    // The failed one leaves the framed name of the card.
+    expect(pictures()).toHaveLength(2);
+
+    vi.useFakeTimers();
+    try {
+      rerender(<Atlas applied={applied("1985-07-15", "08:00")} sky={ready} />);
+      expect(button()).toBeDisabled();
+      act(() => void vi.advanceTimersByTime(4900));
+      expect(button()).toBeDisabled();
+      act(() => void vi.advanceTimersByTime(200));
+      expect(button()).toBeEnabled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("puts the cards on top of page two, then the links", () => {
+    show(sample());
+    const page = printed()[1]!;
+    expect([...page.querySelectorAll("h2")].map((title) => title.textContent)).toEqual([
+      "Трите аркана",
+      "Връзки в картата",
+      ...(linksOf(sample().chart).length < 3 ? ["Аспектите в картата"] : []),
+    ]);
+    const cards = [...page.querySelectorAll(".astro-sheet-arcana > div")].map((card) => [
+      card.querySelector("h3")!.textContent,
+      ...[...card.querySelectorAll(".astro-u")].map((point) => point.textContent),
+    ]);
+    expect(cards).toEqual([
+      ["XVIII · Луната", "СЛЪНЦЕ В РИБИ"],
+      ["XIII · Смъртта", "ЛУНА В СКОРПИОН"],
+      ["VIII · Силата", "АСЦЕНДЕНТ В ЛЪВ"],
+    ]);
+    expect(page.textContent).toContain("не буквална смърт");
+    for (const { title, text } of linksOf(sample().chart))
+      for (const part of [title, text]) expect(page.textContent).toContain(part);
+  });
+
+  it.each([
+    ["1982-07-16", "10:20", 0, 13, 36],
+    ["1970-01-15", "10:20", 1, 13, 26],
+    ["1970-03-15", "10:20", 2, 13, 20],
+    ["1982-07-16", null, 0, 11, 36],
+  ])("draws every aspect of %s %s in the grid", (date, time, texts, points, cell) => {
+    const value = applied(date, time);
+    expect(linksOf(value.chart)).toHaveLength(texts);
+    show(value);
+    const grid = printed()[1]!.querySelector(".astro-aspects")!;
+    expect(grid.firstElementChild).toHaveAttribute(
+      "viewBox",
+      `0 0 ${points * cell} ${points * cell}`,
+    );
+    const pairs = [...grid.querySelectorAll("[data-pair]")];
+    expect(pairs).toHaveLength((points * (points - 1)) / 2);
+    const marked = pairs.filter((pair) => pair.querySelector("path"));
+    expect(marked.map((pair) => pair.getAttribute("data-pair")!.split(" ").sort())).toEqual(
+      expect.arrayContaining(value.chart.aspects.map(({ a, b }) => [a, b].sort())),
+    );
+    expect(marked).toHaveLength(value.chart.aspects.length);
+    expect(grid.querySelectorAll("text")).toHaveLength(time ? 2 : 0);
+    expect(grid.querySelector(".astro-aspects-legend")!.textContent).toBe(
+      "съвпадсекстилтригонквадратураопозиция",
+    );
+  });
+
+  it("leaves the grid out when three texts fill the page", () => {
+    const value = applied("1971-10-15", "10:20");
+    expect(linksOf(value.chart)).toHaveLength(3);
+    show(value);
+    expect(printed()[1]!.querySelector(".astro-aspects")).toBeNull();
+    expect(printed()[1]!.textContent).not.toContain("Аспектите в картата");
+  });
+
+  it("lists the slow points under the read ones, with the house only when the hour is known", () => {
+    const slow = () => [
+      ...[...printed()[2]!.querySelectorAll(".astro-slow > div")].map((point) => [
+        point.querySelector("h3")!.textContent,
+        point.querySelector(".astro-u")!.textContent,
+        point.querySelectorAll("svg").length,
+      ]),
+    ];
+    show(applied("1982-07-16", "10:20"));
+    const points = slow();
+    expect(points.map(([name]) => name!.toString().split(" ")[0])).toEqual([
+      "Юпитер",
+      "Сатурн",
+      "Уран",
+      "Нептун",
+      "Плутон",
+      "Северен",
+    ]);
+    expect(points[0]![0]).toBe("Юпитер в Скорпион");
+    for (const [, place] of points) expect(place).toMatch(/^\d+°\d\d′ · [IVX]+ дом( · R)?$/);
+    expect(points.find(([name]) => name === "Уран в Стрелец")![1]).toMatch(/ · R$/);
+    expect(points[5]![1]).not.toContain("R");
+    expect(printed()[2]!.textContent).not.toMatch(/ в [ВФ]/);
+    cleanup();
+    show(applied("1982-07-16", null));
+    for (const [, place] of slow()) expect(place).not.toContain("дом");
+  });
+
+  it("prints the shared texts", () => {
+    show(sample());
+    const points = printed()[2]!.textContent!;
+    for (const [id, sign] of [
+      ["Sun", 11],
+      ["Moon", 7],
+      ["ASC", 4],
+    ] as const)
+      expect(points).toContain(SIGN_READINGS[id][sign]!);
     expect(points).toContain("24°39′ · IX дом");
+    expect(document.body.textContent).not.toMatch(/пример/i);
   });
 
   it("prints only the points that have a text, and links only when there are any", () => {
-    show(applied("1985-07-15", "08:00", SYDNEY), false);
-    const titles = [...printed()[2]!.querySelectorAll("h3")].map((title) => title.textContent!);
+    show(applied("1985-07-15", "08:00", SYDNEY));
+    const titles = [...printed()[2]!.querySelectorAll(".astro-sheet-points h3")].map(
+      (title) => title.textContent!,
+    );
     expect(titles.map((title) => title.split(" ")[0])).toEqual([
       "Слънце",
       "Луна",
@@ -434,16 +565,15 @@ describe("the whole chart as A4 pages", () => {
       "Марс",
     ]);
     expect(document.body.textContent).not.toContain("още се пише");
-    expect(document.body.textContent).not.toContain("Три водещи теми");
     cleanup();
-    show(applied("1970-05-21", null), false);
+    show(applied("1970-05-21", null));
     expect(document.body.textContent).not.toContain("Връзки в картата");
     expect(screen.getByRole("img", { name: "Страница 2: Аркани" })).toBeInTheDocument();
     expect(printed()[1]!.textContent).toContain("Четирите аркана");
   });
 
   it("leaves the sky out without an hour and numbers what is left", () => {
-    show(applied("1990-03-17", null), false, { ...ready, stars: null });
+    show(applied("1990-03-17", null), { ...ready, stars: null });
     expect(screen.getByText("PDF · A4 · 5 страници")).toBeInTheDocument();
     expect(feet()).toEqual(
       [1, 2, 3, 4, 5].map((page) => ["ОРАКУЛ · 17.03.1990, БЕЗ ЧАС, СОФИЯ", `${page} / 5`]),
@@ -456,13 +586,15 @@ describe("the whole chart as A4 pages", () => {
     // The Moon changes sign that day, so neither text is hers.
     expect(points).not.toContain("Луна");
     expect(document.body.textContent).not.toContain("Небето над");
-    expect(screen.getByRole("button", { name: /PDF/ })).toBeEnabled();
+    loadPictures();
+    expect(button()).toBeEnabled();
   });
 
   it("waits for the stars, and offers another try when they fail", () => {
     const retry = vi.fn();
-    show(example(), true, { stars: null, failed: true, retry });
-    expect(screen.getByRole("button", { name: /PDF/ })).toBeDisabled();
+    show(sample(), { stars: null, failed: true, retry });
+    loadPictures();
+    expect(button()).toBeDisabled();
     fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Опитай пак" }));
     expect(retry).toHaveBeenCalledOnce();
   });

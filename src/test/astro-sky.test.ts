@@ -136,7 +136,7 @@ describe("the sky over a place", () => {
     expect(Math.abs(Math.asin(direction(37.95, 89.26)[2]) / RAD - place.lat)).toBeLessThan(1);
   });
 
-  it("names the constellations of the example", () => {
+  it("names the constellations of a known chart", () => {
     const utc = Date.parse(chart(input(SOFIA, "1990-03-15", "14:30")).utc);
     const name = (id: (typeof BODY_IDS)[number]) =>
       CONSTELLATION_NAMES[constellation(id, utc, SOFIA.lat, SOFIA.lon)];
@@ -240,7 +240,7 @@ describe("the planets around the Sun", () => {
 });
 
 describe("elements and qualities", () => {
-  it("counts the ten bodies of the example", () => {
+  it("counts the ten bodies of a known chart", () => {
     const balance = balanceOf(chart(input(SOFIA, "1990-03-15", "14:30")));
     expect(balance.counted).toBe(10);
     expect(balance.elements).toEqual([0, 3, 2, 5]);
