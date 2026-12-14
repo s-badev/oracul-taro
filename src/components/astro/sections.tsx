@@ -11,7 +11,6 @@ import {
   linksOf,
   signReading,
   type PickId,
-  type SignPointId,
   type Theme,
 } from "@/lib/astro-reading";
 import {
@@ -81,7 +80,7 @@ interface Headline {
 
 export function Summary({ applied, example }: { applied: AppliedChart; example: boolean }) {
   const { chart } = applied;
-  const textOf = (id: SignPointId) =>
+  const textOf = (id: keyof typeof EXAMPLE_SUMMARY) =>
     usesOwnTexts(chart, example) ? EXAMPLE_SUMMARY[id] : signReading(chart, id);
   const items = (["Sun", "Moon"] as const).map((id): Headline => {
     const point = pointOf(chart, id)!;

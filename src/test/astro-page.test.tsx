@@ -116,24 +116,26 @@ describe("reading the form", () => {
 });
 
 describe("readings", () => {
-  const signTexts = SIGN_POINTS.flatMap((id) => SIGN_READINGS[id]);
-  const fresh = [...SIGN_READINGS.Sun, ...SIGN_READINGS.ASC];
+  const signTexts = Object.values(SIGN_READINGS).flat();
+  // The Moon texts were approved before these rules.
+  const strict = ["Sun", "ASC", "Mercury", "Venus", "Mars"] as const;
 
   it("has one distinct text for every sign and approved aspect", () => {
-    for (const id of SIGN_POINTS) expect(SIGN_READINGS[id]).toHaveLength(12);
+    for (const texts of Object.values(SIGN_READINGS)) expect(texts).toHaveLength(12);
     expect(ASPECT_READINGS).toHaveLength(8);
     const all = [...signTexts, ...ASPECT_READINGS.map(({ text }) => text)];
-    expect(new Set(all).size).toBe(44);
+    expect(new Set(all).size).toBe(80);
     for (const text of signTexts) expect(text.split(/(?<=[.!?])\s/)).toHaveLength(3);
   });
 
-  it("keeps houses, gendered forms and forbidden claims out of the Sun and ascendant texts", () => {
+  it("keeps houses, gendered forms and forbidden claims out of the texts", () => {
     const banned =
-      /(?<!\p{L})(дом|асцендент|роден|готов|сам(?!о)|свикнал|здрав|болест|пари|богат|детств|дете|минало|ще(?!\p{L}))/iu;
-    for (const text of fresh) expect(text).not.toMatch(banned);
-    // No two of them open with the same word.
-    for (const id of ["Sun", "ASC"] as const)
+      /(?<!\p{L})(дом|асцендент|роден|готов|сам(?!о|ата)|свикнал|здрав|болест|пари|богат|детств|дете|минало|ще(?!\p{L}))/iu;
+    for (const id of strict) {
+      for (const text of SIGN_READINGS[id]) expect(text).not.toMatch(banned);
+      // No two of them open with the same word.
       expect(new Set(SIGN_READINGS[id].map((text) => text.split(" ")[0])).size).toBe(12);
+    }
   });
 
   it("matches the list kept for review", () => {
@@ -141,13 +143,17 @@ describe("readings", () => {
       .split(/\r?\n### \d+\. /)
       .slice(1)
       .map((entry) => entry.split(/\r?\n/).filter(Boolean).slice(0, 2).join(": "));
-    const signs = (id: (typeof SIGN_POINTS)[number]) =>
+    const signs = (id: keyof typeof SIGN_READINGS) =>
       SIGN_READINGS[id].map((text, i) => `${POINT_NAMES[id]} ${inName(SIGN_NAMES[i]!)}: ${text}`);
     const aspects = ASPECT_READINGS.map(
       ({ a, type, b, text }) =>
         `${POINT_NAMES[a]} ${inName(ASPECT_NAMES[type])} ${withName(POINT_NAMES[b])}: ${text}`,
     );
-    expect(listed).toEqual([...signs("Moon"), ...aspects, ...signs("Sun"), ...signs("ASC")]);
+    expect(listed).toEqual([
+      ...signs("Moon"),
+      ...aspects,
+      ...(["Sun", "ASC", "Mercury", "Venus", "Mars"] as const).flatMap(signs),
+    ]);
   });
 
   it("links the three tightest aspects that have a text", () => {
@@ -291,7 +297,15 @@ describe("/astrologia", () => {
       expect(within(note).getByText(texts[id])).toBeInTheDocument();
       expect(within(note).getByRole("heading", { name })).toBeInTheDocument();
     }
-    fireEvent.click(screen.getByLabelText(/^Меркурий в/));
+    for (const [id, name, i] of [
+      ["Mercury", /^Меркурий в/, 2],
+      ["Venus", /^Венера в/, 3],
+      ["Mars", /^Марс в/, 4],
+    ] as const) {
+      fireEvent.click(screen.getByLabelText(name));
+      expect(within(note).getByText(SIGN_READINGS[id][points[i]!.sign]!)).toBeInTheDocument();
+    }
+    fireEvent.click(screen.getByLabelText(/^Юпитер в/));
     expect(within(note).getByText(PENDING)).toBeInTheDocument();
     expect(screen.getAllByText(PENDING)).toHaveLength(1);
   });
