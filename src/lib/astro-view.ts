@@ -103,6 +103,17 @@ export function readTime(text: string) {
 
 export const writeDate = (iso: string) => iso.split("-").reverse().join(".");
 
+/** „15 март 1990“. */
+export const longDate = (date: string) =>
+  new Intl.DateTimeFormat("bg-BG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  })
+    .format(new Date(`${date}T12:00:00Z`))
+    .replace(/\s*г\.?$/, "");
+
 export function formatOffset(seconds: number) {
   const total = Math.abs(seconds);
   const parts = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60];

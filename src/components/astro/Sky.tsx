@@ -9,7 +9,7 @@ import {
   type AppliedChart,
 } from "@/lib/astro-view";
 import { Shapes } from "./ShapeSvg";
-import { domeLabel, domeOf } from "./atlas";
+import { domeLabel, domeOf } from "./drawings";
 import { Plate } from "./sections";
 import type { Dome } from "./sky-shapes";
 import { useNarrow } from "./use-narrow";

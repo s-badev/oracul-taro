@@ -32,6 +32,9 @@ vi.mock("@/components/astro/share-image", () => ({
   renderShareImage: async () => new File([""], "share.png", { type: "image/png" }),
 }));
 
+// The atlas repeats the texts of the page twice; it has its own tests in astro-atlas.test.tsx.
+vi.mock("@/components/astro/Atlas", () => ({ Atlas: () => null }));
+
 const file = (name: string) => JSON.parse(readFileSync(`public/geo/${name}.json`, "utf8"));
 const BG = file("bg");
 const WORLD = file("world");

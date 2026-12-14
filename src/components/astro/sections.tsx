@@ -1,17 +1,18 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { TarotImage } from "@/components/TarotImage";
-import { EXAMPLE_POINTS, EXAMPLE_SUMMARY, EXAMPLE_THEMES } from "@/data/astro-example";
+import { EXAMPLE_SUMMARY } from "@/data/astro-example";
 import { SIGN_GLYPHS } from "@/data/astro-glyphs";
 import { moonTransit, type Chart, type ChartPoint, type PlanetId } from "@/lib/astro";
 import {
   DEATH_NOTE,
   arcanaOf,
   isSignPoint,
-  linksOf,
+  pointReading,
   signReading,
+  themesOf,
+  usesOwnTexts,
   type PickId,
-  type Theme,
 } from "@/lib/astro-reading";
 import {
   ASPECT_NAMES,
@@ -21,6 +22,7 @@ import {
   formatZone,
   inName,
   localClock,
+  longDate,
   ordinalHouse,
   pointOf,
   signNames,
@@ -33,9 +35,6 @@ import { GlyphIcon } from "./ShapeSvg";
 const PENDING = "Прочитът за тази позиция още се пише.";
 const UNCERTAIN =
   "Знакът се сменя през този ден. Без час не може да се каже кой от двата прочита е твоят.";
-
-/** The example's own texts count on its houses, so they need the hour. */
-const usesOwnTexts = (chart: Chart, example: boolean) => example && chart.timeKnown;
 
 export function Plate({
   title,
@@ -143,10 +142,8 @@ const placeInChart = (point: ChartPoint) =>
     ...(point.retrograde ? ["ретрограден"] : []),
   ].join(" · ");
 
-function noteText(chart: Chart, example: boolean, id: PickId) {
-  if (usesOwnTexts(chart, example)) return EXAMPLE_POINTS[id];
-  return isSignPoint(id) ? (signReading(chart, id) ?? UNCERTAIN) : PENDING;
-}
+const noteText = (chart: Chart, example: boolean, id: PickId) =>
+  pointReading(chart, example, id) ?? (isSignPoint(id) ? UNCERTAIN : PENDING);
 
 export function PointNote({
   chart,
@@ -197,7 +194,7 @@ export function Themes({
   onSelect: (id: PlanetId) => void;
 }) {
   const own = usesOwnTexts(chart, example);
-  const themes: Theme[] = own ? EXAMPLE_THEMES : linksOf(chart);
+  const themes = themesOf(chart, example);
   if (themes.length === 0) return null;
   return (
     <Plate
@@ -230,72 +227,84 @@ export function Themes({
   );
 }
 
-export function Tables({ chart }: { chart: Chart }) {
+export function PositionsTable({ chart }: { chart: Chart }) {
   const angles = [
     ["Асцендент", chart.asc],
     ["MC", chart.mc],
   ] as const;
   return (
+    <table>
+      <thead>
+        <tr>
+          <th className="astro-u">Точка</th>
+          <th className="astro-u">Позиция</th>
+          {chart.timeKnown && <th className="astro-u">Дом</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {chart.points.map((point) => (
+          <tr key={point.id}>
+            <td>
+              {POINT_NAMES[point.id]}
+              {point.retrograde && " (R)"}
+            </td>
+            <td>
+              {formatDegree(point.lon)} {SIGN_NAMES[point.sign]}
+              {point.signChange &&
+                ` (${point.signChange.map((sign) => SIGN_NAMES[sign]).join(" → ")})`}
+            </td>
+            {point.house && <td>{point.house}</td>}
+          </tr>
+        ))}
+        {angles.map(
+          ([name, angle]) =>
+            angle && (
+              <tr key={name}>
+                <td>{name}</td>
+                <td>
+                  {formatDegree(angle.lon)} {SIGN_NAMES[angle.sign]}
+                </td>
+                <td>{angle.house}</td>
+              </tr>
+            ),
+        )}
+      </tbody>
+    </table>
+  );
+}
+
+export function AspectsTable({ chart }: { chart: Chart }) {
+  return (
+    <table>
+      <thead>
+        <tr>
+          <th className="astro-u">Най-точни аспекти</th>
+          <th className="astro-u">Орбис</th>
+        </tr>
+      </thead>
+      <tbody>
+        {chart.aspects.slice(0, chart.timeKnown ? 13 : 10).map(({ a, b, type, orb }) => (
+          <tr key={`${a}${b}`}>
+            <td>
+              {POINT_NAMES[a]}, {ASPECT_NAMES[type]}, {POINT_NAMES[b]}
+            </td>
+            <td>{orb.toFixed(2)}°</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export function Tables({ chart }: { chart: Chart }) {
+  return (
     <Plate title="Позиции и аспекти" kicker="За тези, които четат карти">
       <div className="astro-tables">
         <div className="astro-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th className="astro-u">Точка</th>
-                <th className="astro-u">Позиция</th>
-                {chart.timeKnown && <th className="astro-u">Дом</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {chart.points.map((point) => (
-                <tr key={point.id}>
-                  <td>
-                    {POINT_NAMES[point.id]}
-                    {point.retrograde && " (R)"}
-                  </td>
-                  <td>
-                    {formatDegree(point.lon)} {SIGN_NAMES[point.sign]}
-                    {point.signChange &&
-                      ` (${point.signChange.map((sign) => SIGN_NAMES[sign]).join(" → ")})`}
-                  </td>
-                  {point.house && <td>{point.house}</td>}
-                </tr>
-              ))}
-              {angles.map(
-                ([name, angle]) =>
-                  angle && (
-                    <tr key={name}>
-                      <td>{name}</td>
-                      <td>
-                        {formatDegree(angle.lon)} {SIGN_NAMES[angle.sign]}
-                      </td>
-                      <td>{angle.house}</td>
-                    </tr>
-                  ),
-              )}
-            </tbody>
-          </table>
+          <PositionsTable chart={chart} />
         </div>
         <div className="astro-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th className="astro-u">Най-точни аспекти</th>
-                <th className="astro-u">Орбис</th>
-              </tr>
-            </thead>
-            <tbody>
-              {chart.aspects.slice(0, chart.timeKnown ? 13 : 10).map(({ a, b, type, orb }) => (
-                <tr key={`${a}${b}`}>
-                  <td>
-                    {POINT_NAMES[a]}, {ASPECT_NAMES[type]}, {POINT_NAMES[b]}
-                  </td>
-                  <td>{orb.toFixed(2)}°</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <AspectsTable chart={chart} />
         </div>
       </div>
     </Plate>
@@ -304,16 +313,6 @@ export function Tables({ chart }: { chart: Chart }) {
 
 const SOFIA = "Europe/Sofia";
 const sofiaDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: SOFIA }).format(new Date());
-const longDate = (date: string) =>
-  new Intl.DateTimeFormat("bg-BG", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  })
-    .format(new Date(`${date}T12:00:00Z`))
-    .replace(/\s*г\.?$/, "");
-
 /** Today's date in Sofia; known only in the browser, and renewed after midnight. */
 function useSofiaDate() {
   const [date, setDate] = useState<string | null>(null);

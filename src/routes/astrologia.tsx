@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { Atlas } from "@/components/astro/Atlas";
 import { BirthForm } from "@/components/astro/BirthForm";
 import { Elements } from "@/components/astro/Elements";
 import { Moon } from "@/components/astro/Moon";
@@ -109,6 +110,7 @@ function Astrology() {
       <Plate title="Картинка за споделяне" kicker="1080 × 1350">
         <ShareCard chart={chart} />
       </Plate>
+      <Atlas applied={applied} example={example} sky={sky} />
 
       <div className="astro-disclaimer">
         <p className="astro-wrap astro-u">

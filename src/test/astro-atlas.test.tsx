@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Atlas } from "@/components/astro/Atlas";
 import { Elements } from "@/components/astro/Elements";
 import { Moon } from "@/components/astro/Moon";
 import { Planets } from "@/components/astro/Planets";
 import { Sky } from "@/components/astro/Sky";
-import { balanceText, domeOf, solarOf } from "@/components/astro/atlas";
+import { balanceText, domeOf, solarOf } from "@/components/astro/drawings";
 import { moonDisc, moonShareShapes } from "@/components/astro/moon-shapes";
-import { EXAMPLE } from "@/data/astro-example";
+import { EXAMPLE, EXAMPLE_POINTS, EXAMPLE_THEMES } from "@/data/astro-example";
 import { balanceOf, type MoonMonth } from "@/lib/astro";
 import type { Place } from "@/lib/astro-places";
 import { useStars, type StarMap } from "@/lib/astro-stars";
@@ -52,6 +53,14 @@ beforeEach(() => {
     fetched.push(url);
     return { ok: true, json: async () => STARS };
   });
+  // jsdom has no layout; the fit of the pages is checked in a browser.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
 });
 afterEach(() => {
   cleanup();
@@ -311,5 +320,103 @@ describe("the elements section", () => {
       "Най-много: огън и земя (по 4 от 10).",
     );
     expect(listNames(["а", "б", "в"], "или")).toBe("а, б или в");
+  });
+});
+
+describe("the whole chart as A4 pages", () => {
+  const ready = { stars: STARS, failed: false, retry: () => {} };
+  const show = (value: AppliedChart, sample: boolean, sky: ReturnType<typeof useStars> = ready) =>
+    render(<Atlas applied={value} example={sample} sky={sky} />);
+  const printed = () => [...document.querySelectorAll<HTMLElement>("body > .astro-print > div")];
+  const feet = () =>
+    printed().map((page) =>
+      [...page.querySelector(".astro-sheet-foot")!.children].map((part) => part.textContent),
+    );
+
+  it("prints six light pages outside the page and previews the same ones", () => {
+    const print = vi.fn();
+    vi.stubGlobal("print", print);
+    show(example(), true);
+    expect(screen.getByText("PDF · A4 · 6 страници")).toBeInTheDocument();
+    expect(feet()).toEqual(
+      [1, 2, 3, 4, 5, 6].map((page) => ["ОРАКУЛ · 15.03.1990, 14:30, СОФИЯ", `${page} / 6`]),
+    );
+    const previews = screen.getAllByRole("img", { name: /^Страница \d: / });
+    expect(previews.map((page) => page.getAttribute("aria-label"))).toEqual([
+      "Страница 1: Корица",
+      "Страница 2: Теми и аркани",
+      "Страница 3: Позиция по позиция",
+      "Страница 4: Небето",
+      "Страница 5: Луната и планетите",
+      "Страница 6: Стихии и таблици",
+    ]);
+    previews.forEach((page, i) => {
+      expect(page.textContent).toBe(printed()[i]!.textContent);
+      expect(page).toHaveClass("astro-light");
+    });
+    expect(document.querySelector(".astro-print")).toHaveClass("astro-light");
+    // Two copies of every drawing must not share an id.
+    const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    fireEvent.click(screen.getByRole("button", { name: "Изтегли целия хороскоп (PDF)" }));
+    expect(print).toHaveBeenCalledOnce();
+    expect(fetched).toEqual([]);
+  });
+
+  it("keeps the example's own texts for the example", () => {
+    show(example(), true);
+    const [, themes, points] = printed().map((page) => page.textContent!);
+    expect(themes).toContain("Три водещи теми");
+    for (const { title, text, question } of EXAMPLE_THEMES)
+      for (const part of [title, text, question]) expect(themes).toContain(part);
+    for (const part of ["Трите аркана", "XVIII · СЛЪНЦЕ В РИБИ", "не буквална смърт"])
+      expect(themes).toContain(part);
+    for (const text of Object.values(EXAMPLE_POINTS)) expect(points).toContain(text);
+    expect(points).toContain("24°39′ · IX дом");
+  });
+
+  it("prints only the points that have a text, and links only when there are any", () => {
+    show(applied("1985-07-15", "08:00", SYDNEY), false);
+    const titles = [...printed()[2]!.querySelectorAll("h3")].map((title) => title.textContent!);
+    expect(titles.map((title) => title.split(" ")[0])).toEqual([
+      "Слънце",
+      "Луна",
+      "Асцендент",
+      "Меркурий",
+      "Венера",
+      "Марс",
+    ]);
+    expect(document.body.textContent).not.toContain("още се пише");
+    expect(document.body.textContent).not.toContain("Три водещи теми");
+    cleanup();
+    show(applied("1970-05-21", null), false);
+    expect(document.body.textContent).not.toContain("Връзки в картата");
+    expect(screen.getByRole("img", { name: "Страница 2: Аркани" })).toBeInTheDocument();
+    expect(printed()[1]!.textContent).toContain("Четирите аркана");
+  });
+
+  it("leaves the sky out without an hour and numbers what is left", () => {
+    show(applied("1990-03-17", null), false, { ...ready, stars: null });
+    expect(screen.getByText("PDF · A4 · 5 страници")).toBeInTheDocument();
+    expect(feet()).toEqual(
+      [1, 2, 3, 4, 5].map((page) => ["ОРАКУЛ · 17.03.1990, БЕЗ ЧАС, СОФИЯ", `${page} / 5`]),
+    );
+    const [cover, , points] = printed().map((page) => page.textContent!);
+    expect(cover).toContain("17 МАРТ 1990 · БЕЗ ЧАС · СОФИЯ");
+    expect(cover).toContain("Скорпион или Стрелец");
+    expect(cover).toContain("2°30′ Стрелец по обяд");
+    expect(cover).not.toContain("АСЦЕНДЕНТ");
+    // The Moon changes sign that day, so neither text is hers.
+    expect(points).not.toContain("Луна");
+    expect(document.body.textContent).not.toContain("Небето над");
+    expect(screen.getByRole("button", { name: /PDF/ })).toBeEnabled();
+  });
+
+  it("waits for the stars, and offers another try when they fail", () => {
+    const retry = vi.fn();
+    show(example(), true, { stars: null, failed: true, retry });
+    expect(screen.getByRole("button", { name: /PDF/ })).toBeDisabled();
+    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Опитай пак" }));
+    expect(retry).toHaveBeenCalledOnce();
   });
 });

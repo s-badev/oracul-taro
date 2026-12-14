@@ -3,7 +3,7 @@ import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/data/astro-glyphs";
 import { balanceOf, type Balance, type Chart } from "@/lib/astro";
 import { ELEMENT_NAMES, POINT_NAMES, SIGN_NAMES } from "@/lib/astro-view";
 import { GlyphIcon } from "./ShapeSvg";
-import { balanceText, skippedText } from "./atlas";
+import { balanceText, skippedText } from "./drawings";
 import { Plate } from "./sections";
 
 const QUALITIES = ["Кардинални", "Фиксирани", "Мутабилни"];

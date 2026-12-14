@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { OUTER } from "@/lib/astro";
 import { ORBIT_NAMES, inName, pointOf, signNames, type AppliedChart } from "@/lib/astro-view";
 import { Shapes } from "./ShapeSvg";
-import { hourNote, solarLabel, solarOf, type SolarPlanet } from "./atlas";
+import { hourNote, solarLabel, solarOf, type SolarPlanet } from "./drawings";
 import { Plate } from "./sections";
 import type { Solar, SolarView } from "./solar-shapes";
 import { useNarrow } from "./use-narrow";

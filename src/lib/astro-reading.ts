@@ -1,3 +1,4 @@
+import { EXAMPLE_POINTS, EXAMPLE_THEMES } from "@/data/astro-example";
 import { ASPECT_READINGS, SIGN_READINGS } from "@/data/astro-readings";
 import type { Chart, PlanetId } from "@/lib/astro";
 import type { TarotCard } from "@/data/tarot";
@@ -29,6 +30,15 @@ export function signReading(chart: Chart, id: SignPointId) {
   return sign === null ? null : SIGN_READINGS[id][sign]!;
 }
 
+/** The example's own texts count on its houses, so they need the hour. */
+export const usesOwnTexts = (chart: Chart, example: boolean) => example && chart.timeKnown;
+
+/** The text of a point, or null when there is none for it or its sign is not certain. */
+export function pointReading(chart: Chart, example: boolean, id: PickId) {
+  if (usesOwnTexts(chart, example)) return EXAMPLE_POINTS[id];
+  return isSignPoint(id) ? signReading(chart, id) : null;
+}
+
 export interface Theme {
   title: string;
   from: PlanetId[];
@@ -52,6 +62,10 @@ export function linksOf(chart: Chart): Theme[] {
     })
     .slice(0, 3);
 }
+
+/** Three written themes for the example; for any other chart its aspects, maybe none. */
+export const themesOf = (chart: Chart, example: boolean): Theme[] =>
+  usesOwnTexts(chart, example) ? EXAMPLE_THEMES : linksOf(chart);
 
 export const DEATH_NOTE = "Означава промяна и край на един етап, не буквална смърт.";
 

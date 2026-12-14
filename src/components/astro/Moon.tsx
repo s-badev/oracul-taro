@@ -11,7 +11,7 @@ import {
 } from "@/lib/astro-view";
 import { Shapes } from "./ShapeSvg";
 import { SharePicture } from "./ShareCard";
-import { hourNote, monthLineOf, monthOf } from "./atlas";
+import { hourNote, monthLineOf, monthOf } from "./drawings";
 import { moonDisc, moonShareShapes } from "./moon-shapes";
 import { Plate } from "./sections";
 import { useNarrow } from "./use-narrow";
