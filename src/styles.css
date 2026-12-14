@@ -55,6 +55,8 @@
   --hero-gold: oklch(0.82 0.09 74); --hero-line: oklch(0.52 0.06 58);
   --stage: oklch(0.28 0.045 28); --stage-end: oklch(0.23 0.024 43);
   --shadow-art: 0 12px 28px oklch(0.1 0.015 30 / 0.3);
+  --astro-lit: oklch(0.985 0.018 85); --astro-mare: oklch(0.78 0.05 72);
+  --astro-shade: oklch(0.34 0.03 50); --astro-hatch: oklch(0.56 0.04 60);
 }
 .dark {
   --background: oklch(0.19 0.006 70); --page: oklch(0.23 0.014 63);
@@ -67,6 +69,8 @@
   --gold: oklch(0.82 0.09 74); --gold-soft: oklch(0.64 0.064 65);
   --border: oklch(0.34 0.025 65); --input: var(--border); --ring: var(--gold);
   --destructive: oklch(0.73 0.13 28);
+  --astro-lit: oklch(0.93 0.027 78); --astro-mare: oklch(0.62 0.045 70);
+  --astro-shade: oklch(0.17 0.008 60); --astro-hatch: oklch(0.38 0.03 65);
 }
 
 @layer base {
@@ -525,26 +529,9 @@ html { scroll-padding-top: 100px; }
   .mobile-nav { max-height: calc(100dvh - 64px); }
 }
 
-/* Star atlas: /astrologia keeps its own night palette in both themes, header included. */
-.astro-night {
-  --background: #0b0f17; --page: #0e1420; --foreground: #e4e6ea;
-  --card: var(--page); --card-foreground: var(--foreground);
-  --popover: var(--page); --popover-foreground: var(--foreground);
-  --primary: #7fa8c9; --primary-foreground: #0b0f17;
-  --secondary: #0e1420; --secondary-foreground: var(--foreground);
-  --muted: var(--secondary); --muted-foreground: #9aa3b5;
-  --accent: var(--secondary); --accent-foreground: var(--foreground);
-  --gold: #7fa8c9; --gold-soft: #9aa3b5;
-  --border: #3a4356; --input: var(--border); --ring: var(--gold);
-  --astro-lit: #d9dde4; --astro-mare: #5e687d; --astro-shade: #0b0f17; --astro-hatch: #3a4356;
-  --color-background: var(--background); --color-page: var(--page); --color-foreground: var(--foreground);
-  --color-primary: var(--primary); --color-muted-foreground: var(--muted-foreground); --color-border: var(--border);
-  --color-gold: var(--gold); --color-gold-soft: var(--gold-soft);
-  color-scheme: dark; background: var(--background); color: var(--foreground);
-}
-body:has(.astro-night) { background: #0b0f17; }
-.astro-night .site-main { width: 100%; padding-top: 0; }
-.astro-night .site-nav a[aria-current=page] { color: var(--foreground); }
+/* Star atlas: /astrologia takes the theme of the site; only its width is its own. */
+.site-shell-wide .site-main { width: 100%; padding-top: 0; }
+.site-shell-wide .site-main + footer { margin-top: 40px; }
 .astro-page { font: 400 16px/1.65 var(--font-serif); }
 .astro-page :is(h1, h2, h3) { font-weight: 600; line-height: 1.12; text-wrap: balance; }
 .astro-page :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
@@ -672,7 +659,6 @@ body:has(.astro-night) { background: #0b0f17; }
 .astro-disclaimer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border); }
 .astro-disclaimer p + p { margin-top: 8px; }
 .astro-disclaimer a { text-decoration: underline; text-underline-offset: 3px; }
-.astro-night .site-main + footer { margin-top: 40px; }
 @media (max-width: 860px) {
   .astro-three { grid-template-columns: 1fr; gap: 20px; }
   .astro-big, .astro-big:first-child { padding: 0 0 18px; border-left: 0; border-bottom: 1px solid var(--border); }

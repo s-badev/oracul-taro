@@ -79,7 +79,7 @@ function draw(context: CanvasRenderingContext2D, shape: Shape, color: Record<Ton
   context.restore();
 }
 
-/** Draws a share picture to a PNG. `themed` is any element inside the night palette. */
+/** Draws a share picture to a PNG. `themed` is any element that has the colours of the theme. */
 export async function renderShareImage(
   shapes: Shape[],
   fileName: string,
