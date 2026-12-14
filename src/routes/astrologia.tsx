@@ -118,7 +118,7 @@ function Astrology() {
           или финансов съветник.
         </p>
         <p className="astro-wrap astro-u">
-          Рождените данни остават в браузъра ти. Градове и координати:{" "}
+          Рождените данни остават в браузъра ти. Градове, села и координати:{" "}
           <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">
             GeoNames
           </a>

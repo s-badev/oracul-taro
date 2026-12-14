@@ -68,7 +68,7 @@ flowchart TD
 | Чакри | [`/chakri`](https://oracul-taro.lovable.app/chakri) | Фигура със седем избираеми точки |
 | Моят алманах | [`/dnevnik`](https://oracul-taro.lovable.app/dnevnik) | Разклади, дневни карти и любими |
 | Мистерии | [`/misterii`](https://oracul-taro.lovable.app/misterii) | Четива и статии на `/misterii/:slug` |
-| Астрология | [`/astrologia`](https://oracul-taro.lovable.app/astrologia) | Натална карта; градове от [GeoNames](https://www.geonames.org/), CC BY 4.0; символи от DejaVu Sans ([лиценз](public/licenses/dejavu-fonts.txt)); небе, Луна, планети и стихии за всяка карта, звезди от [d3-celestial](https://github.com/ofrohn/d3-celestial), BSD-3-Clause ([лиценз](public/licenses/d3-celestial.txt)); целият хороскоп като PDF през печата на браузъра |
+| Астрология | [`/astrologia`](https://oracul-taro.lovable.app/astrologia) | Натална карта; градове и села от [GeoNames](https://www.geonames.org/), CC BY 4.0; символи от DejaVu Sans ([лиценз](public/licenses/dejavu-fonts.txt)); небе, Луна, планети и стихии за всяка карта, звезди от [d3-celestial](https://github.com/ofrohn/d3-celestial), BSD-3-Clause ([лиценз](public/licenses/d3-celestial.txt)); целият хороскоп като PDF през печата на браузъра |
 | Как да заредиш камък | [`/zarezhdane`](https://oracul-taro.lovable.app/zarezhdane) | Стъпки за личен ритуал |
 
 ---

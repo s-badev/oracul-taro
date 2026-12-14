@@ -59,6 +59,12 @@ const CYRILLIC_BY_ID = {
   13060412: "Елхово",
 };
 
+/** Villages that GeoNames lists in Bulgarian under the name of their neighbour. */
+const OWN_NAME_BY_ID = {
+  726599: "Ширината",
+  732251: "Димовци",
+};
+
 /** Names still found in older birth certificates, so that searching for them works. */
 const FORMER_NAMES = {
   Варна: "Сталин",
@@ -109,7 +115,9 @@ function build(places, regionOf) {
     zones,
     // [name, Latin name or "", region, latitude, longitude, zone, other names...]
     places: sorted.map((p) => {
-      const aliases = bgNames(p.id).filter((name) => name.toLowerCase() !== p.label.toLowerCase());
+      const aliases = OWN_NAME_BY_ID[p.id]
+        ? []
+        : bgNames(p.id).filter((name) => name.toLowerCase() !== p.label.toLowerCase());
       if (p.country === "BG" && p.population > 15000 && FORMER_NAMES[p.label])
         aliases.push(FORMER_NAMES[p.label]);
       const latin = search(p.ascii) === search(p.label) ? "" : p.ascii;
@@ -127,6 +135,58 @@ function build(places, regionOf) {
   };
 }
 
+const distance = (a, b) => {
+  const rad = Math.PI / 180;
+  const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+  return 6371 * Math.hypot(x, (b.lat - a.lat) * rad);
+};
+
+/** Two records of one name in one municipality, closer than this, are the same place. */
+const SAME_PLACE_KM = 10;
+const municipalityKey = (p) => `${p.label.toLowerCase()}|${p.admin1}|${p.admin2}`;
+
+/** Keeps the most populous record of every place; between equals, one that is still inhabited. */
+function withoutRepeats(places) {
+  const deserted = (p) => Number(GONE.has(p.kind) || p.kind === "PPLL");
+  const sorted = [...places].sort(
+    (a, b) => b.population - a.population || deserted(a) - deserted(b) || a.id - b.id,
+  );
+  const kept = new Map();
+  for (const p of sorted) {
+    const same = kept.get(municipalityKey(p)) ?? [];
+    if (same.some((other) => distance(p, other) < SAME_PLACE_KM)) continue;
+    kept.set(municipalityKey(p), [...same, p]);
+  }
+  return [...kept.values()].flat();
+}
+
+/** „край Леново“ for namesakes in one municipality that lie too far apart to be one place. */
+function neighbourOf(places) {
+  const count = new Map();
+  for (const p of places) count.set(municipalityKey(p), (count.get(municipalityKey(p)) ?? 0) + 1);
+  return (p) => {
+    if (count.get(municipalityKey(p)) < 2) return "";
+    const others = places.filter((o) => o !== p && !GONE.has(o.kind) && o.kind !== "PPLL");
+    const nearest = others.reduce((a, b) => (distance(p, b) < distance(p, a) ? b : a));
+    return `край ${nearest.label}, `;
+  };
+}
+
+/** Some records are only notes: „Redford DUPLICATE OF https://www.geonames.org/5006917/…“. */
+const DUPLICATE_NOTE = /\s*\bDUPLICATE OF\b.*?(?:geonames\.org\/(\d+)\S*)?$/i;
+
+/** Cleans such names and leaves the record out when the one it repeats is in the list. */
+function withoutDuplicateNotes(places) {
+  const ids = new Set(places.map((p) => p.id));
+  return places
+    .filter((p) => !ids.has(DUPLICATE_NOTE.exec(p.name)?.[1]))
+    .map((p) => ({
+      ...p,
+      name: p.name.replace(DUPLICATE_NOTE, ""),
+      ascii: p.ascii.replace(DUPLICATE_NOTE, ""),
+    }));
+}
+
 /** Appends a wider unit to the region when two places would otherwise read the same. */
 function disambiguate(places, regionOf, detailOf) {
   const count = new Map();
@@ -141,14 +201,19 @@ function disambiguate(places, regionOf, detailOf) {
 // Bulgaria: every populated place except city districts (PPLX).
 const bgAll = rows("BG.txt").map(place);
 const missing = [];
-const bgPlaces = bgAll
+const bgNamed = bgAll
   .filter((p) => p.featureClass === "P" && p.kind !== "PPLX")
   .flatMap((p) => {
     const label =
-      bgNames(p.id)[0] ?? p.alternates.find((name) => CYRILLIC.test(name)) ?? CYRILLIC_BY_ID[p.id];
+      OWN_NAME_BY_ID[p.id] ??
+      bgNames(p.id)[0] ??
+      p.alternates.find((name) => CYRILLIC.test(name)) ??
+      CYRILLIC_BY_ID[p.id];
     if (!label) missing.push(`${p.id} ${p.name} ${p.kind}`);
     return label ? [{ ...p, label: spelling(label) }] : [];
   });
+const bgPlaces = withoutRepeats(bgNamed);
+const neighbour = neighbourOf(bgPlaces);
 const unit = (kind, code) => {
   const found = bgAll.find((p) => p.kind === kind && code(p));
   return found && (bgNames(found.id)[0] ?? found.name);
@@ -171,7 +236,7 @@ const oblast = (p) => {
 const bg = build(
   bgPlaces,
   disambiguate(bgPlaces, oblast, (p) =>
-    municipalities.get(p.admin2) ? `общ. ${municipalities.get(p.admin2)}` : "",
+    municipalities.get(p.admin2) ? `${neighbour(p)}общ. ${municipalities.get(p.admin2)}` : "",
   ),
 );
 
@@ -182,8 +247,7 @@ const countryName = (code) => {
   return (row && currentBgName(row[16])) ?? row?.[4] ?? code;
 };
 const admin1 = new Map(rows("admin1CodesASCII.txt").map((row) => [row[0], row]));
-const worldPlaces = rows("cities15000.txt")
-  .map(place)
+const worldPlaces = withoutDuplicateNotes(rows("cities15000.txt").map(place))
   .filter((p) => p.country !== "BG" && !GONE.has(p.kind))
   .map((p) => ({ ...p, label: currentBgName(p.id) ?? p.name }));
 const world = build(

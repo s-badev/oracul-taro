@@ -69,7 +69,8 @@ export function Atlas({
       <p>
         Колелото, прочитът, {applied.chart.timeKnown && "небето, "}Луната, планетите и таблиците в
         един атлас. Файлът съдържа твоите{" "}
-        {applied.chart.timeKnown ? "дата, час и град" : "дата и град"}, затова е само за теб.
+        {applied.chart.timeKnown ? "дата, час и място на раждане" : "дата и място на раждане"},
+        затова е само за теб.
       </p>
       <div className="astro-actions">
         <button

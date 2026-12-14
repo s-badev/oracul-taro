@@ -34,7 +34,7 @@ function describe(error: ChartError, timeKnown: boolean): Problem {
             message:
               "Този час не съществува на тази дата: тогава часовникът е бил преместен напред. Провери часа.",
           }
-        : { field: "date", message: "Тази дата е пропусната в календара на избрания град." };
+        : { field: "date", message: "Тази дата е пропусната в календара на мястото на раждане." };
     case "ambiguous_time":
       return {
         field: "time",
@@ -89,7 +89,7 @@ export function BirthForm({
         (entries) => exactPlace(entries, city.text),
         () => null,
       );
-    if (!place) return setProblem({ field: "city", message: "Избери град от списъка." });
+    if (!place) return setProblem({ field: "city", message: "Избери град или село от списъка." });
 
     const { input, result } = chartFor(place, { date: isoDate, time: isoTime, houseSystem, fold });
     if (!result.ok) return setProblem(describe(result.error, !withoutTime));

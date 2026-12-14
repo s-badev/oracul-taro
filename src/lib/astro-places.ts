@@ -28,6 +28,12 @@ const key = (text: string) =>
     .replace(/[\s.'’-]+/g, " ")
     .trim();
 
+/**
+ * What the visitor is looking for, without the „с.“, „село“, „гр.“ or „град“ often written before
+ * it. Only a separate word is dropped: „Градец“ stays whole.
+ */
+const queryKey = (text: string) => key(text).replace(/^(?:с|село|гр|град) (?=.)/, "");
+
 export function readPlaces(file: PlaceFile): Entry[] {
   return file.places.map(([name, latin, region, lat, lon, zone, ...aliases]) => ({
     place: { name, region: file.regions[region]!, lat, lon, timeZone: file.zones[zone]! },
@@ -54,7 +60,7 @@ function load(name: "bg" | "world") {
 export const loadPlaces = async () => (await Promise.all([load("bg"), load("world")])).flat();
 
 export function searchPlaces(entries: Entry[], query: string, limit = 10): Place[] {
-  const wanted = key(query);
+  const wanted = queryKey(query);
   if (!wanted) return [];
   const tiers: Place[][] = [[], [], []];
   for (const { place, keys } of entries) {
@@ -72,7 +78,7 @@ export function searchPlaces(entries: Entry[], query: string, limit = 10): Place
 
 /** The place meant by text typed without picking from the list, if only one can be meant. */
 export function exactPlace(entries: Entry[], query: string): Place | null {
-  const wanted = key(query);
+  const wanted = queryKey(query);
   const found = entries.filter(({ keys }) => keys.includes(wanted));
   return found.length === 1 ? found[0]!.place : null;
 }

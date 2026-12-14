@@ -34,11 +34,11 @@ export function CityField({
   const results = open && !value.place && entries ? searchPlaces(entries, value.text) : [];
   const showing = open && !value.place && value.text.trim() !== "";
   const message = failed
-    ? "Списъкът с градове не се зареди. Провери връзката и опитай пак."
+    ? "Списъкът с градове и села не се зареди. Провери връзката и опитай пак."
     : !entries
-      ? "Зареждам градовете…"
+      ? "Зареждам градовете и селата…"
       : results.length === 0
-        ? "Няма такова място в списъка. Избери най-близкия по-голям град."
+        ? "Няма такова място в списъка. Избери най-близкия град или село."
         : null;
 
   const choose = (place: Place) => {
@@ -54,7 +54,7 @@ export function CityField({
   return (
     <div className="astro-field astro-city">
       <label className="astro-u" htmlFor="astro-city">
-        Град
+        Град или село
       </label>
       <input
         id="astro-city"
@@ -95,7 +95,7 @@ export function CityField({
       />
       {showing && (
         <div className="astro-places" onPointerDown={(event) => event.preventDefault()}>
-          <ul id={id} role="listbox" aria-label="Градове" ref={list}>
+          <ul id={id} role="listbox" aria-label="Градове и села" ref={list}>
             {results.map((place, i) => (
               <li
                 key={`${place.lat} ${place.lon}`}

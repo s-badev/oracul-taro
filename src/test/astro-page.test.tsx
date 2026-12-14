@@ -100,6 +100,52 @@ describe("place lists", () => {
     expect(exactPlace(entries, "Ново село")).toBeNull();
     expect(exactPlace(entries, "Пловдив")).toMatchObject({ name: "Пловдив" });
   });
+
+  it("ignores „село“ and „град“ before a name, but not inside it", () => {
+    const names = (query: string) => searchPlaces(entries, query).map(({ name }) => name);
+    for (const query of [
+      "с. Арбанаси",
+      "с.Арбанаси",
+      "с Арбанаси",
+      "село Арбанаси",
+      "С. АРБАНАСИ",
+    ]) {
+      expect(names(query)[0]).toBe("Арбанаси");
+      expect(exactPlace(entries, query)).toMatchObject({ region: "обл. Велико Търново" });
+    }
+    for (const query of ["гр. Варна", "гр.Варна", "гр Варна", "град Варна", "Град варна"])
+      expect(exactPlace(entries, query)).toMatchObject({ name: "Варна", region: "обл. Варна" });
+    expect(new Set(names("Градец").slice(0, 3))).toEqual(new Set(["Градец"]));
+    for (const query of ["с. Градец", "гр. Градец"]) expect(names(query)).toEqual(names("Градец"));
+    for (const name of ["Градище", "Селановци", "Сопот", "Ново село"])
+      expect(names(name)[0]).toBe(name);
+    // The bare word is still a search of its own.
+    expect(names("град")[0]).toMatch(/^Град/);
+    expect(names("с").length).toBe(10);
+  });
+
+  it("lists no two Bulgarian places that look the same", () => {
+    const seen = readPlaces(BG).map(({ place }) => `${place.name}, ${place.region}`.toLowerCase());
+    expect(seen.filter((text, i) => seen.indexOf(text) !== i)).toEqual([]);
+
+    const regions = (name: string) =>
+      searchPlaces(entries, name)
+        .filter((place) => place.name === name)
+        .map(({ region }) => region);
+    // 5.5 km apart: one place. 32 km apart: two places, told apart by a neighbouring village.
+    expect(regions("Костенец")).toEqual(["Софийска област"]);
+    expect(regions("Извор")).toContain("край Храбрино, общ. Родопи, обл. Пловдив");
+    expect(regions("Извор")).toContain("край Леново, общ. Родопи, обл. Пловдив");
+    // Two records of Aheloy are 170 m apart; the one with a population stays.
+    expect(searchPlaces(entries, "Ахелой")).toMatchObject([{ lat: 42.6499, lon: 27.6484 }]);
+    // GeoNames calls this village by the name of the town next to it.
+    expect(regions("Димовци")).toContain("обл. Стара Загора");
+  });
+
+  it("has no GeoNames remarks in the names", () => {
+    expect(JSON.stringify([BG.places, WORLD.places])).not.toMatch(/DUPLICATE|https?:/i);
+    expect(searchPlaces(entries, "Redford")).toMatchObject([{ name: "Redford", region: "САЩ" }]);
+  });
 });
 
 describe("reading the form", () => {
@@ -402,7 +448,7 @@ describe("/astrologia", () => {
 
   it("lets the keyboard pick a city and a planet", async () => {
     render(<Page />);
-    const city = field("Град");
+    const city = field("Град или село");
     fireEvent.focus(city);
     fireEvent.change(city, { target: { value: "пловд" } });
     const list = await screen.findByRole("listbox");
@@ -411,6 +457,18 @@ describe("/astrologia", () => {
     expect(city.value).toBe("Пловдив");
     fireEvent.keyDown(screen.getByRole("button", { name: /^Сатурн в/ }), { key: "Enter" });
     expect(screen.getByRole("heading", { name: "Сатурн в Козирог" })).toBeInTheDocument();
+  });
+
+  it("draws the chart of a village typed with „с.“ and never picked from the list", async () => {
+    render(<Page />);
+    type("Град или село", "няма такова");
+    submit();
+    expect(await screen.findByText("Избери град или село от списъка.")).toBeInTheDocument();
+    type("Град или село", "с. Арбанаси");
+    submit();
+    expect(await screen.findByText(/^14:30 местно в Арбанаси/)).toBeInTheDocument();
+    expect(field("Град или село").value).toBe("Арбанаси");
+    expect(screen.getByRole("heading", { name: "Небето над Арбанаси" })).toBeInTheDocument();
   });
 
   it("keeps birth data out of anything a plain form submission would send", () => {
