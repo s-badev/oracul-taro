@@ -142,6 +142,21 @@ describe("place lists", () => {
     expect(regions("Димовци")).toContain("обл. Стара Загора");
   });
 
+  it("spells the corrected villages right and still finds Гюешево by its GeoNames spelling", () => {
+    const names = readPlaces(BG).map(({ place }) => place.name);
+    for (const name of ["Минерални бани", "Нареченски бани", "Старозагорски бани"])
+      expect(names.filter((other) => other.toLowerCase() === name.toLowerCase())).toEqual([name]);
+    expect(names.filter((name) => /^широка лъка$/i.test(name))).toEqual([
+      "Широка лъка",
+      "Широка лъка",
+    ]);
+    expect(names).not.toContain("Гюшево");
+    for (const query of ["Гюешево", "с. Гюешево", "Гюшево"])
+      expect(searchPlaces(entries, query)).toMatchObject([
+        { name: "Гюешево", region: "обл. Кюстендил" },
+      ]);
+  });
+
   it("has no GeoNames remarks in the names", () => {
     expect(JSON.stringify([BG.places, WORLD.places])).not.toMatch(/DUPLICATE|https?:/i);
     expect(searchPlaces(entries, "Redford")).toMatchObject([{ name: "Redford", region: "САЩ" }]);

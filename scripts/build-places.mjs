@@ -76,8 +76,12 @@ const FORMER_NAMES = {
 
 /** GeoNames capitalises every word; Bulgarian does so only for proper names. */
 const COMMON_NOUN =
-  / (Махала|Дол|Село|Извор|Поле|Могила|Колиби|Река|Поляна|Чифлик|Вода|Камък|Бара|Кладенец|Баня|Бряг|Ливада|Рид|Връх|Вир|Гора)(?= |$)/g;
+  / (Махала|Дол|Село|Извор|Поле|Могила|Колиби|Река|Поляна|Чифлик|Вода|Камък|Бара|Кладенец|Баня|Бряг|Ливада|Рид|Връх|Вир|Гора|Бани)(?= |$)/g;
+
+/** Names that GeoNames misspells. */
+const CORRECTED = { Гюшево: "Гюешево", "Широка Лъка": "Широка лъка" };
 const spelling = (name) =>
+  CORRECTED[name] ??
   (name[0].toUpperCase() + name.slice(1)).replace(COMMON_NOUN, (word) => word.toLowerCase());
 
 /** Bulgarian names by GeoNames id: current names first, the preferred one at the front. */
