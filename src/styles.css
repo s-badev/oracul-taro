@@ -693,6 +693,7 @@ html { scroll-padding-top: 100px; }
 .astro-get p { font-size: 14px; color: var(--muted-foreground); }
 .astro-disclaimer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border); }
 .astro-disclaimer p + p { margin-top: 8px; }
+.astro-disclaimer p { text-align: center; }
 .astro-disclaimer a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 900px) {
   .astro-signs { grid-template-columns: repeat(3, 1fr); }
