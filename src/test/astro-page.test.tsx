@@ -354,6 +354,7 @@ describe("/astrologia", () => {
     );
     expect(document.getElementById("astro-result")).toBeNull();
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([
+      "Какво е това?",
       "Изчисли картата",
     ]);
     expect(screen.getByText(/повод за самонаблюдение, не прогноза/)).toBeInTheDocument();

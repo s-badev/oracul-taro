@@ -48,6 +48,28 @@ function describe(error: ChartError, timeKnown: boolean): Problem {
   }
 }
 
+/** What the two house systems do, under the form. */
+const HousesHelp = () => (
+  <div id="astro-houses-help" className="astro-houses-help">
+    <p>
+      <b>Домовете</b> са 12-те области от живота в картата: личност, пари, дом, партньорства,
+      кариера и т.н. Двете системи ги делят по различен начин.
+    </p>
+    <p>
+      <b>Placidus:</b> къщите са с различна големина и се смятат от точния час. Най-често
+      използваната система, затова е избрана по подразбиране.
+    </p>
+    <p>
+      <b>Цели знаци:</b> къщите са равни, по един знак всяка. Зависи по-малко от точната минута,
+      затова е по-подходяща, ако часът ти е приблизителен.
+    </p>
+    <p>
+      Знаците на планетите и аспектите не се променят. Променя се само в коя къща попада всяка
+      планета.
+    </p>
+  </div>
+);
+
 export function BirthForm({
   applied,
   onApply,
@@ -61,6 +83,7 @@ export function BirthForm({
   const [city, setCity] = useState<CityValue>({ text: "", place: null });
   const [houseSystem, setHouseSystem] = useState<HouseSystem>("placidus");
   const [unknown, setUnknown] = useState(false);
+  const [housesHelp, setHousesHelp] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const form = useRef<HTMLFormElement>(null);
 
@@ -162,9 +185,20 @@ export function BirthForm({
           describedBy={help("city")}
         />
         <div className="astro-field">
-          <label className="astro-u" htmlFor="astro-houses">
-            Домове
-          </label>
+          <div className="astro-field-head">
+            <label className="astro-u" htmlFor="astro-houses">
+              Домове
+            </label>
+            <button
+              type="button"
+              className="astro-what"
+              aria-expanded={housesHelp}
+              aria-controls="astro-houses-help"
+              onClick={() => setHousesHelp((open) => !open)}
+            >
+              Какво е това?
+            </button>
+          </div>
           <select
             id="astro-houses"
             value={houseSystem}
@@ -178,6 +212,7 @@ export function BirthForm({
           Изчисли картата
         </button>
       </form>
+      {housesHelp && <HousesHelp />}
       {problem && (
         <div id="astro-problem" className="astro-error" role="alert">
           <p>{problem.message}</p>

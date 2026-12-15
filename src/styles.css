@@ -819,6 +819,12 @@ html { scroll-padding-top: 100px; }
 
 /* Phones, also with the text of the system enlarged. */
 .astro-field label { margin-bottom: 5px; }
+.astro-field-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin-bottom: 5px; }
+.astro-field-head label { margin-bottom: 0; }
+.astro-what { padding: 0; font: 500 12px/1.5 var(--font-sans); color: var(--gold); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+.astro-houses-help { margin-top: 14px; padding: 18px 22px; border: 1px solid var(--border); background: var(--page); font: 400 15px/1.6 var(--font-serif); text-align: left; }
+.astro-houses-help p + p { margin-top: 10px; }
+.astro-houses-help p:last-child { color: var(--muted-foreground); }
 .astro-page .astro-field :is(input, select):focus-visible { outline-offset: 0; }
 .astro-split > * { min-width: 0; }
 .astro-short { display: none; }
