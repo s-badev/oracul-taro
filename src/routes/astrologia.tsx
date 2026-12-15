@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Atlas } from "@/components/astro/Atlas";
 import { BirthForm } from "@/components/astro/BirthForm";
 import { Elements } from "@/components/astro/Elements";
+import { InAppNotice } from "@/components/astro/InApp";
 import { Intro } from "@/components/astro/Intro";
 import { Moon } from "@/components/astro/Moon";
 import { Planets } from "@/components/astro/Planets";
@@ -106,6 +107,7 @@ function Astrology() {
 
   return (
     <div className="astro-page">
+      <InAppNotice />
       <section className="astro-wrap astro-intro">
         <h1>Небето в часа на твоето раждане</h1>
         <p className="astro-lead">

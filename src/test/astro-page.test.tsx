@@ -376,7 +376,8 @@ describe("/astrologia", () => {
 
   it("scrolls to the result from the first chart on, but not when only the hour is dropped", async () => {
     await draw("15.03.1990", "14:30");
-    expect(scrolled).toEqual(["astro-result"]);
+    // Effects run a moment after the result is on the page.
+    await waitFor(() => expect(scrolled).toEqual(["astro-result"]));
     expect(fetched.filter((url) => url.includes("stars"))).toHaveLength(1);
     fireEvent.click(unknown());
     await screen.findByText("Асцендент: неизвестен");

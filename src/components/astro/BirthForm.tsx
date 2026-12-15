@@ -6,6 +6,8 @@ import {
   formatZone,
   readDate,
   readTime,
+  typedDate,
+  typedTime,
   writeDate,
   type AppliedChart,
 } from "@/lib/astro-view";
@@ -133,7 +135,7 @@ export function BirthForm({
             inputMode="numeric"
             placeholder="ДД.ММ.ГГГГ"
             value={date}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={(event) => setDate(typedDate(date, event.target.value))}
             aria-invalid={problem?.field === "date"}
             aria-describedby={help("date")}
           />
@@ -148,7 +150,7 @@ export function BirthForm({
             placeholder="ЧЧ:ММ"
             value={unknown ? "неизвестен" : time}
             readOnly={unknown}
-            onChange={(event) => setTime(event.target.value)}
+            onChange={(event) => setTime(typedTime(time, event.target.value))}
             aria-invalid={problem?.field === "time"}
             aria-describedby={help("time")}
           />

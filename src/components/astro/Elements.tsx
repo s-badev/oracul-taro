@@ -7,6 +7,7 @@ import { balanceText, skippedText } from "./drawings";
 import { Plate } from "./sections";
 
 const QUALITIES = ["Кардинални", "Фиксирани", "Мутабилни"];
+const SHORT = ["Кард.", "Фикс.", "Мут."];
 
 function Total({ count }: { count: number }) {
   return (
@@ -25,9 +26,12 @@ export function ElementsGrid({ balance }: { balance: Balance }) {
   return (
     <div className="astro-grid">
       <div />
-      {QUALITIES.map((name) => (
+      {QUALITIES.map((name, i) => (
         <div className="astro-grid-head" key={name}>
-          {name}
+          <span className="astro-full">{name}</span>
+          <abbr className="astro-short" title={name}>
+            {SHORT[i]}
+          </abbr>
         </div>
       ))}
       <div className="astro-grid-head">Общо</div>

@@ -100,6 +100,25 @@ export function readTime(text: string) {
   return `${match[1]!.padStart(2, "0")}:${match[2]}`;
 }
 
+/** An hour while it is typed: phones open a keyboard of digits only, so the colon comes by itself. */
+export function typedTime(previous: string, next: string) {
+  if (next.length <= previous.length) return next;
+  const value = next.replace(/^(\d{1,2}:?)[.,]/, "$1:").replace(/:{2,}/g, ":");
+  if (!/^\d{2,4}$/.test(value)) return value;
+  const hours = Number(value.slice(0, 2)) <= 23 ? 2 : 1;
+  return `${value.slice(0, hours)}:${value.slice(hours)}`;
+}
+
+/** A date while it is typed, with its dots put in; deleting never brings them back. */
+export function typedDate(previous: string, next: string) {
+  if (next.length <= previous.length) return next;
+  const value = next.replace(/[,/]/g, ".").replace(/\.{2,}/g, ".");
+  const whole = /^(\d{2})(\d{2})(\d{4})$/.exec(value);
+  if (whole) return `${whole[1]}.${whole[2]}.${whole[3]}`;
+  if (/^\d{2}$/.test(value) || /^\d{1,2}\.\d{2}$/.test(value)) return `${value}.`;
+  return value.replace(/^(\d{2})(\d)$/, "$1.$2").replace(/^(\d{1,2}\.\d{2})(\d{1,4})$/, "$1.$2");
+}
+
 export const writeDate = (iso: string) => iso.split("-").reverse().join(".");
 
 /** „15 март 1990“. */
