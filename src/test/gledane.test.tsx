@@ -23,11 +23,15 @@ vi.mock("@tanstack/react-router", async (original) => ({
 }));
 
 vi.mock("@/lib/tarot-draw", () => ({
-  draw: () => [
-    { slug: "glupakat", reversed: false },
-    { slug: "zhrichkata", reversed: true },
-    { slug: "svetat", reversed: false },
-  ],
+  draw: (n: number) =>
+    [
+      { slug: "glupakat", reversed: false },
+      { slug: "zhrichkata", reversed: true },
+      { slug: "svetat", reversed: false },
+      { slug: "imperatorat", reversed: false },
+      { slug: "silata", reversed: true },
+      { slug: "lunata", reversed: false },
+    ].slice(0, n),
 }));
 
 const Page = Route.options.component!;
@@ -36,6 +40,11 @@ const journal = () =>
   JSON.parse(localStorage.getItem("oracle-journal-v1") ?? "{}") as {
     entries?: { spread: string; question?: string; cards: unknown[] }[];
   };
+const backs = () => document.querySelectorAll(".card-back").length;
+const positions = () =>
+  [...document.querySelectorAll(".reading-position")].map((e) => e.textContent);
+const STEPS = "Как протича";
+const sizeButton = (n: 3 | 6) => screen.getByRole("button", { name: `${n} карти` });
 
 afterEach(() => {
   cleanup();
@@ -46,6 +55,9 @@ describe("/gledane", () => {
   it("shows no meaning before drawing", () => {
     render(<Page />);
     expect(screen.getByRole("heading", { name: "Гледай ми на Таро" })).toBeInTheDocument();
+    expect(screen.getByText("Картите са повод за размисъл, не прогноза.")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByText(/Твоят въпрос/)).toBeNull();
     expect(screen.queryByText(MEANING)).toBeNull();
     expect(screen.getByText("Таро е повод за размисъл, а не прогноза.")).toBeInTheDocument();
   });
@@ -81,11 +93,8 @@ describe("/gledane", () => {
     expect(paragraph.textContent).not.toContain("обърнатата");
   });
 
-  it("saves the reading to the almanac with its question and offers to open it", () => {
+  it("saves the reading to the almanac and offers to open it", () => {
     render(<Page />);
-    fireEvent.change(screen.getByLabelText("Твоят въпрос (по желание)"), {
-      target: { value: "Накъде?" },
-    });
     fireEvent.click(screen.getByRole("button", { name: /Разбъркай и изтегли/ }));
     fireEvent.click(screen.getByRole("button", { name: "Обърни всички" }));
     const entries = journal().entries ?? [];
@@ -93,7 +102,6 @@ describe("/gledane", () => {
     expect(entries[0]).toMatchObject({
       type: "reading",
       spread: "Гледане · три карти",
-      question: "Накъде?",
       cards: [
         { slug: "glupakat", reversed: false, position: "Минало" },
         { slug: "zhrichkata", reversed: true, position: "Сега" },
@@ -105,6 +113,7 @@ describe("/gledane", () => {
       "/dnevnik",
     );
     expect(screen.queryByRole("button", { name: /Запази в алманаха/ })).toBeNull();
+    expect(entries[0]).not.toHaveProperty("question");
   });
 
   it("hides the meaning after „Ново гледане“", () => {
@@ -124,5 +133,79 @@ describe("/gledane", () => {
     fireEvent.click(screen.getByRole("button", { name: "Обърни всички" }));
     expect(screen.queryAllByAltText(/Райдър–Уейт–Смит/)).toHaveLength(0);
     expect(screen.getByRole("heading", { name: MEANING })).toBeInTheDocument();
+  });
+
+  it("switches between three and six card places before drawing", () => {
+    render(<Page />);
+    expect(screen.getByRole("group", { name: "Брой карти" })).toBeInTheDocument();
+    expect(sizeButton(3)).toHaveAttribute("aria-pressed", "true");
+    expect(backs()).toBe(3);
+    expect(positions()).toEqual(["1. Минало", "2. Сега", "3. Посока"]);
+    expect(screen.getByText("Откъде идваш")).toBeInTheDocument();
+    expect(screen.queryByText("Отвън: какво се вижда")).toBeNull();
+
+    fireEvent.click(sizeButton(6));
+    expect(sizeButton(6)).toHaveAttribute("aria-pressed", "true");
+    expect(sizeButton(3)).toHaveAttribute("aria-pressed", "false");
+    expect(backs()).toBe(6);
+    expect(positions()).toEqual([
+      "1. Минало",
+      "2. Сега",
+      "3. Посока",
+      "4. Корен",
+      "5. Скрито",
+      "6. Нужда",
+    ]);
+    expect(screen.getByText("Отвън: какво се вижда")).toBeInTheDocument();
+    expect(screen.getByText("Отвътре: какво е скрито")).toBeInTheDocument();
+    expect(screen.getByText("От какво имаш нужда")).toBeInTheDocument();
+
+    fireEvent.click(sizeButton(3));
+    expect(backs()).toBe(3);
+    expect(screen.queryByText("Отвътре: какво е скрито")).toBeNull();
+  });
+
+  it("shows „Как протича“ and the size choice only before drawing", () => {
+    render(<Page />);
+    expect(screen.getByRole("heading", { name: STEPS })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Прочети значението" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Разбъркай и изтегли/ }));
+    expect(screen.queryByRole("heading", { name: STEPS })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Брой карти" })).toBeNull();
+  });
+
+  it("reads six cards in two labelled paragraphs, saves them and keeps the choice after „Ново гледане“", () => {
+    render(<Page />);
+    fireEvent.click(sizeButton(6));
+    fireEvent.click(screen.getByRole("button", { name: /Разбъркай и изтегли/ }));
+    expect(screen.getByRole("status")).toHaveTextContent("Обърнати 0 от 6");
+    fireEvent.click(screen.getByRole("button", { name: "Обърни следващата" }));
+    expect(screen.queryByText(MEANING)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Обърни всички" }));
+    expect(screen.getByRole("heading", { name: MEANING })).toHaveFocus();
+    expect(screen.getByText("Отвън.")).toBeInTheDocument();
+    const inner = screen.getByText("Отвътре.").closest("p")!;
+    expect(inner).toHaveTextContent(
+      `Отвътре. Коренът е Императорът: структура и опора. Скритото е Силата като обърната карта. ${TAROT.find((c) => c.slug === "silata")!.reversed} Нуждата е Луната: сънища и несигурност.`,
+    );
+    expect(screen.getByText("Отвън и отвътре")).toBeInTheDocument();
+    expect(screen.getByText("2 от 6")).toBeInTheDocument();
+    expect(journal().entries?.[0]).toMatchObject({
+      spread: "Гледане · шест карти",
+      cards: [
+        { slug: "glupakat", position: "Минало" },
+        { slug: "zhrichkata", position: "Сега" },
+        { slug: "svetat", position: "Посока" },
+        { slug: "imperatorat", position: "Корен" },
+        { slug: "silata", reversed: true, position: "Скрито" },
+        { slug: "lunata", position: "Нужда" },
+      ],
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Ново гледане/ }));
+    expect(screen.queryByText(MEANING)).toBeNull();
+    expect(sizeButton(6)).toHaveAttribute("aria-pressed", "true");
+    expect(backs()).toBe(6);
+    expect(screen.getByRole("heading", { name: STEPS })).toBeInTheDocument();
   });
 });

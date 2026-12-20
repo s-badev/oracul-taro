@@ -170,3 +170,198 @@ describe("draw", () => {
     }
   });
 });
+
+// Six cards: Минало, Сега, Посока (outer row), then Корен, Скрито, Нужда (inner row).
+const R = (slug: string) => card(slug).reversed;
+const said = (s: { before: string; name: string; after: string }) => s.before + s.name + s.after;
+const OUTER_MIXED = ["glupakat", "zhrichkata", "svetat"]; // Въздух, Вода, Земя
+const INNER_MIXED = ["imperatorat", "lunata", "magyosnikat"]; // Огън, Вода, Въздух
+const six = (...slugs: string[]) => read(...slugs.map(up));
+
+describe("composeReading · six cards · paragraphs", () => {
+  it("keeps the outer sentences and labels the two paragraphs", () => {
+    const r = six("glupakat", "zhrichkata", "imperatorat", "svetat", "silata", "lunata");
+    expect(r.size).toBe(6);
+    expect(r.paragraphs.map((p) => p.label)).toEqual(["Отвън.", "Отвътре."]);
+    expect(r.paragraphs[0]!.sentences.map(said).join(" ")).toBe(
+      "В миналото стои Глупакът: начало и доверие. Сега Жрицата показва интуиция и тишина. Посоката е Императорът: структура и опора.",
+    );
+    expect(r.paragraphs[1]!.sentences.map(said)).toEqual([
+      "Коренът е Светът: цялост и завършек.",
+      "Скритото е Силата: смелост и търпение.",
+      "Нуждата е Луната: сънища и несигурност.",
+    ]);
+  });
+  it("writes the three reversed inner templates with the card's own reversed text", () => {
+    const r = read(
+      up("glupakat"),
+      up("zhrichkata"),
+      up("imperatorat"),
+      rev("svetat"),
+      rev("silata"),
+      rev("lunata"),
+    );
+    expect(r.paragraphs[1]!.sentences.map(said)).toEqual([
+      `Коренът е Светът като обърната карта. ${R("svetat")}`,
+      `Скритото е Силата като обърната карта. ${R("silata")}`,
+      `Нуждата е Луната като обърната карта. ${R("lunata")}`,
+    ]);
+  });
+  it("has no labels with three cards", () => {
+    expect(six(...OUTER_MIXED).paragraphs).toEqual([
+      { label: null, sentences: six(...OUTER_MIXED).sentences },
+    ]);
+    expect(six(...OUTER_MIXED).elementsLabel).toBe("Стихии");
+  });
+  it.each(
+    TAROT.flatMap((c) =>
+      (["Корен", "Скрито", "Нужда"] as const).flatMap(
+        (position) =>
+          [
+            [position, c.slug, false],
+            [position, c.slug, true],
+          ] as const,
+      ),
+    ),
+  )("reads well for %s · %s · reversed=%s", (position, slug, reversed) => {
+    const index = { Корен: 3, Скрито: 4, Нужда: 5 }[position];
+    const filler = TAROT.filter((c) => c.slug !== slug)
+      .slice(0, 5)
+      .map((c) => up(c.slug));
+    const drawn = [...filler.slice(0, index), { slug, reversed }, ...filler.slice(index)];
+    const text = said(read(...drawn).sentences[index]!);
+    for (const c of TAROT) expect(text).not.toContain(`от ${c.name}`);
+    expect(text).not.toContain("обърнатата ");
+    expect(text[0]).not.toBe(text[0]!.toLowerCase());
+    expect(text).toMatch(/[.?!]$/);
+  });
+});
+
+describe("composeReading · six cards · Отвън и отвътре", () => {
+  it.each([
+    [
+      "same element in both rows",
+      ["imperatorat", "silata", "glupakat"],
+      ["kulata", "slanceto", "lunata"],
+      "Огън · Огън",
+      "И отвън, и отвътре преобладава Огън: това, което показваш, и това, което носиш, са в съгласие.",
+    ],
+    [
+      "different elements",
+      ["imperatorat", "silata", "glupakat"],
+      ["zhrichkata", "lunata", "svetat"],
+      "Огън · Вода",
+      "Отвън преобладава Огън, а отвътре Вода: това, което се вижда, не е цялата история.",
+    ],
+    [
+      "only the inner row",
+      OUTER_MIXED,
+      ["imperatricata", "jerofant", "lunata"],
+      "Смесени · Земя",
+      "Отвън стихиите са смесени, а отвътре преобладава Земя: под повърхността има повече конкретна тежест и грижа, отколкото се вижда.",
+    ],
+    [
+      "only the outer row",
+      ["zhrichkata", "lunata", "glupakat"],
+      INNER_MIXED,
+      "Вода · Смесени",
+      "Отвън преобладава Вода, а отвътре стихиите са смесени: видимото е по-ясно очертано от това, което е вътре.",
+    ],
+    [
+      "neither row",
+      OUTER_MIXED,
+      INNER_MIXED,
+      "Смесени · Смесени",
+      "И отвън, и отвътре стихиите са смесени: картите са разнородни и няма една водеща тема.",
+    ],
+  ])("%s", (_, outer, inner, title, text) => {
+    const r = six(...outer, ...inner);
+    expect(r.elementsLabel).toBe("Отвън и отвътре");
+    expect(r.elements).toEqual({ title, text });
+  });
+  it.each([
+    [
+      "Огън",
+      ["glupakat", "zhrichkata", "svetat"],
+      ["imperatorat", "silata", "lunata"],
+      "има повече воля и желание, отколкото се вижда",
+    ],
+    [
+      "Вода",
+      ["imperatorat", "glupakat", "svetat"],
+      ["zhrichkata", "lunata", "silata"],
+      "има повече чувства, отколкото се вижда",
+    ],
+    [
+      "Въздух",
+      ["imperatorat", "zhrichkata", "svetat"],
+      ["glupakat", "magyosnikat", "silata"],
+      "има повече мисли и решения, отколкото се казват",
+    ],
+  ])("names what lies under the surface for %s", (e, outer, inner, words) => {
+    expect(six(...outer, ...inner).elements.text).toBe(
+      `Отвън стихиите са смесени, а отвътре преобладава ${e}: под повърхността ${words}.`,
+    );
+  });
+});
+
+describe("composeReading · six cards · Обърнати", () => {
+  const SLUGS = ["glupakat", "zhrichkata", "imperatorat", "svetat", "silata", "lunata"];
+  const withReversed = (...indices: number[]) =>
+    read(...SLUGS.map((slug, i) => ({ slug, reversed: indices.includes(i) }))).reversed;
+  it.each([
+    [[], "0 от 6", "Няма обърнати карти: всички са в основното си значение."],
+    [[4], "1 от 6", "Обърната е картата „Скрито“. Там е мястото, което иска най-много внимание."],
+    [
+      [0, 5],
+      "2 от 6",
+      "Обърнати са две карти (Минало и Нужда): има повече напрежение, отколкото покой.",
+    ],
+    [
+      [1, 3, 5],
+      "3 от 6",
+      "Обърнати са 3 карти (Сега, Корен и Нужда): гледането е напрегнато, затова не бързай с изводите.",
+    ],
+    [
+      [0, 1, 2, 3],
+      "4 от 6",
+      "Обърнати са 4 карти (Минало, Сега, Посока и Корен): гледането е напрегнато, затова не бързай с изводите.",
+    ],
+    [
+      [0, 1, 2, 3, 4],
+      "5 от 6",
+      "Обърнати са 5 карти (Минало, Сега, Посока, Корен и Скрито): гледането е напрегнато, затова не бързай с изводите.",
+    ],
+    [
+      [0, 1, 2, 3, 4, 5],
+      "6 от 6",
+      "Всички карти са обърнати: време е да забавиш и да прегледаш нещата, преди да действаш.",
+    ],
+  ])("%j reversed", (indices, title, text) => {
+    expect(withReversed(...indices)).toMatchObject({ count: indices.length, title, text });
+  });
+});
+
+describe("composeReading · six cards · crystal, question and determinism", () => {
+  it("takes the crystal and the question from the Посока card", () => {
+    const r = six("glupakat", "zhrichkata", "svetat", "imperatorat", "silata", "lunata");
+    expect(r.crystal?.name).toBe("Малахит");
+    expect(r.question).toBe(card("svetat").question);
+  });
+  it("is deterministic and refuses other sizes", () => {
+    const d = [
+      rev("lunata"),
+      up("kulata"),
+      rev("svetat"),
+      up("glupakat"),
+      rev("silata"),
+      up("jerofant"),
+    ];
+    expect(composeReading(d)).toEqual(composeReading(d.map((x) => ({ ...x }))));
+    expect(composeReading(d.slice(0, 5))).toBeNull();
+    expect(composeReading(d.slice(0, 4))).toBeNull();
+  });
+  it("draws six distinct cards", () => {
+    for (let i = 0; i < 20; i++) expect(new Set(draw(6).map((x) => x.slug)).size).toBe(6);
+  });
+});
