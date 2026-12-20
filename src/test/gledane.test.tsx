@@ -31,6 +31,7 @@ vi.mock("@/lib/tarot-draw", () => ({
       { slug: "imperatorat", reversed: false },
       { slug: "silata", reversed: true },
       { slug: "lunata", reversed: false },
+      { slug: "kulata", reversed: true },
     ].slice(0, n),
 }));
 
@@ -44,7 +45,7 @@ const backs = () => document.querySelectorAll(".card-back").length;
 const positions = () =>
   [...document.querySelectorAll(".reading-position")].map((e) => e.textContent);
 const STEPS = "Как протича";
-const sizeButton = (n: 3 | 6) => screen.getByRole("button", { name: `${n} карти` });
+const sizeButton = (n: 3 | 6 | 7) => screen.getByRole("button", { name: `${n} карти` });
 
 afterEach(() => {
   cleanup();
@@ -207,5 +208,80 @@ describe("/gledane", () => {
     expect(sizeButton(6)).toHaveAttribute("aria-pressed", "true");
     expect(backs()).toBe(6);
     expect(screen.getByRole("heading", { name: STEPS })).toBeInTheDocument();
+  });
+
+  it("shows seven backs on the horseshoe with their positions and hints", () => {
+    render(<Page />);
+    expect(sizeButton(7)).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(sizeButton(7));
+    expect(sizeButton(7)).toHaveAttribute("aria-pressed", "true");
+    expect(backs()).toBe(7);
+    const labels = [...document.querySelectorAll(".horseshoe-position")].map((e) => e.textContent);
+    expect(labels).toEqual([
+      "1. Минало",
+      "2. Сега",
+      "3. Скрито влияние",
+      "4. Ти",
+      "5. Околните",
+      "6. Съвет",
+      "7. Резултат",
+    ]);
+    expect(screen.getByText("Какво действа, без да се вижда")).toBeInTheDocument();
+    expect(screen.getByText("Накъде води, ако нищо не се промени")).toBeInTheDocument();
+    expect(screen.queryByText("Отвън: какво се вижда")).toBeNull();
+    expect(screen.getByText(/се теглят три, шест или седем карти/)).toBeInTheDocument();
+  });
+
+  it("lists the card texts for seven cards only, then reads the meaning and keeps the choice", () => {
+    render(<Page />);
+    fireEvent.click(sizeButton(7));
+    fireEvent.click(screen.getByRole("button", { name: /Разбъркай и изтегли/ }));
+    expect(screen.getByRole("status")).toHaveTextContent("Обърнати 0 от 7");
+    expect(document.querySelector(".horseshoe-texts")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Обърни карта 1. Минало" }));
+    const list = () => [...document.querySelectorAll(".horseshoe-texts > li")];
+    expect(list()).toHaveLength(1);
+    expect(list()[0]).toHaveTextContent("1. Минало — Глупакът");
+    expect(screen.queryByText(MEANING)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Обърни всички" }));
+    expect(list()).toHaveLength(7);
+    expect(list()[6]).toHaveTextContent(
+      `7. Резултат — Кулатаобърната${TAROT.find((c) => c.slug === "kulata")!.reversed}`,
+    );
+    expect(screen.getByRole("heading", { name: MEANING })).toHaveFocus();
+    expect(screen.getByText("Съвет и резултат")).toBeInTheDocument();
+    expect(screen.getByText("Резултатът е несигурен")).toBeInTheDocument();
+    expect(screen.getByText("3 от 7")).toBeInTheDocument();
+    expect(journal().entries?.[0]).toMatchObject({
+      spread: "Гледане · седем карти",
+      cards: [
+        { slug: "glupakat", position: "Минало" },
+        { slug: "zhrichkata", position: "Сега" },
+        { slug: "svetat", position: "Скрито влияние" },
+        { slug: "imperatorat", position: "Ти" },
+        { slug: "silata", position: "Околните" },
+        { slug: "lunata", position: "Съвет" },
+        { slug: "kulata", reversed: true, position: "Резултат" },
+      ],
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Ново гледане/ }));
+    expect(screen.queryByText(MEANING)).toBeNull();
+    expect(document.querySelector(".horseshoe-texts")).toBeNull();
+    expect(sizeButton(7)).toHaveAttribute("aria-pressed", "true");
+    expect(backs()).toBe(7);
+  });
+
+  it("has no card-text list for three or six cards", () => {
+    render(<Page />);
+    for (const n of [3, 6] as const) {
+      fireEvent.click(sizeButton(n));
+      fireEvent.click(screen.getByRole("button", { name: /Разбъркай и изтегли/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Обърни всички" }));
+      expect(screen.getByRole("heading", { name: MEANING })).toBeInTheDocument();
+      expect(document.querySelector(".horseshoe-texts")).toBeNull();
+      expect(document.querySelector(".horseshoe")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: /Ново гледане/ }));
+    }
   });
 });

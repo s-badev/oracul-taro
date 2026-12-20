@@ -285,10 +285,21 @@
 .reading-grid .preserve-3d { max-width: 140px; margin-inline: auto; }
 .reading-grid .card-name { min-height: 46px; }
 .reading-grid .reading-slot { max-width: 140px; margin-inline: auto; }
-.reading-sizes { display: flex; justify-content: center; gap: 10px; }
+.reading-sizes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .reading-size { min-height: 44px; min-width: 112px; padding: 0 18px; border: 1px solid var(--gold); color: var(--gold); font-family: var(--font-sans); font-size: 13px; letter-spacing: 0.06em; transition: background-color 0.2s, color 0.2s; }
 .reading-size:hover { background: var(--secondary); }
 .reading-size[aria-pressed=true] { background: var(--gold); color: var(--background); }
+@media (max-width: 420px) { .reading-size { min-width: 0; padding: 0 14px; } }
+/* Seven-card horseshoe: label, card and hint share subgrid rows so card tops line up in every row. */
+.horseshoe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(2.1rem, auto) auto auto; column-gap: 6px; row-gap: 12px; max-width: 1060px; margin-inline: auto; }
+.horseshoe-slot { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 6px; min-width: 0; }
+.horseshoe-position { align-self: end; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.horseshoe-card { width: 100%; max-width: 110px; margin-inline: auto; }
+.horseshoe .reading-hint { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+@media (min-width: 1025px) {
+  .horseshoe { grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 10px; padding-bottom: 120px; }
+  .horseshoe-slot { transform: translateY(var(--drop, 0px)); }
+}
 progress { appearance: none; height: 5px; width: 100%; border: 0; border-radius: 5px; overflow: hidden; background: var(--border); }
 progress::-webkit-progress-bar { background: var(--border); }
 progress::-webkit-progress-value { background: var(--gold); }
@@ -420,6 +431,8 @@ progress::-moz-progress-bar { background: var(--gold); }
 .almanac-spot-figure > .almanac-card-art { width: min(73%, 104px); transform: rotate(8deg); }
 .almanac-spread-art { --thumb: 38px; display: inline-flex; align-items: center; }
 .almanac-spread-art > .almanac-card-art + .almanac-card-art { margin-left: calc(var(--thumb) * -.24); }
+/* Seven thumbs fit the fixed 102px (76px on phones) image column of the list row. */
+.almanac-spread-art.is-seven > .almanac-card-art + .almanac-card-art { margin-left: calc(var(--thumb) * -.74); }
 .almanac-spread-art.is-fanned { --thumb: clamp(38px, 5.8vw, 82px); transform: rotate(-1deg); }
 .almanac-spread-art.is-fanned > .almanac-card-art:nth-child(1) { transform: rotate(-15deg) translateY(11px); }
 .almanac-spread-art.is-fanned > .almanac-card-art:nth-child(3) { transform: rotate(14deg) translateY(12px); }

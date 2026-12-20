@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { CardBack, TarotImage } from "@/components/TarotImage";
 import { tarotBySlug } from "@/data/tarot";
 import type { DailyEntry, ReadingEntry } from "@/lib/journal";
+import { SEVEN_READING_SPREAD } from "@/lib/tarot-reading";
 
 const longDate = new Intl.DateTimeFormat("bg-BG", { day: "numeric", month: "long", year: "numeric" });
 const shortDate = new Intl.DateTimeFormat("bg-BG", { day: "numeric", month: "short", year: "numeric" });
@@ -20,8 +21,10 @@ export function AlmanacCardThumb({ slug, reversed = false }: { slug: string; rev
 }
 
 export function SpreadThumbs({ entry, fanned = false }: { entry: ReadingEntry; fanned?: boolean }) {
-  return <span className={`almanac-spread-art ${fanned ? "is-fanned" : ""}`} aria-hidden="true">
-    {entry.cards.filter(draw => tarotBySlug(draw.slug)).slice(0, 3).map((draw, index) => <AlmanacCardThumb key={`${draw.slug}-${index}`} slug={draw.slug} reversed={draw.reversed} />)}
+  // The list row shows all seven cards of a seven-card reading; every other spread and the fanned spotlight show three.
+  const seven = !fanned && entry.spread === SEVEN_READING_SPREAD;
+  return <span className={`almanac-spread-art ${fanned ? "is-fanned" : ""} ${seven ? "is-seven" : ""}`} aria-hidden="true">
+    {entry.cards.filter(draw => tarotBySlug(draw.slug)).slice(0, seven ? 7 : 3).map((draw, index) => <AlmanacCardThumb key={`${draw.slug}-${index}`} slug={draw.slug} reversed={draw.reversed} />)}
   </span>;
 }
 
