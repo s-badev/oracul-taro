@@ -229,7 +229,7 @@ function Reading() {
               Значението на гледането
             </h2>
             {meaning.paragraphs.map((p, i) => (
-              <p key={i} className="mx-auto mt-5 max-w-3xl leading-relaxed">
+              <p key={i} className="mx-auto mt-5 max-w-3xl text-center leading-relaxed">
                 {p.label && <b className="font-semibold text-gold">{p.label} </b>}
                 {p.sentences.map((s, j) => (
                   <span key={j}>
