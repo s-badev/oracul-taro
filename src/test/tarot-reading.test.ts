@@ -6,6 +6,7 @@ import { TAROT } from "@/data/tarot";
 // Elements: Огън imperatorat, silata, kulata · Вода zhrichkata, lunata · Въздух glupakat, magyosnikat · Земя imperatricata, svetat
 const up = (slug: string) => ({ slug, reversed: false });
 const rev = (slug: string) => ({ slug, reversed: true });
+const card = (slug: string) => TAROT.find((c) => c.slug === slug)!;
 const read = (...d: { slug: string; reversed: boolean }[]) => {
   const r = composeReading(d);
   if (!r) throw new Error("no reading");
@@ -16,21 +17,46 @@ describe("composeReading · paragraph", () => {
   it("writes the three upright templates in order Минало, Сега, Посока", () => {
     const r = read(up("glupakat"), up("zhrichkata"), up("imperatorat"));
     expect(r.text).toBe(
-      "Тръгваш от Глупакът: начало и доверие. Сега Жрицата показва интуиция и тишина. Посоката е Императорът: структура и опора.",
+      "В миналото стои Глупакът: начало и доверие. Сега Жрицата показва интуиция и тишина. Посоката е Императорът: структура и опора.",
     );
     expect(r.sentences.map((s) => s.name)).toEqual(["Глупакът", "Жрицата", "Императорът"]);
   });
   it("writes the three reversed templates", () => {
     const r = read(rev("glupakat"), rev("zhrichkata"), rev("imperatorat"));
     expect(r.sentences[0]!.before + r.sentences[0]!.name + r.sentences[0]!.after).toBe(
-      "Тръгваш от обърнатата Глупакът: начало е минало трудно или е останало недовършено.",
+      `В миналото стои Глупакът като обърната карта. ${card("glupakat").reversed}`,
     );
     expect(r.sentences[1]!.before + r.sentences[1]!.name + r.sentences[1]!.after).toBe(
-      "Сега Жрицата е обърната: интуиция е затруднено или блокирано.",
+      `Сега Жрицата е обърната карта. ${card("zhrichkata").reversed}`,
     );
     expect(r.sentences[2]!.before + r.sentences[2]!.name + r.sentences[2]!.after).toBe(
-      "Посоката е обърнатата Императорът: структура още не е готово, тръгни от малка крачка.",
+      `Посоката е Императорът като обърната карта. ${card("imperatorat").reversed}`,
     );
+  });
+  it.each(
+    TAROT.flatMap(
+      (c) =>
+        [
+          ["Минало", c.slug, false],
+          ["Минало", c.slug, true],
+          ["Посока", c.slug, false],
+          ["Посока", c.slug, true],
+        ] as const,
+    ),
+  )("reads well for %s · %s · reversed=%s", (position, slug, reversed) => {
+    const filler = TAROT.filter((c) => c.slug !== slug)
+      .slice(0, 2)
+      .map((c) => up(c.slug));
+    const drawn =
+      position === "Минало" ? [{ slug, reversed }, ...filler] : [...filler, { slug, reversed }];
+    const s = read(...drawn).sentences[position === "Минало" ? 0 : 2]!;
+    const text = s.before + s.name + s.after;
+    for (const c of TAROT) expect(text).not.toContain(`от ${c.name}`);
+    expect(text).not.toContain("обърнатата ");
+    expect(text[0]).toBe(text[0]!.toUpperCase());
+    expect(text[0]).not.toBe(text[0]!.toLowerCase());
+    // R is quoted verbatim; four cards end their reversed text with a question.
+    expect(text).toMatch(reversed ? /[.?]$/ : /\.$/);
   });
   it("lowercases keywords", () => {
     expect(read(up("obesenyat"), up("glupakat"), up("silata")).text).toContain(

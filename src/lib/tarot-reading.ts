@@ -42,24 +42,17 @@ const ELEMENT_MISSING: Record<Element, string> = {
 function sentence(position: ReadingPosition, card: TarotCard, reversed: boolean): ReadingSentence {
   const [k1 = "", k2 = ""] = card.keywords.map((k) => k.toLowerCase());
   const name = card.name;
+  const R = card.reversed;
   if (position === "Минало")
     return reversed
-      ? {
-          before: "Тръгваш от обърнатата ",
-          name,
-          after: `: ${k1} е минало трудно или е останало недовършено.`,
-        }
-      : { before: "Тръгваш от ", name, after: `: ${k1} и ${k2}.` };
+      ? { before: "В миналото стои ", name, after: ` като обърната карта. ${R}` }
+      : { before: "В миналото стои ", name, after: `: ${k1} и ${k2}.` };
   if (position === "Сега")
     return reversed
-      ? { before: "Сега ", name, after: ` е обърната: ${k1} е затруднено или блокирано.` }
+      ? { before: "Сега ", name, after: ` е обърната карта. ${R}` }
       : { before: "Сега ", name, after: ` показва ${k1} и ${k2}.` };
   return reversed
-    ? {
-        before: "Посоката е обърнатата ",
-        name,
-        after: `: ${k1} още не е готово, тръгни от малка крачка.`,
-      }
+    ? { before: "Посоката е ", name, after: ` като обърната карта. ${R}` }
     : { before: "Посоката е ", name, after: `: ${k1} и ${k2}.` };
 }
 

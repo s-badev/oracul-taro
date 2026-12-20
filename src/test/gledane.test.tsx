@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Route } from "@/routes/gledane";
+import { TAROT } from "@/data/tarot";
 
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
@@ -73,6 +74,11 @@ describe("/gledane", () => {
       "/kristali/malahit",
     );
     expect(screen.getByText("Глупакът", { selector: "b" })).toBeInTheDocument();
+    const paragraph = screen.getByText("Глупакът", { selector: "b" }).closest("p")!;
+    expect(paragraph).toHaveTextContent(
+      `В миналото стои Глупакът: начало и доверие. Сега Жрицата е обърната карта. ${TAROT.find((c) => c.slug === "zhrichkata")!.reversed} Посоката е Светът: цялост и завършек.`,
+    );
+    expect(paragraph.textContent).not.toContain("обърнатата");
   });
 
   it("saves the reading to the almanac with its question and offers to open it", () => {
