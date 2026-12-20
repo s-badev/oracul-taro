@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, RectangleVertical, Gem, GalleryHorizontalEnd, Compass, Flower2, NotebookPen, Sparkles, Orbit, Sun, Moon } from "lucide-react";
+import { Menu, X, RectangleVertical, Gem, GalleryHorizontalEnd, Compass, Flower2, NotebookPen, Sparkles, Orbit, Sun, Moon, WandSparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { isInkTheme } from "@/lib/theme";
 import { SITE_NAME } from "@/lib/site";
@@ -16,6 +16,8 @@ const NAV = [
   { to: "/misterii", label: "Мистерии", icon: Sparkles },
   { to: "/astrologia", label: "Астрология", icon: Orbit },
 ] as const;
+
+const READING = { to: "/gledane", label: "Гледай ми на Таро", icon: WandSparkles } as const;
 
 function ThemeToggle() {
   const [dark, setDark] = useState(true);
@@ -58,6 +60,10 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          <Link to={READING.to} className="nav-reading font-ui hidden lg:inline-flex">
+            <READING.icon aria-hidden="true" />
+            {READING.label}
+          </Link>
           <ThemeToggle />
           <Button variant="plain" size="icon" className="h-11 w-11 lg:hidden" onClick={() => setOpen((o) => !o)} aria-label="Меню" aria-expanded={open} aria-controls="mobile-nav">
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -67,6 +73,16 @@ export function SiteHeader() {
       {open && (
         <nav className="mobile-nav border-t border-border px-5 py-4 lg:hidden" id="mobile-nav" aria-label="Мобилна навигация">
           <ul className="grid grid-cols-2 gap-3">
+            <li className="col-span-2">
+              <Link
+                to={READING.to}
+                onClick={() => setOpen(false)}
+                className="nav-reading font-ui flex"
+              >
+                <READING.icon className="h-4 w-4" strokeWidth={1.4} />
+                {READING.label}
+              </Link>
+            </li>
             {NAV.map((n) => (
               <li key={n.to}>
                 <Link to={n.to} onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 text-sm text-foreground"><n.icon className="h-4 w-4 text-gold" strokeWidth={1.4} />{n.label}</Link>

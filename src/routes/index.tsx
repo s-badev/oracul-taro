@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, RectangleVertical, GalleryHorizontalEnd, ArrowRight, Gem, Copy, Check, Sparkles, Compass } from "lucide-react";
+import { CalendarDays, RectangleVertical, GalleryHorizontalEnd, ArrowRight, Gem, Copy, Check, Sparkles, Compass, WandSparkles } from "lucide-react";
 import { dailyPicks, dateKey, formatDateBg, useToday } from "@/lib/daily";
 import { HeroDeck } from "@/components/HeroDeck";
 import { FlipCard, CardBack } from "@/components/TarotImage";
@@ -59,7 +59,8 @@ function Index() {
           <h1>Днес в <em>алманаха</em></h1>
           <p>Една карта, един кристал и въпрос, с който да започнеш деня. За самонаблюдение, не за предсказание.</p>
           <div className="hero-actions">
-            <Button variant="plain" size="plain" className="btn-ink" onClick={reveal} disabled={!picks}><RectangleVertical />{heroRevealed ? "Виж тълкуването" : "Виж картата на деня"}</Button>
+            <Button asChild variant="plain" size="plain" className="btn-ink"><Link to="/gledane"><WandSparkles />Гледай ми на Таро</Link></Button>
+            <Button variant="plain" size="plain" className="btn-line" onClick={reveal} disabled={!picks}><RectangleVertical />{heroRevealed ? "Виж тълкуването" : "Виж картата на деня"}</Button>
             <Button asChild variant="plain" size="plain" className="btn-line"><Link to="/razkladi"><GalleryHorizontalEnd />Избери разклад</Link></Button>
           </div>
         </div>

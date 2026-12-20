@@ -7,6 +7,7 @@ import { TAROT } from "@/data/tarot";
 import { FlipCard } from "@/components/TarotImage";
 import { PageHead } from "@/components/ornaments";
 import { useJournal, uid } from "@/lib/journal";
+import { draw, type Drawn } from "@/lib/tarot-draw";
 import { Shuffle, RotateCcw, ArrowRight } from "lucide-react";
 import { SpreadSymbol } from "@/components/SpreadSymbol";
 import { meta } from "@/lib/site";
@@ -19,13 +20,6 @@ export const Route = createFileRoute("/razkladi")({
   head: () => ({ meta: meta("Разклади — Една карта, три карти, Келтски кръст · Оракул", "Разбъркай и изтегли карти Таро за размисъл. Завършеният разклад се запазва автоматично в твоя алманах.") }),
   component: Spreads,
 });
-
-type Drawn = { slug: string; reversed: boolean };
-
-function draw(n: number): Drawn[] {
-  const deck = [...TAROT].sort(() => Math.random() - 0.5);
-  return deck.slice(0, n).map((c) => ({ slug: c.slug, reversed: Math.random() < 0.25 }));
-}
 
 function Spreads() {
   const search = Route.useSearch();
