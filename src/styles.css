@@ -219,6 +219,10 @@
 .site-nav a { display: inline-flex; align-items: center; gap: 6px; border-bottom: 2px solid transparent; font-size: 12px; }
 .site-nav a[aria-current=page] { border-color: var(--gold); color: var(--gold); }
 .site-nav svg { width: 17px; height: 17px; stroke-width: 1.4; }
+.nav-reading { align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--gold); color: var(--gold); font-size: 12px; letter-spacing: 0.06em; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+.nav-reading svg { width: 16px; height: 16px; stroke-width: 1.4; flex-shrink: 0; }
+.nav-reading:hover, .nav-reading[aria-current=page] { background: var(--gold); color: var(--background); }
+.mobile-nav .nav-reading { min-height: 44px; justify-content: center; font-size: 14px; }
 .almanac-hero { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 440px; overflow: hidden; isolation: isolate; background: linear-gradient(110deg, var(--hero-background) 25%, var(--hero-wine)); color: var(--hero-foreground); }
 .hero-copy { align-self: center; padding: 44px 0 46px 48px; z-index: 1; }
 .hero-copy .label-caps { color: var(--hero-gold); }
@@ -289,7 +293,7 @@ progress::-moz-progress-bar { background: var(--gold); }
 .site-main :where(p, dd, li) { overflow-wrap: break-word; }
 .skip-link { position: fixed; z-index: 60; top: 8px; left: 8px; transform: translateY(-150%); background: var(--primary); color: var(--primary-foreground); padding: 8px 15px; }
 .skip-link:focus { transform: none; }
-@media (max-width: 1100px) { .site-nav { gap: 12px; } .site-nav a { font-size: 11px; } .hero-copy { padding-left: 32px; } .hero-copy h1 { font-size: 76px; } }
+@media (max-width: 1100px) { .site-nav { gap: 12px; } .site-nav a { font-size: 11px; } .nav-reading { padding: 0 8px; gap: 5px; font-size: 11px; letter-spacing: 0.04em; } .hero-copy { padding-left: 32px; } .hero-copy h1 { font-size: 76px; } }
 @media (max-width: 767px) {
   .site-width { width: calc(100% - 30px); }
   .site-main { padding-top: 14px; }

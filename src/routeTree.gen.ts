@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AstrologiaRouteImport } from './routes/astrologia'
 import { Route as ChakriRouteImport } from './routes/chakri'
 import { Route as DnevnikRouteImport } from './routes/dnevnik'
+import { Route as GledaneRouteImport } from './routes/gledane'
 import { Route as KristaliRouteImport } from './routes/kristali'
 import { Route as MisteriiRouteImport } from './routes/misterii'
 import { Route as RazkladiRouteImport } from './routes/razkladi'
@@ -41,6 +42,11 @@ const ChakriRoute = ChakriRouteImport.update({
 const DnevnikRoute = DnevnikRouteImport.update({
   id: '/dnevnik',
   path: '/dnevnik',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GledaneRoute = GledaneRouteImport.update({
+  id: '/gledane',
+  path: '/gledane',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KristaliRoute = KristaliRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/astrologia': typeof AstrologiaRoute
   '/chakri': typeof ChakriRoute
   '/dnevnik': typeof DnevnikRoute
+  '/gledane': typeof GledaneRoute
   '/kristali': typeof KristaliRouteWithChildren
   '/misterii': typeof MisteriiRouteWithChildren
   '/razkladi': typeof RazkladiRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/astrologia': typeof AstrologiaRoute
   '/chakri': typeof ChakriRoute
   '/dnevnik': typeof DnevnikRoute
+  '/gledane': typeof GledaneRoute
   '/kristali': typeof KristaliRouteWithChildren
   '/misterii': typeof MisteriiRouteWithChildren
   '/razkladi': typeof RazkladiRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/astrologia': typeof AstrologiaRoute
   '/chakri': typeof ChakriRoute
   '/dnevnik': typeof DnevnikRoute
+  '/gledane': typeof GledaneRoute
   '/kristali': typeof KristaliRouteWithChildren
   '/misterii': typeof MisteriiRouteWithChildren
   '/razkladi': typeof RazkladiRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/astrologia'
     | '/chakri'
     | '/dnevnik'
+    | '/gledane'
     | '/kristali'
     | '/misterii'
     | '/razkladi'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/astrologia'
     | '/chakri'
     | '/dnevnik'
+    | '/gledane'
     | '/kristali'
     | '/misterii'
     | '/razkladi'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/astrologia'
     | '/chakri'
     | '/dnevnik'
+    | '/gledane'
     | '/kristali'
     | '/misterii'
     | '/razkladi'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   AstrologiaRoute: typeof AstrologiaRoute
   ChakriRoute: typeof ChakriRoute
   DnevnikRoute: typeof DnevnikRoute
+  GledaneRoute: typeof GledaneRoute
   KristaliRoute: typeof KristaliRouteWithChildren
   MisteriiRoute: typeof MisteriiRouteWithChildren
   RazkladiRoute: typeof RazkladiRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       path: '/dnevnik'
       fullPath: '/dnevnik'
       preLoaderRoute: typeof DnevnikRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gledane': {
+      id: '/gledane'
+      path: '/gledane'
+      fullPath: '/gledane'
+      preLoaderRoute: typeof GledaneRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kristali': {
@@ -331,6 +351,7 @@ const rootRouteChildren: RootRouteChildren = {
   AstrologiaRoute: AstrologiaRoute,
   ChakriRoute: ChakriRoute,
   DnevnikRoute: DnevnikRoute,
+  GledaneRoute: GledaneRoute,
   KristaliRoute: KristaliRouteWithChildren,
   MisteriiRoute: MisteriiRouteWithChildren,
   RazkladiRoute: RazkladiRoute,
