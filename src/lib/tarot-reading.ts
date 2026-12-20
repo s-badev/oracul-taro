@@ -6,13 +6,25 @@ import type { Drawn } from "@/lib/tarot-draw";
 export const SIX_POSITIONS = ["Минало", "Сега", "Посока", "Корен", "Скрито", "Нужда"] as const;
 /** Positions of the three-card reading: the outer row alone. */
 export const READING_POSITIONS = SIX_POSITIONS.slice(0, 3) as readonly ReadingPosition[];
-export type ReadingPosition = (typeof SIX_POSITIONS)[number];
-export type ReadingSize = 3 | 6;
+/** Positions of the seven-card horseshoe reading, in order. */
+export const SEVEN_POSITIONS = [
+  "Минало",
+  "Сега",
+  "Скрито влияние",
+  "Ти",
+  "Околните",
+  "Съвет",
+  "Резултат",
+] as const;
+export type ReadingPosition = (typeof SIX_POSITIONS)[number] | (typeof SEVEN_POSITIONS)[number];
+export type ReadingSize = 3 | 6 | 7;
 
 /** Name under which the three-card reading is saved in the almanac. */
 export const READING_SPREAD = "Гледане · три карти";
 /** Name under which the six-card reading is saved in the almanac. */
 export const SIX_READING_SPREAD = "Гледане · шест карти";
+/** Name under which the seven-card reading is saved in the almanac. */
+export const SEVEN_READING_SPREAD = "Гледане · седем карти";
 
 /** Line under each position on /gledane. */
 export const POSITION_HINTS: Record<ReadingPosition, string> = {
@@ -22,13 +34,20 @@ export const POSITION_HINTS: Record<ReadingPosition, string> = {
   Корен: "Какво стои зад миналото",
   Скрито: "Какво не се казва на глас",
   Нужда: "От какво имаш нужда",
+  "Скрито влияние": "Какво действа, без да се вижда",
+  Ти: "Как гледаш на нещото",
+  Околните: "Какво идва отвън",
+  Съвет: "Какво да направиш",
+  Резултат: "Накъде води, ако нищо не се промени",
 };
 
 /** Labels of the two rows of the six-card reading. */
 export const ROW_LABELS = ["Отвън: какво се вижда", "Отвътре: какво е скрито"] as const;
 
-export const positionsFor = (size: ReadingSize) => (size === 6 ? SIX_POSITIONS : READING_POSITIONS);
-export const spreadFor = (size: ReadingSize) => (size === 6 ? SIX_READING_SPREAD : READING_SPREAD);
+export const positionsFor = (size: ReadingSize): readonly ReadingPosition[] =>
+  size === 7 ? SEVEN_POSITIONS : size === 6 ? SIX_POSITIONS : READING_POSITIONS;
+export const spreadFor = (size: ReadingSize) =>
+  size === 7 ? SEVEN_READING_SPREAD : size === 6 ? SIX_READING_SPREAD : READING_SPREAD;
 
 /** One sentence of the summary; `name` is the card name, shown in bold between `before` and `after`. */
 export interface ReadingSentence {
@@ -45,11 +64,12 @@ export interface ReadingParagraph {
 
 export interface ReadingMeaning {
   size: ReadingSize;
+  positions: readonly ReadingPosition[];
   sentences: ReadingSentence[];
   paragraphs: ReadingParagraph[];
   /** The summary as plain text, sentences joined with a space. */
   text: string;
-  /** Caption of the elements block: „Стихии“ for three cards, „Отвън и отвътре“ for six. */
+  /** Caption of the elements block: „Стихии“ (3), „Отвън и отвътре“ (6), „Съвет и резултат“ (7). */
   elementsLabel: string;
   elements: { title: string; text: string };
   reversed: { count: number; title: string; text: string };
@@ -78,11 +98,16 @@ const INNER: Record<Element, string> = {
   Земя: "има повече конкретна тежест и грижа, отколкото се вижда",
 };
 
-/** Opening words of the sentence for each inner position. */
+/** Opening words of the sentence for the positions read as „<opening> X: k1 и k2.“. */
 const INNER_OPENING: Partial<Record<ReadingPosition, string>> = {
   Корен: "Коренът е ",
   Скрито: "Скритото е ",
   Нужда: "Нуждата е ",
+  "Скрито влияние": "Скритото влияние е ",
+  Ти: "Ти си ",
+  Околните: "Околните са ",
+  Съвет: "Съветът е ",
+  Резултат: "Резултатът е ",
 };
 
 function sentence(position: ReadingPosition, card: TarotCard, reversed: boolean): ReadingSentence {
@@ -157,6 +182,28 @@ function outerInnerBlock(cards: TarotCard[]) {
   };
 }
 
+function adviceBlock(advice: Drawn, result: Drawn) {
+  if (!advice.reversed && !result.reversed)
+    return {
+      title: "В съгласие",
+      text: "Съветът и резултатът са прави карти: това, което ти се казва да направиш, води към това, което се получава.",
+    };
+  if (advice.reversed && !result.reversed)
+    return {
+      title: "Съветът е в напрежение",
+      text: "Съветът е обърната карта, а резултатът е в основното си значение: чуй съвета внимателно, защото пътят към този край минава през него.",
+    };
+  if (!advice.reversed && result.reversed)
+    return {
+      title: "Резултатът е несигурен",
+      text: "Съветът е в основното си значение, а резултатът е обърната карта: краят още не е решен и зависи от това какво ще направиш.",
+    };
+  return {
+    title: "Напрежение",
+    text: "И съветът, и резултатът са обърнати карти: сега е по-подходящо да спреш и да прегледаш нещата, отколкото да бързаш с решение.",
+  };
+}
+
 /** „А“, „А и Б“, „А, Б и В“. */
 function listOf(items: readonly string[]) {
   return items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} и ${items.at(-1)}`;
@@ -195,13 +242,14 @@ function reversedBlock(drawn: Drawn[], positionNames: readonly ReadingPosition[]
 }
 
 /**
- * Builds the meaning of a reading of three cards (Минало, Сега, Посока) or six
- * (those three, then Корен, Скрито, Нужда) from the card data alone.
+ * Builds the meaning of a reading of three cards (Минало, Сега, Посока), six
+ * (those three, then Корен, Скрито, Нужда) or seven (the horseshoe, SEVEN_POSITIONS)
+ * from the card data alone.
  * Pure and deterministic: the same cards in the same positions give the same text.
- * Returns null unless exactly three or six known cards are given.
+ * Returns null unless exactly three, six or seven known cards are given.
  */
 export function composeReading(drawn: Drawn[]): ReadingMeaning | null {
-  if (drawn.length !== 3 && drawn.length !== 6) return null;
+  if (drawn.length !== 3 && drawn.length !== 6 && drawn.length !== 7) return null;
   const size: ReadingSize = drawn.length;
   const positions = positionsFor(size);
   const cards = drawn.map((d) => tarotBySlug(d.slug));
@@ -210,22 +258,34 @@ export function composeReading(drawn: Drawn[]): ReadingMeaning | null {
 
   const sentences = positions.map((p, i) => sentence(p, known[i]!, drawn[i]!.reversed));
   const paragraphs: ReadingParagraph[] =
-    size === 6
+    size === 7
       ? [
-          { label: "Отвън.", sentences: sentences.slice(0, 3) },
-          { label: "Отвътре.", sentences: sentences.slice(3) },
+          { label: null, sentences: sentences.slice(0, 3) },
+          { label: null, sentences: sentences.slice(3) },
         ]
-      : [{ label: null, sentences }];
-  const direction = known[2]!;
+      : size === 6
+        ? [
+            { label: "Отвън.", sentences: sentences.slice(0, 3) },
+            { label: "Отвътре.", sentences: sentences.slice(3) },
+          ]
+        : [{ label: null, sentences }];
+  // The crystal and the question come from Посока (3 and 6 cards) or Резултат (7 cards).
+  const direction = size === 7 ? known[6]! : known[2]!;
   const stone = crystalBySlug(direction.crystal);
 
   return {
     size,
+    positions,
     sentences,
     paragraphs,
     text: sentences.map((s) => s.before + s.name + s.after).join(" "),
-    elementsLabel: size === 6 ? "Отвън и отвътре" : "Стихии",
-    elements: size === 6 ? outerInnerBlock(known) : elementsBlock(known),
+    elementsLabel: size === 7 ? "Съвет и резултат" : size === 6 ? "Отвън и отвътре" : "Стихии",
+    elements:
+      size === 7
+        ? adviceBlock(drawn[5]!, drawn[6]!)
+        : size === 6
+          ? outerInnerBlock(known)
+          : elementsBlock(known),
     reversed: reversedBlock(drawn, positions),
     crystal: stone
       ? {

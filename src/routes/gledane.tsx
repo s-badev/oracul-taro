@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Shuffle, RotateCcw, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CardBack, FlipCard } from "@/components/TarotImage";
@@ -20,19 +20,22 @@ import { meta } from "@/lib/site";
 export const Route = createFileRoute("/gledane")({
   head: () => ({
     meta: meta(
-      "Гледай ми на Таро — три или шест карти · Оракул",
-      "Изтегли три или шест карти Таро и прочети значението на гледането. Гледането се запазва в твоя алманах.",
+      "Гледай ми на Таро — три, шест или седем карти · Оракул",
+      "Изтегли три, шест или седем карти Таро и прочети значението на гледането. Гледането се запазва в твоя алманах.",
     ),
   }),
   component: Reading,
 });
 
-const SIZES: ReadingSize[] = [3, 6];
+const SIZES: ReadingSize[] = [3, 6, 7];
+
+/** Drop of each card of the horseshoe from the top of the row, in px (desktop only). */
+const HORSESHOE_DROPS = [0, 46, 92, 120, 92, 46, 0];
 
 const STEPS = [
   {
     title: "Разбъркай",
-    text: "Поеми си дъх и натисни бутона. Колодата от 22-те Старши аркани се разбърква и се теглят три или шест карти.",
+    text: "Поеми си дъх и натисни бутона. Колодата от 22-те Старши аркани се разбърква и се теглят три, шест или седем карти.",
   },
   {
     title: "Обърни",
@@ -92,28 +95,46 @@ function Reading() {
   }, [resets]);
 
   const rows = size === 6 ? [0, 3] : [0];
+  const horseshoe = size === 7;
 
   const slot = (i: number) => {
     const position = `${i + 1}. ${positions[i]}`;
     const d = drawn?.[i];
     const card = d ? TAROT.find((c) => c.slug === d.slug) : undefined;
     const isOpen = !!d && i < flipped;
+    const face =
+      d && card ? (
+        <FlipCard
+          card={card}
+          flipped={isOpen}
+          reversed={d.reversed}
+          onFlip={i === flipped ? () => revealCards(i + 1) : undefined}
+          label={`Обърни карта ${position}`}
+        />
+      ) : (
+        <div className="reading-slot">
+          <CardBack />
+        </div>
+      );
+    // The horseshoe keeps label, card and hint on shared rows; the card texts go to the list below.
+    if (horseshoe)
+      return (
+        <div
+          key={i}
+          className="horseshoe-slot text-center"
+          style={{ "--drop": `${HORSESHOE_DROPS[i]}px` } as CSSProperties}
+        >
+          <p className="horseshoe-position font-ui text-xs text-gold">{position}</p>
+          <div className="horseshoe-card">{face}</div>
+          <p className="reading-hint text-xs italic text-muted-foreground">
+            {POSITION_HINTS[positions[i]!]}
+          </p>
+        </div>
+      );
     return (
       <div key={i} className="text-center">
         <p className="reading-position font-ui mb-2 text-xs text-gold">{position}</p>
-        {d && card ? (
-          <FlipCard
-            card={card}
-            flipped={isOpen}
-            reversed={d.reversed}
-            onFlip={i === flipped ? () => revealCards(i + 1) : undefined}
-            label={`Обърни карта ${position}`}
-          />
-        ) : (
-          <div className="reading-slot">
-            <CardBack />
-          </div>
-        )}
+        {face}
         <p className="reading-hint mt-2 text-xs italic text-muted-foreground">
           {POSITION_HINTS[positions[i]!]}
         </p>
@@ -168,16 +189,18 @@ function Reading() {
             <progress value={flipped} max={drawn.length} aria-label="Напредък на гледането" />
           </div>
         )}
-        {rows.map((start, r) => (
-          <div key={start} className={r > 0 ? "mt-10" : undefined}>
-            {size === 6 && (
-              <p className="label-caps mx-auto mb-4 max-w-2xl text-center">{ROW_LABELS[r]}</p>
-            )}
-            <div className="reading-grid mx-auto grid max-w-2xl grid-cols-3 gap-5">
-              {[start, start + 1, start + 2].map(slot)}
+        {horseshoe && <div className="horseshoe">{positions.map((_, i) => slot(i))}</div>}
+        {!horseshoe &&
+          rows.map((start, r) => (
+            <div key={start} className={r > 0 ? "mt-10" : undefined}>
+              {size === 6 && (
+                <p className="label-caps mx-auto mb-4 max-w-2xl text-center">{ROW_LABELS[r]}</p>
+              )}
+              <div className="reading-grid mx-auto grid max-w-2xl grid-cols-3 gap-5">
+                {[start, start + 1, start + 2].map(slot)}
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
 
         {!drawn && (
           <div className="mt-8 text-center">
@@ -213,6 +236,31 @@ function Reading() {
               Обърни всички
             </Button>
           </div>
+        )}
+
+        {horseshoe && drawn && flipped > 0 && (
+          <ol className="horseshoe-texts mx-auto mt-10 grid max-w-4xl gap-4 md:grid-cols-2">
+            {drawn.slice(0, flipped).map((d, i) => {
+              const card = TAROT.find((c) => c.slug === d.slug);
+              if (!card) return null;
+              return (
+                <li key={i} className="frame fade-up p-5">
+                  <h3 className="text-xl leading-snug">
+                    <span className="font-ui text-sm text-gold">
+                      {i + 1}. {positions[i]} —{" "}
+                    </span>
+                    {card.name}
+                    {d.reversed && (
+                      <span className="ml-2 text-sm italic text-muted-foreground">обърната</span>
+                    )}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {d.reversed ? card.reversed : card.upright}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
         )}
 
         {meaning && (
